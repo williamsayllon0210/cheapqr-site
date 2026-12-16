@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis QR — CheapQR</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h2v2h-2zM22 22h2v2h-2zM18 22h2v2h-2zM22 18h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/estilos.css?v=20261216">
+<style>
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:36px 0 24px}
+.cab h1{font-size:30px}
+.cab p{margin:6px 0 0;color:var(--mu)}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.item{padding:20px;display:flex;flex-direction:column;gap:16px}
+.item .arr{display:flex;gap:16px;align-items:center}
+.item .qr{width:92px;height:92px;flex:none;border-radius:12px;overflow:hidden;border:1px solid var(--ln);position:relative;background:#fff}
+.item .qr.borr::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.55)}
+.item h3{font-size:18px;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .url{font-size:13px;color:var(--mu);word-break:break-all;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#faf9fd;border-radius:12px;padding:12px}
+.stats div{text-align:center}
+.stats b{display:block;font-size:20px}
+.stats span{font-size:12px;color:var(--mu)}
+.item .bt{display:flex;gap:8px;flex-wrap:wrap}
+.vacio{text-align:center;padding:60px 24px}
+.vacio .ic{width:72px;height:72px;margin:0 auto 18px;border-radius:20px;background:var(--ac-bg);color:var(--ac);display:grid;place-items:center}
+.vacio h2{font-size:24px;margin-bottom:8px}
+.vacio p{color:var(--mu);max-width:420px;margin:0 auto 22px}
+.pagos{margin-top:40px;padding:22px}
+.pagos h2{font-size:18px;margin-bottom:12px}
+.pagos table{width:100%;border-collapse:collapse;font-size:14px}
+.pagos td,.pagos th{padding:10px 8px;border-bottom:1px solid var(--ln);text-align:left}
+.pagos th{color:var(--mu);font-weight:600;font-size:13px}
+.menu-u{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:14px}
+@media (max-width:560px){.menu-u [data-usuario]{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="marca" href="index.html"><span class="m"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 18h3v3h-3zM18 14h3v3h-3z"/></svg></span>CheapQR</a>
+  <nav class="menu-u"><span data-usuario></span><a class="btn btn-g btn-sm" href="#" data-salir>Salir</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="cab">
+    <div><h1>Mis QR</h1><p>Crea, edita y descarga los QR de tus negocios.</p></div>
+    <button class="btn btn-p" id="crear" type="button">+ Crear nuevo QR</button>
+  </div>
+  <div id="contenido"><div class="cargando"><span class="spin"></span></div></div>
+  <div class="pagos card hidden" id="pagos"><h2>Historial de pagos</h2><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Importe</th><th>Referencia</th></tr></thead><tbody></tbody></table></div>
+</main>
+
+<div class="modal" id="m-borrar" role="dialog" aria-modal="true" aria-labelledby="mb-t">
+  <div class="box">
+    <h3 id="mb-t">¿Eliminar este QR?</h3>
+    <p style="color:var(--mu)" id="mb-txt"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button class="btn btn-s" type="button" data-cerrar>Cancelar</button>
+      <button class="btn btn-d" type="button" id="mb-ok">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
+
+<footer class="pie"><div class="wrap"><span>© 2026 CheapQR</span><a href="terminos.html">Términos</a><a href="privacidad.html">Privacidad</a></div></footer>
+<div class="demo-badge">⚠️ MODO DEMO — los pagos son simulados, no se cobra nada</div>
+
+<script defer src="lib/qrcode.js?v=20261216"></script>
+<script defer src="lib/supabase.js?v=20261216"></script>
+<script defer src="js/config.js?v=20261216"></script>
+<script defer src="js/comun.js?v=20261216"></script>
+<script defer src="js/qr-dibujo.js?v=20261216"></script>
+<script defer src="js/panel.js?v=20261216"></script>
+</body>
+</html>

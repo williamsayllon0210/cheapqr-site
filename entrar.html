@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrar — CheapQR</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h2v2h-2zM22 22h2v2h-2zM18 22h2v2h-2zM22 18h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/estilos.css?v=20261216">
+<style>
+body{min-height:100vh;display:flex;flex-direction:column}
+.centro{flex:1;display:grid;place-items:center;padding:40px 18px}
+.caja{width:100%;max-width:420px;padding:32px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#f1f0f7;border-radius:12px;padding:4px;margin-bottom:24px}
+.tabs button{border:0;background:transparent;padding:10px;border-radius:9px;font:600 15px var(--f);color:var(--mu);cursor:pointer}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.caja h1{font-size:24px;margin-bottom:6px}
+.caja p.s{color:var(--mu);margin:0 0 22px}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.legal{font-size:13px;color:var(--mu);text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="marca" href="index.html"><span class="m"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 18h3v3h-3zM18 14h3v3h-3z"/></svg></span>CheapQR</a>
+</div></header>
+
+<div class="centro">
+  <div class="caja card">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-modo="login">Entrar</button>
+      <button type="button" role="tab" aria-selected="false" data-modo="registro">Crear cuenta</button>
+    </div>
+    <h1 id="titulo">Bienvenido de nuevo</h1>
+    <p class="s" id="subtitulo">Entra para ver y editar tus QR.</p>
+    <form id="form" novalidate>
+      <div class="err hidden" id="err" role="alert"></div>
+      <div class="campo hidden" id="campo-nombre">
+        <label class="f" for="nombre">Tu nombre <small>(opcional)</small></label>
+        <input class="inp" id="nombre" autocomplete="name" maxlength="80">
+      </div>
+      <div class="campo">
+        <label class="f" for="email">Correo</label>
+        <input class="inp" id="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="campo">
+        <label class="f" for="password">Contraseña</label>
+        <input class="inp" id="password" type="password" autocomplete="current-password" required minlength="8">
+        <p class="ayuda hidden" id="ayuda-pass">Mínimo 8 caracteres.</p>
+      </div>
+      <button class="btn btn-p btn-lg btn-block" id="enviar" type="submit">Entrar</button>
+    </form>
+    <p class="legal" id="legal" hidden>Al crear tu cuenta aceptas los <a href="terminos.html">términos</a> y la <a href="privacidad.html">política de privacidad</a>.</p>
+  </div>
+</div>
+
+<script defer src="lib/supabase.js?v=20261216"></script>
+<script defer src="js/config.js?v=20261216"></script>
+<script defer src="js/comun.js?v=20261216"></script>
+<script defer>
+document.addEventListener("DOMContentLoaded", function () {
+  var qs = new URLSearchParams(location.search);
+  var volver = qs.get("volver") || "panel.html";
+  if (!/^[a-z]+\.html(\?[A-Za-z0-9=&_-]*)?$/.test(volver)) volver = "panel.html";
+  var modo = qs.get("modo") === "registro" ? "registro" : "login";
+  var $ = function (id) { return document.getElementById(id); };
+
+  VQR.api("yo").then(function (yo) { if (yo.sesion) location.replace(volver); }).catch(function () {});
+
+  function poner(m) {
+    modo = m;
+    document.querySelectorAll(".tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.modo === m ? "true" : "false"); });
+    var reg = m === "registro";
+    $("titulo").textContent = reg ? "Crea tu cuenta gratis" : "Bienvenido de nuevo";
+    $("subtitulo").textContent = reg ? "Arma la página de tu negocio y actívala cuando esté lista." : "Entra para ver y editar tus QR.";
+    $("campo-nombre").classList.toggle("hidden", !reg);
+    $("ayuda-pass").classList.toggle("hidden", !reg);
+    $("legal").hidden = !reg;
+    $("password").autocomplete = reg ? "new-password" : "current-password";
+    $("enviar").textContent = reg ? "Crear cuenta" : "Entrar";
+    $("err").classList.add("hidden");
+  }
+  document.querySelectorAll(".tabs button").forEach(function (b) { b.addEventListener("click", function () { poner(b.dataset.modo); }); });
+  poner(modo);
+
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var err = $("err"), btn = $("enviar"), txt = btn.textContent;
+    var email = $("email").value.trim(), pass = $("password").value;
+    err.classList.add("hidden");
+    if (!/^\S+@\S+\.\S+$/.test(email)) { err.textContent = "Escribe un correo válido."; err.classList.remove("hidden"); return; }
+    if (modo === "registro" && pass.length < 8) { err.textContent = "La contraseña debe tener al menos 8 caracteres."; err.classList.remove("hidden"); return; }
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+    VQR.api(modo, { email: email, password: pass, nombre: $("nombre").value })
+      .then(function (r) {
+        if (r && r.confirmar) {
+          $("form").innerHTML = '<div style="background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:16px;font-size:15px">✅ Cuenta creada. Te enviamos un correo a <strong>' + VQR.esc(email) + '</strong>: abre el enlace para confirmarla y entrar.</div>';
+          return;
+        }
+        location.href = volver;
+      })
+      .catch(function (x) { err.textContent = x.message; err.classList.remove("hidden"); btn.disabled = false; btn.textContent = txt; });
+  });
+});
+</script>
+</body>
+</html>

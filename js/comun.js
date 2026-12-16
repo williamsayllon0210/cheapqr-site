@@ -1,0 +1,285 @@
+/* CheapQR — utilidades compartidas + conexión con Supabase (sin módulos: funciona en cualquier navegador) */
+(function () {
+  "use strict";
+  var V = window.CheapQR = window.CheapQR || {};
+  window.VQR = V; // alias usado por el resto de archivos
+  var C = window.CHEAPQR_CONFIG;
+  var sb = V.sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  /* ---------------- Utilidades ---------------- */
+  V.esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  /** Dirección pública de una foto guardada (ruta "usuario/qr/archivo.jpg"). */
+  V.img = function (_qr, ruta) {
+    return ruta ? sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl : "";
+  };
+  V.urlQR = function (id) {
+    var base = location.origin + location.pathname.replace(/[^/]*$/, "");
+    return base + "q/?id=" + id;
+  };
+  V.dinero = function (n, moneda) { return (moneda === "EUR" ? "" : "$") + n + (moneda === "EUR" ? " €" : " " + (moneda || "USD")); };
+  V.fecha = function (iso) {
+    try { return new Date(iso).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return iso; }
+  };
+  V.safe = function (fn) { try { fn(); } catch (e) { console.error(e); } };
+
+  /* ---------------- Limpieza de datos (antes de guardar y antes de mostrar) ---------------- */
+  function texto(v, max) { return (typeof v === "string" ? v : "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, max); }
+  function colorHex(v, def) { return /^#[0-9a-fA-F]{6}$/.test(v || "") ? v.toLowerCase() : def; }
+  var urlSegura = V.urlSegura = function (v) {
+    v = texto(v, 500);
+    if (!v) return "";
+    if (!/^https?:\/\//i.test(v)) v = "https://" + v.replace(/^\/+/, "");
+    try { var u = new URL(v); return (u.protocol === "https:" || u.protocol === "http:") && u.hostname.indexOf(".") > 0 ? u.href : ""; } catch (e) { return ""; }
+  };
+  var BASES = { instagram: "https://instagram.com/", facebook: "https://facebook.com/", tiktok: "https://www.tiktok.com/@",
+    youtube: "https://youtube.com/@", x: "https://x.com/", linkedin: "https://www.linkedin.com/in/",
+    pinterest: "https://pinterest.com/", telegram: "https://t.me/" };
+  V.REDES = Object.keys(BASES);
+  function urlRed(red, v) {
+    v = texto(v, 300);
+    if (!v) return "";
+    if (/^https?:\/\//i.test(v) || /\.[a-z]{2,}\//i.test(v)) return urlSegura(v);
+    var u = v.replace(/^@/, "");
+    return /^[A-Za-z0-9._\-]{1,80}$/.test(u) && BASES[red] ? BASES[red] + u : "";
+  }
+  function telefono(v) { return texto(v, 30).replace(/[^0-9+()\-\s]/g, ""); }
+  function ruta(v) { return typeof v === "string" && /^[0-9a-f-]{36}\/[a-z0-9]{4,16}\/[a-z0-9]{20}\.(jpg|png|webp|gif)$/.test(v) ? v : ""; }
+  V.limpiarPagina = function (p) {
+    p = p || {};
+    var c = p.contacto || {}, r = p.redes || {}, out = {
+      nombre: texto(p.nombre, 80), eslogan: texto(p.eslogan, 140), descripcion: texto(p.descripcion, 2000),
+      color: colorHex(p.color, "#5b3df5"), logo: ruta(p.logo), portada: ruta(p.portada),
+      contacto: {
+        telefono: telefono(c.telefono), whatsapp: telefono(c.whatsapp),
+        email: /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(texto(c.email, 120)) ? texto(c.email, 120) : "",
+        direccion: texto(c.direccion, 200), horario: texto(c.horario, 300),
+        mapa: urlSegura(c.mapa), web: urlSegura(c.web)
+      },
+      redes: {}, galeria: [], enlaces: []
+    };
+    V.REDES.forEach(function (k) { out.redes[k] = urlRed(k, r[k]); });
+    (Array.isArray(p.galeria) ? p.galeria : []).forEach(function (g) {
+      if (g && ruta(g.img) && out.galeria.length < 12) out.galeria.push({ img: g.img, titulo: texto(g.titulo, 100) });
+    });
+    (Array.isArray(p.enlaces) ? p.enlaces : []).forEach(function (e) {
+      if (!e) return;
+      var u = urlSegura(e.url), t = texto(e.texto, 60);
+      if (u && t && out.enlaces.length < 8) out.enlaces.push({ texto: t, url: u });
+    });
+    return out;
+  };
+  V.limpiarDiseno = function (d) {
+    d = d || {};
+    return { color: colorHex(d.color, "#111111"), fondo: colorHex(d.fondo, "#ffffff"),
+      estilo: ["cuadrado", "redondo", "puntos"].indexOf(d.estilo) >= 0 ? d.estilo : "redondo", logo: !!d.logo };
+  };
+
+  /* ---------------- Errores en lenguaje humano ---------------- */
+  function humano(e) {
+    var m = (e && (e.message || e.error_description || e.msg)) || String(e || "");
+    var mapa = [
+      [/Invalid login credentials/i, "El correo o la contraseña no coinciden."],
+      [/Email not confirmed/i, "Primero confirma tu correo: te enviamos un enlace al registrarte."],
+      [/User already registered|already been registered/i, "Ya hay una cuenta con ese correo. Prueba a entrar."],
+      [/Password should be at least/i, "La contraseña debe tener al menos 8 caracteres."],
+      [/rate limit|too many/i, "Demasiados intentos. Espera unos minutos e inténtalo de nuevo."],
+      [/invalid.*email|Unable to validate email/i, "Escribe un correo válido."],
+      [/maximo/, "Has llegado al máximo de 50 QR por cuenta."],
+      [/ya_activo/, "Este QR ya está activo. No hace falta pagar otra vez."],
+      [/sin_nombre/, "Antes de activarlo, ponle al menos el nombre del negocio."],
+      [/no_encontrado/, "No encontramos ese QR en tu cuenta."],
+      [/sesion|JWT|not authenticated/i, "Tu sesión ha caducado. Vuelve a entrar."],
+      [/exceeded the maximum allowed size|Payload too large/i, "La foto pesa demasiado. Máximo 5 MB."],
+      [/mime type|invalid_mime/i, "Ese archivo no es una imagen válida. Usa JPG, PNG o WEBP."],
+      [/Failed to fetch|NetworkError|Load failed/i, "No hay conexión. Revisa tu internet e inténtalo de nuevo."]
+    ];
+    for (var i = 0; i < mapa.length; i++) if (mapa[i][0].test(m)) return mapa[i][1];
+    console.error(e);
+    return "Algo salió mal. Inténtalo de nuevo en un momento.";
+  }
+  function falla(e, status) { var x = new Error(humano(e)); x.status = status; throw x; }
+  function ok(res) { if (res.error) falla(res.error, res.status); return res.data; }
+
+  /* ---------------- Forma de un QR para las pantallas ---------------- */
+  function qrPublico(q, dias) {
+    var porDia = {};
+    (dias || []).forEach(function (d) { porDia[d.dia] = d.n; });
+    var hoyMs = Date.now(), serie = [], u7 = 0, hoy = 0;
+    for (var i = 29; i >= 0; i--) {
+      var d = new Date(hoyMs - i * 864e5).toISOString().slice(0, 10), n = porDia[d] || 0;
+      serie.push({ dia: d, n: n });
+      if (i < 7) u7 += n;
+      if (i === 0) hoy = n;
+    }
+    return { id: q.id, estado: q.estado, creado: q.creado, pagado: q.pagado, url: V.urlQR(q.id),
+      pagina: V.limpiarPagina(q.pagina), diseno: V.limpiarDiseno(q.diseno),
+      escaneos: { total: q.escaneos || 0, hoy: hoy, ultimos7: u7, serie: serie } };
+  }
+  function diasDe(ids) {
+    if (!ids.length) return Promise.resolve([]);
+    var desde = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+    return sb.from("escaneos_dia").select("qr,dia,n").in("qr", ids).gte("dia", desde).then(ok);
+  }
+  function usuario() {
+    return sb.auth.getSession().then(function (r) {
+      var s = r.data && r.data.session;
+      if (!s) falla("sesion", 401);
+      return s.user;
+    });
+  }
+  function cargarQR(id) {
+    return sb.from("qrs").select("*").eq("id", id).maybeSingle().then(ok).then(function (q) {
+      if (!q) falla("no_encontrado", 404);
+      return diasDe([id]).then(function (d) { return qrPublico(q, d); });
+    });
+  }
+  function base() { return { ok: true, precio: C.precio, moneda: C.moneda, demo: C.modoDemo }; }
+  function con(extra) { var b = base(); for (var k in extra) b[k] = extra[k]; return b; }
+  function nombreArchivo(ext) {
+    var a = new Uint8Array(10); crypto.getRandomValues(a);
+    return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("") + "." + ext;
+  }
+
+  /* ---------------- Acciones (mismos nombres que antes) ---------------- */
+  var ACC = {
+    registro: function (d) {
+      if (!d.password || d.password.length < 8) falla("Password should be at least");
+      return sb.auth.signUp({ email: d.email, password: d.password, options: { data: { nombre: d.nombre || "" },
+        emailRedirectTo: location.origin + location.pathname.replace(/[^/]*$/, "") + "panel.html" } })
+        .then(ok).then(function (r) { return { ok: true, confirmar: !r.session }; });
+    },
+    login: function (d) { return sb.auth.signInWithPassword({ email: d.email, password: d.password }).then(ok).then(base); },
+    logout: function () { return sb.auth.signOut().then(base); },
+    yo: function () {
+      return sb.auth.getSession().then(function (r) {
+        var s = r.data && r.data.session;
+        if (!s) return con({ sesion: false });
+        return sb.from("pagos").select("*").order("fecha").then(ok).then(function (pagos) {
+          return con({ sesion: true, email: s.user.email, nombre: (s.user.user_metadata || {}).nombre || "", creado: s.user.created_at, pagos: pagos });
+        });
+      });
+    },
+    qr_lista: function () {
+      return usuario().then(function () { return sb.from("qrs").select("*").order("creado", { ascending: false }).then(ok); })
+        .then(function (qs) {
+          return diasDe(qs.map(function (q) { return q.id; })).then(function (dias) {
+            return con({ qrs: qs.map(function (q) { return qrPublico(q, dias.filter(function (x) { return x.qr === q.id; })); }) });
+          });
+        });
+    },
+    qr_crear: function () { return usuario().then(function () { return sb.rpc("crear_qr").then(ok); }).then(function (id) { return { ok: true, id: id }; }); },
+    qr_get: function (d) { return usuario().then(function () { return cargarQR(d.id); }).then(function (q) { return con({ qr: q }); }); },
+    qr_guardar: function (d) {
+      var cambios = { editado: new Date().toISOString() };
+      if (d.pagina) cambios.pagina = V.limpiarPagina(d.pagina);
+      if (d.diseno) cambios.diseno = V.limpiarDiseno(d.diseno);
+      return usuario().then(function () { return sb.from("qrs").update(cambios).eq("id", d.id).select("id").then(ok); })
+        .then(function (r) { if (!r.length) falla("no_encontrado", 404); return cargarQR(d.id); })
+        .then(function (q) { return con({ qr: q }); });
+    },
+    qr_borrar: function (d) {
+      var u;
+      return usuario().then(function (x) { u = x; return sb.storage.from("fotos").list(u.id + "/" + d.id, { limit: 100 }); })
+        .then(function (r) {
+          var arch = (r.data || []).map(function (f) { return u.id + "/" + d.id + "/" + f.name; });
+          return arch.length ? sb.storage.from("fotos").remove(arch) : null;
+        })
+        .then(function () { return sb.from("qrs").delete().eq("id", d.id).then(ok); }).then(base);
+    },
+    subir: function (d) {
+      var u, q, ruta, ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" })[d.archivo.type];
+      if (!ext) falla("invalid_mime");
+      if (d.archivo.size > 5 * 1024 * 1024) falla("Payload too large");
+      return usuario().then(function (x) { u = x; return cargarQR(d.id); }).then(function (qr) {
+        q = qr;
+        if (d.tipo === "galeria" && q.pagina.galeria.length >= 12) throw new Error("La galería admite hasta 12 fotos. Quita alguna para añadir otra.");
+        ruta = u.id + "/" + d.id + "/" + nombreArchivo(ext);
+        return sb.storage.from("fotos").upload(ruta, d.archivo, { contentType: d.archivo.type, cacheControl: "31536000", upsert: false }).then(ok);
+      }).then(function () {
+        var p = q.pagina, viejo = "";
+        if (d.tipo === "galeria") p.galeria.push({ img: ruta, titulo: "" });
+        else { viejo = p[d.tipo]; p[d.tipo] = ruta; }
+        return ACC.qr_guardar({ id: d.id, pagina: p }).then(function (r) {
+          if (viejo) sb.storage.from("fotos").remove([viejo]);
+          return r;
+        });
+      });
+    },
+    borrar_img: function (d) {
+      return usuario().then(function () { return cargarQR(d.id); }).then(function (q) {
+        var p = q.pagina, ds = q.diseno;
+        ["logo", "portada"].forEach(function (k) { if (p[k] === d.img) p[k] = ""; });
+        p.galeria = p.galeria.filter(function (g) { return g.img !== d.img; });
+        if (!p.logo) ds.logo = false;
+        return ACC.qr_guardar({ id: d.id, pagina: p, diseno: ds });
+      }).then(function (r) { sb.storage.from("fotos").remove([d.img]); return r; });
+    },
+    checkout: function (d) {
+      if (!C.modoDemo) falla("Los pagos reales aún no están conectados.");
+      return usuario().then(function () { return sb.rpc("checkout_demo", { p_id: d.id }).then(ok); })
+        .then(function () { return cargarQR(d.id); }).then(function (q) { return con({ qr: q }); });
+    }
+  };
+
+  /** Igual que antes: V.api("accion", datos) → promesa con la respuesta o un Error con mensaje humano. */
+  V.api = function (accion, datos) {
+    var f = ACC[accion];
+    if (!f) return Promise.reject(new Error("Acción desconocida."));
+    return Promise.resolve().then(function () { return f(datos || {}); }).catch(function (e) {
+      if (!(e instanceof Error) || !e.message) e = new Error(humano(e));
+      if (e.status === 401 && !/entrar\.html|index\.html|\/$/.test(location.pathname)) {
+        location.href = "entrar.html?volver=" + encodeURIComponent(location.pathname.split("/").pop() + location.search);
+      }
+      throw e;
+    });
+  };
+  V.subir = function (id, tipo, archivo) { return V.api("subir", { id: id, tipo: tipo, archivo: archivo }); };
+
+  /* ---------------- Avisos y ventanas ---------------- */
+  V.aviso = function (msg, tipo) {
+    var c = document.querySelector(".toasts");
+    if (!c) { c = document.createElement("div"); c.className = "toasts"; c.setAttribute("aria-live", "polite"); document.body.appendChild(c); }
+    var t = document.createElement("div");
+    t.className = "toast" + (tipo ? " " + tipo : "");
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(function () { t.style.opacity = "0"; t.style.transition = "opacity .3s"; }, 3800);
+    setTimeout(function () { t.remove(); }, 4200);
+  };
+  V.abrir = function (id) { var m = document.getElementById(id); if (m) { m.classList.add("on"); var f = m.querySelector("button, input"); if (f) setTimeout(function () { f.focus(); }, 30); } };
+  V.cerrar = function (id) { var m = document.getElementById(id); if (m) m.classList.remove("on"); };
+  document.addEventListener("click", function (e) {
+    var c = e.target.closest("[data-cerrar]");
+    if (c) { c.closest(".modal").classList.remove("on"); return; }
+    if (e.target.classList && e.target.classList.contains("modal")) e.target.classList.remove("on");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") document.querySelectorAll(".modal.on").forEach(function (m) { m.classList.remove("on"); });
+  });
+
+  V.barraCuenta = function (yo) {
+    var el = document.querySelector("[data-usuario]");
+    if (el) el.textContent = yo.nombre || yo.email;
+    var s = document.querySelector("[data-salir]");
+    if (s) s.addEventListener("click", function (e) {
+      e.preventDefault();
+      V.api("logout").finally(function () { location.href = "index.html"; });
+    });
+  };
+  V.exigirSesion = function () {
+    return V.api("yo").then(function (yo) {
+      if (!yo.sesion) {
+        location.href = "entrar.html?volver=" + encodeURIComponent(location.pathname.split("/").pop() + location.search);
+        throw new Error("sin sesión");
+      }
+      V.barraCuenta(yo);
+      return yo;
+    });
+  };
+})();

@@ -1,0 +1,9 @@
+/* CheapQR — configuración. Estos dos datos de Supabase son PÚBLICOS por diseño
+ * (la seguridad la ponen las reglas de la base de datos, no esta clave). */
+window.CHEAPQR_CONFIG = {
+  supabaseUrl: "https://xehofllfzrzjzanbpjss.supabase.co",
+  supabaseKey: "sb_publishable_MceZ9Z519MBkRnYjqIQCow_J39Ke9d6",
+  precio: 9,
+  moneda: "USD",
+  modoDemo: true          // true = pagos simulados
+};

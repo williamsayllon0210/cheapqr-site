@@ -1,0 +1,323 @@
+/* CheapQR — editor de un QR: página del negocio + diseño + activación */
+(function () {
+  "use strict";
+  var V = window.VQR, esc = V.esc;
+  var $ = function (id) { return document.getElementById(id); };
+  var ID = new URLSearchParams(location.search).get("id") || "";
+  var qr = null, precio = 9, moneda = "USD";
+  var tGuardar = null, guardando = null, pendiente = false, tVista = null;
+  var logoCache = {};
+
+  var PALETA = ["#5b3df5", "#0f766e", "#2563eb", "#db2777", "#dc2626", "#ea580c", "#ca8a04", "#16a34a", "#111827", "#7c3aed"];
+  var REDES = [
+    ["instagram", "Instagram", "#d62976", "IG", "@minegocio"], ["facebook", "Facebook", "#1877f2", "f", "facebook.com/minegocio"],
+    ["tiktok", "TikTok", "#111111", "♪", "@minegocio"], ["youtube", "YouTube", "#ff0000", "▶", "@minegocio"],
+    ["x", "X (Twitter)", "#111111", "X", "@minegocio"], ["linkedin", "LinkedIn", "#0a66c2", "in", "linkedin.com/company/…"],
+    ["pinterest", "Pinterest", "#e60023", "P", "@minegocio"], ["telegram", "Telegram", "#229ed9", "✈", "@minegocio"]
+  ];
+
+  /* ---------------- Utilidades de formulario ---------------- */
+  function leerK(obj, k) { return k.split(".").reduce(function (o, p) { return o ? o[p] : ""; }, obj) || ""; }
+  function ponerK(obj, k, v) { var ps = k.split("."), o = obj; for (var i = 0; i < ps.length - 1; i++) o = o[ps[i]]; o[ps[ps.length - 1]] = v; }
+
+  function recoger() {
+    var p = JSON.parse(JSON.stringify(qr.pagina));
+    document.querySelectorAll("[data-k]").forEach(function (el) { ponerK(p, el.dataset.k, el.value); });
+    p.enlaces = [];
+    document.querySelectorAll("#enlaces .enl-fila").forEach(function (f) {
+      var t = f.querySelector("[data-e=texto]").value.trim(), u = f.querySelector("[data-e=url]").value.trim();
+      if (t || u) p.enlaces.push({ texto: t, url: u });
+    });
+    return p;
+  }
+
+  /* ---------------- Guardado automático ---------------- */
+  function marca(txt, ok) { var g = $("guardado"); g.textContent = txt; g.classList.toggle("ok", !!ok); }
+  function programar() {
+    pendiente = true; marca("Cambios sin guardar…");
+    clearTimeout(tGuardar); tGuardar = setTimeout(guardar, 900);
+  }
+  function guardar() {
+    clearTimeout(tGuardar);
+    if (guardando) { return guardando.then(function () { if (pendiente) return guardar(); }); }
+    if (!pendiente) return Promise.resolve();
+    pendiente = false;
+    var datos = { id: ID, pagina: recoger(), diseno: qr.diseno };
+    marca("Guardando…");
+    guardando = V.api("qr_guardar", datos).then(function (r) {
+      // Conservamos lo escrito en pantalla; tomamos del servidor imágenes y estado.
+      qr.pagina.galeria = r.qr.pagina.galeria; qr.pagina.logo = r.qr.pagina.logo; qr.pagina.portada = r.qr.pagina.portada;
+      qr.pagina.nombre = r.qr.pagina.nombre; qr.pagina.color = r.qr.pagina.color; qr.diseno = r.qr.diseno;
+      qr.estado = r.qr.estado; qr.escaneos = r.qr.escaneos;
+      titulo(); marca("✓ Guardado", true); refrescarVista();
+    }).catch(function (e) {
+      pendiente = true; marca("No se pudo guardar"); V.aviso(e.message, "bad");
+    }).finally(function () { guardando = null; });
+    return guardando;
+  }
+  window.addEventListener("beforeunload", function (e) { if (pendiente || guardando) { guardar(); e.preventDefault(); e.returnValue = ""; } });
+
+  function refrescarVista() {
+    clearTimeout(tVista);
+    tVista = setTimeout(function () {
+      var f = $("vista");
+      try { var y = f.contentWindow.scrollY; f.onload = function () { try { f.contentWindow.scrollTo(0, y); } catch (e) {} }; } catch (e) {}
+      f.src = "q/?id=" + encodeURIComponent(ID) + "&preview=1&t=" + Date.now();
+    }, 400);
+  }
+
+  /* ---------------- Pintar ---------------- */
+  function titulo() {
+    $("titulo").textContent = qr.pagina.nombre || "Nuevo QR";
+    document.title = (qr.pagina.nombre || "Nuevo QR") + " — CheapQR";
+  }
+
+  function pintarColores() {
+    var c = $("colores"), act = qr.pagina.color;
+    c.innerHTML = PALETA.map(function (h) {
+      return '<button type="button" style="background:' + h + '" data-color="' + h + '" aria-label="Color ' + h + '" aria-pressed="' + (h === act) + '"></button>';
+    }).join("") + '<input type="color" id="color-libre" value="' + esc(act) + '" title="Otro color" aria-label="Elegir otro color">';
+  }
+
+  function pintarRedes() {
+    $("redes").innerHTML = REDES.map(function (r) {
+      return '<div class="campo"><label class="f" for="r-' + r[0] + '">' + r[1] + '</label><div class="red-inp"><span class="ic" style="background:' + r[2] + '">' + r[3] +
+        '</span><input class="inp" id="r-' + r[0] + '" data-k="redes.' + r[0] + '" placeholder="' + esc(r[4]) + '"></div></div>';
+    }).join("");
+  }
+
+  function pintarZona(tipo) {
+    var z = document.querySelector('.zona[data-tipo="' + tipo + '"]'), f = qr.pagina[tipo];
+    z.querySelectorAll("img,.quitar").forEach(function (n) { n.remove(); });
+    z.querySelector(".ph").style.visibility = f ? "hidden" : "visible";
+    if (f) {
+      z.insertAdjacentHTML("beforeend", '<img src="' + V.img(ID, f) + '" alt=""><button type="button" class="quitar" data-quitar="' + esc(f) + '">Quitar</button>');
+    }
+  }
+
+  function pintarGaleria() {
+    var g = qr.pagina.galeria;
+    $("galeria").innerHTML = g.map(function (it, i) {
+      return '<div class="gal-it"><div class="im" style="background-image:url(\'' + V.img(ID, it.img) + '\')"></div>' +
+        '<input data-gtit="' + i + '" value="' + esc(it.titulo) + '" maxlength="100" placeholder="Título (opcional)" aria-label="Título de la foto ' + (i + 1) + '">' +
+        '<div class="acc"><span><button type="button" data-mover="' + i + '" data-dir="-1" aria-label="Mover antes"' + (i === 0 ? " disabled" : "") + '>←</button>' +
+        '<button type="button" data-mover="' + i + '" data-dir="1" aria-label="Mover después"' + (i === g.length - 1 ? " disabled" : "") + '>→</button></span>' +
+        '<button type="button" class="x" data-quitar="' + esc(it.img) + '">Quitar</button></div></div>';
+    }).join("");
+    $("zona-gal").classList.toggle("hidden", g.length >= 12);
+  }
+
+  function filaEnlace(t, u) {
+    var d = document.createElement("div");
+    d.className = "enl-fila";
+    d.innerHTML = '<input class="inp" data-e="texto" maxlength="60" placeholder="Texto del botón (ej.: Ver menú)" value="' + esc(t) + '">' +
+      '<input class="inp" data-e="url" placeholder="https://…" value="' + esc(u) + '">' +
+      '<button type="button" class="btn btn-g btn-sm" data-quitar-enl aria-label="Quitar botón">Quitar</button>';
+    $("enlaces").appendChild(d);
+    return d;
+  }
+
+  function pintarEstado() {
+    var e = $("estado"), activo = qr.estado === "activo";
+    if (activo) {
+      e.innerHTML = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-ok">● Activo</span></div>' +
+        '<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>' +
+        '<div class="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#faf9fd;border-radius:12px;padding:10px;text-align:center;margin-bottom:12px">' +
+        "<div><b>" + qr.escaneos.total + '</b><br><span style="font-size:12px;color:var(--mu)">escaneos</span></div>' +
+        "<div><b>" + qr.escaneos.ultimos7 + '</b><br><span style="font-size:12px;color:var(--mu)">7 días</span></div>' +
+        "<div><b>" + qr.escaneos.hoy + '</b><br><span style="font-size:12px;color:var(--mu)">hoy</span></div></div>' +
+        '<button class="btn btn-s btn-sm btn-block" type="button" id="copiar">Copiar enlace de mi página</button>';
+    } else {
+      e.innerHTML = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-warn">Borrador</span></div>' +
+        "<p>Ahora solo tú puedes ver tu página. Actívala para que funcione al escanear el QR y para descargarlo.</p>" +
+        '<button class="btn btn-p btn-lg btn-block" type="button" id="activar">Activar por ' + V.dinero(precio, moneda) + "</button>" +
+        '<p class="ayuda" style="text-align:center;margin-top:8px">Pago único · cambios ilimitados para siempre</p>';
+    }
+  }
+
+  function pintarDiseno() {
+    var d = qr.diseno;
+    $("d-color").value = d.color; $("d-fondo").value = d.fondo;
+    document.querySelectorAll("#estilos button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.e === d.estilo ? "true" : "false"); });
+    $("d-logo").checked = !!d.logo && !!qr.pagina.logo;
+    $("d-logo").disabled = !qr.pagina.logo;
+    $("d-logo").parentNode.title = qr.pagina.logo ? "" : "Primero sube tu logo en «Tu negocio»";
+    $("aviso-contraste").classList.toggle("hidden", contraste(d.color, d.fondo) >= 3);
+    dibujarQR();
+  }
+
+  function lum(hex) {
+    var c = [1, 3, 5].map(function (i) { var v = parseInt(hex.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contraste(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+
+  function logoDataURL() {
+    var f = qr.pagina.logo;
+    if (!qr.diseno.logo || !f) return Promise.resolve(null);
+    if (logoCache[f]) return Promise.resolve(logoCache[f]);
+    return V.aDataURL(V.img(ID, f)).then(function (d) { logoCache[f] = d; return d; }).catch(function () { return null; });
+  }
+  function opcionesQR() {
+    return logoDataURL().then(function (logo) {
+      return { color: qr.diseno.color, fondo: qr.diseno.fondo, estilo: qr.diseno.estilo, logo: logo };
+    });
+  }
+  function dibujarQR() {
+    opcionesQR().then(function (op) {
+      $("qr-vista").innerHTML = V.qrSVG(qr_url(), op);
+      $("qr-vista").classList.toggle("bloq", qr.estado !== "activo");
+    });
+  }
+  function qr_url() { return qr.url; }
+
+  function pintarTodo() {
+    titulo();
+    document.querySelectorAll("[data-k]").forEach(function (el) { el.value = leerK(qr.pagina, el.dataset.k); });
+    pintarColores(); pintarZona("logo"); pintarZona("portada"); pintarGaleria();
+    $("enlaces").innerHTML = ""; qr.pagina.enlaces.forEach(function (e) { filaEnlace(e.texto, e.url); });
+    pintarEstado(); pintarDiseno();
+    $("ver-pagina").href = "q/?id=" + encodeURIComponent(ID);
+    refrescarVista();
+  }
+
+  /* ---------------- Fotos ---------------- */
+  function subirArchivos(tipo, archivos) {
+    var lista = [].slice.call(archivos || []).filter(function (f) { return /^image\//.test(f.type); });
+    if (!lista.length) { V.aviso("Elige una imagen (JPG, PNG o WEBP).", "bad"); return; }
+    if (tipo !== "galeria") lista = lista.slice(0, 1);
+    else if (qr.pagina.galeria.length + lista.length > 12) {
+      V.aviso("Solo caben 12 fotos. Se subirán las primeras " + Math.max(0, 12 - qr.pagina.galeria.length) + ".", "bad");
+      lista = lista.slice(0, Math.max(0, 12 - qr.pagina.galeria.length));
+    }
+    var z = document.querySelector('.zona[data-tipo="' + tipo + '"]');
+    z.classList.add("subiendo");
+    var cadena = guardar();
+    lista.forEach(function (f) {
+      cadena = cadena.then(function () {
+        if (f.size > 5 * 1024 * 1024) { V.aviso("«" + f.name + "» pesa más de 5 MB y no se subió.", "bad"); return; }
+        return V.subir(ID, tipo, f).then(function (r) {
+          qr.pagina.logo = r.qr.pagina.logo; qr.pagina.portada = r.qr.pagina.portada; qr.pagina.galeria = r.qr.pagina.galeria;
+        }).catch(function (e) { V.aviso(e.message, "bad"); });
+      });
+    });
+    cadena.finally(function () {
+      z.classList.remove("subiendo");
+      pintarZona("logo"); pintarZona("portada"); pintarGaleria(); pintarDiseno(); refrescarVista();
+      marca("✓ Guardado", true);
+    });
+  }
+
+  function quitarImagen(img) {
+    guardar().then(function () { return V.api("borrar_img", { id: ID, img: img }); }).then(function (r) {
+      qr.pagina.logo = r.qr.pagina.logo; qr.pagina.portada = r.qr.pagina.portada; qr.pagina.galeria = r.qr.pagina.galeria; qr.diseno = r.qr.diseno;
+      pintarZona("logo"); pintarZona("portada"); pintarGaleria(); pintarDiseno(); refrescarVista();
+    }).catch(function (e) { V.aviso(e.message, "bad"); });
+  }
+
+  /* ---------------- Descargas y pago ---------------- */
+  function nombreArchivo(ext) {
+    var n = (qr.pagina.nombre || "mi-qr").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
+    return "qr-" + (n || "negocio") + "." + ext;
+  }
+  function descargar(tipo) {
+    if (qr.estado !== "activo") { abrirPago(); return; }
+    opcionesQR().then(function (op) {
+      if (tipo === "svg") V.descargar(new Blob([V.qrSVG(qr.url, op)], { type: "image/svg+xml" }), nombreArchivo("svg"));
+      else return V.qrPNG(qr.url, op, 1500).then(function (b) { V.descargar(b, nombreArchivo("png")); });
+    }).catch(function (e) { V.aviso(e.message, "bad"); });
+  }
+  function abrirPago() {
+    if (!$("f-nombre").value.trim()) {
+      V.aviso("Antes de activarlo, escribe el nombre de tu negocio.", "bad");
+      $("f-nombre").focus(); $("f-nombre").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    $("mp-nombre").textContent = "QR de «" + $("f-nombre").value.trim() + "»";
+    $("mp-precio").textContent = V.dinero(precio, moneda);
+    $("mp-form").classList.remove("hidden"); $("mp-hecho").classList.add("hidden");
+    V.abrir("m-pago");
+  }
+  function pagar(btn) {
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Procesando…';
+    guardar().then(function () { return V.api("checkout", { id: ID }); }).then(function (r) {
+      qr.estado = r.qr.estado; qr.escaneos = r.qr.escaneos; qr.pagado = r.qr.pagado;
+      $("mp-form").classList.add("hidden"); $("mp-hecho").classList.remove("hidden");
+      pintarEstado(); dibujarQR(); refrescarVista();
+    }).catch(function (e) { V.aviso(e.message, "bad"); })
+      .finally(function () { btn.disabled = false; btn.textContent = "Simular pago"; });
+  }
+
+  /* ---------------- Eventos ---------------- */
+  function eventos() {
+    var form = $("form");
+    form.addEventListener("input", function (e) {
+      var t = e.target;
+      if (t.dataset.gtit != null) { qr.pagina.galeria[+t.dataset.gtit].titulo = t.value; }
+      if (t.id === "color-libre") { qr.pagina.color = t.value; ponerColor(t.value, false); }
+      if (t.dataset.k === "nombre") { qr.pagina.nombre = t.value; titulo(); }
+      if (t.type !== "file") programar();
+    });
+    function ponerColor(h, repintar) {
+      qr.pagina.color = h;
+      document.querySelectorAll("#colores [data-color]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.color === h ? "true" : "false"); });
+      if (repintar) $("color-libre").value = h;
+    }
+    form.addEventListener("click", function (e) {
+      var c = e.target.closest("[data-color]");
+      if (c) { ponerColor(c.dataset.color, true); programar(); return; }
+      var q = e.target.closest("[data-quitar]");
+      if (q) { e.preventDefault(); e.stopPropagation(); quitarImagen(q.dataset.quitar); return; }
+      var m = e.target.closest("[data-mover]");
+      if (m) {
+        var i = +m.dataset.mover, j = i + +m.dataset.dir, g = qr.pagina.galeria;
+        if (j < 0 || j >= g.length) return;
+        var tmp = g[i]; g[i] = g[j]; g[j] = tmp;
+        pintarGaleria(); programar(); return;
+      }
+      if (e.target.closest("[data-quitar-enl]")) { e.target.closest(".enl-fila").remove(); programar(); }
+    });
+    $("add-enlace").addEventListener("click", function () {
+      if (document.querySelectorAll("#enlaces .enl-fila").length >= 8) { V.aviso("Puedes poner hasta 8 botones.", "bad"); return; }
+      filaEnlace("", "").querySelector("input").focus();
+    });
+    // Zonas de fotos: clic, cambio y arrastrar
+    document.querySelectorAll(".zona").forEach(function (z) {
+      var inp = z.querySelector("input[type=file]");
+      inp.addEventListener("change", function () { subirArchivos(z.dataset.tipo, inp.files); inp.value = ""; });
+      ["dragenter", "dragover"].forEach(function (ev) { z.addEventListener(ev, function (e) { e.preventDefault(); z.classList.add("sobre"); }); });
+      ["dragleave", "drop"].forEach(function (ev) { z.addEventListener(ev, function (e) { e.preventDefault(); z.classList.remove("sobre"); }); });
+      z.addEventListener("drop", function (e) { subirArchivos(z.dataset.tipo, e.dataTransfer.files); });
+    });
+    // Diseño del QR
+    $("d-color").addEventListener("input", function () { qr.diseno.color = this.value; pintarDiseno(); programar(); });
+    $("d-fondo").addEventListener("input", function () { qr.diseno.fondo = this.value; pintarDiseno(); programar(); });
+    $("estilos").addEventListener("click", function (e) { var b = e.target.closest("[data-e]"); if (!b) return; qr.diseno.estilo = b.dataset.e; pintarDiseno(); programar(); });
+    $("d-logo").addEventListener("change", function () { qr.diseno.logo = this.checked; pintarDiseno(); programar(); });
+    $("dl-png").addEventListener("click", function () { descargar("png"); });
+    $("dl-svg").addEventListener("click", function () { descargar("svg"); });
+    $("recargar").addEventListener("click", function () { guardar().then(refrescarVista); });
+    $("estado").addEventListener("click", function (e) {
+      if (e.target.id === "activar") abrirPago();
+      if (e.target.id === "copiar") {
+        (navigator.clipboard ? navigator.clipboard.writeText(qr.url) : Promise.reject()).then(function () { V.aviso("Enlace copiado.", "ok"); })
+          .catch(function () { V.aviso(qr.url); });
+      }
+    });
+    $("mp-ok").addEventListener("click", function () { pagar(this); });
+    $("mp-dl").addEventListener("click", function () { descargar("png"); });
+    document.querySelector("[data-salir]").addEventListener("click", function () { guardar(); }, true);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    if (!/^[a-z0-9]{4,16}$/.test(ID)) { location.replace("panel.html"); return; }
+    pintarRedes();
+    V.exigirSesion().then(function () { return V.api("qr_get", { id: ID }); }).then(function (r) {
+      qr = r.qr; precio = r.precio; moneda = r.moneda;
+      pintarTodo(); eventos();
+    }).catch(function (e) {
+      if (e.status === 404) { V.aviso(e.message, "bad"); setTimeout(function () { location.replace("panel.html"); }, 1500); }
+      else if (e.message !== "sin sesión" && e.status !== 401) V.aviso(e.message, "bad");
+    });
+  });
+})();

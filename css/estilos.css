@@ -1,0 +1,90 @@
+/* CheapQR — estilos compartidos */
+:root{
+  --ac:#5b3df5; --ac-2:#7c5cff; --ac-bg:#efebff; --ac-tx:#3a22c7;
+  --tx:#17151f; --mu:#6a677c; --ln:#e8e6f0; --bg:#f7f6fb; --card:#fff;
+  --ok:#0f9d6b; --ok-bg:#e3f7ef; --warn:#a96a00; --warn-bg:#fff4dc; --bad:#d23b3b; --bad-bg:#fdecec;
+  --r:16px; --sh:0 1px 2px rgba(23,21,31,.04),0 8px 28px rgba(23,21,31,.06);
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font-family:var(--f);color:var(--tx);background:var(--bg);line-height:1.55;font-size:16px}
+img{max-width:100%}
+a{color:var(--ac-tx)}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em;margin:0}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+.hidden{display:none!important}
+
+/* ---------- Botones y campos ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:12px;padding:12px 20px;font:600 15px/1.2 var(--f);cursor:pointer;text-decoration:none;transition:background .15s,transform .1s,box-shadow .15s;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-p{background:var(--ac);color:#fff;box-shadow:0 6px 18px rgba(91,61,245,.28)}
+.btn-p:hover{background:#4c2fe6}
+.btn-s{background:#fff;color:var(--tx);border-color:var(--ln)}
+.btn-s:hover{background:#faf9ff;border-color:#d8d4ea}
+.btn-g{background:transparent;color:var(--mu);padding:8px 12px}
+.btn-g:hover{color:var(--tx);background:#f0eff6}
+.btn-d{background:#fff;color:var(--bad);border-color:#f3d0d0}
+.btn-d:hover{background:var(--bad-bg)}
+.btn-lg{padding:15px 26px;font-size:16px;border-radius:14px}
+.btn-sm{padding:8px 12px;font-size:14px;border-radius:10px}
+.btn-block{width:100%}
+label.f{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+label.f small{font-weight:400;color:var(--mu)}
+.inp,textarea.inp,select.inp{width:100%;padding:11px 13px;border:1px solid var(--ln);border-radius:11px;font:15px/1.4 var(--f);color:var(--tx);background:#fff;transition:border-color .15s,box-shadow .15s}
+.inp:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 4px rgba(91,61,245,.12)}
+textarea.inp{resize:vertical;min-height:110px}
+.campo{margin-bottom:16px}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.fila{grid-template-columns:1fr}}
+.ayuda{font-size:13px;color:var(--mu);margin:6px 0 0}
+
+/* ---------- Insignias ---------- */
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;letter-spacing:.02em}
+.tag-ok{background:var(--ok-bg);color:var(--ok)}
+.tag-warn{background:var(--warn-bg);color:var(--warn)}
+.demo-badge{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;background:#1d1a2b;color:#ffd96a;font-size:13px;font-weight:600;padding:8px 16px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Barra superior ---------- */
+.top{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.6) blur(12px);-webkit-backdrop-filter:saturate(1.6) blur(12px);border-bottom:1px solid var(--ln)}
+.top .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--tx);text-decoration:none;letter-spacing:-.02em}
+.marca .m{width:32px;height:32px;border-radius:9px;background:var(--ac);display:grid;place-items:center}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:6px}
+.top nav a.l{color:var(--mu);text-decoration:none;font-weight:500;padding:8px 12px;border-radius:10px;font-size:15px}
+.top nav a.l:hover{color:var(--tx);background:#f2f1f7}
+@media (max-width:720px){.top nav a.l.opc{display:none}}
+
+/* ---------- Tarjetas ---------- */
+.card{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh)}
+
+/* ---------- Avisos (toast) ---------- */
+.toasts{position:fixed;top:76px;right:16px;z-index:100;display:flex;flex-direction:column;gap:8px;max-width:360px}
+.toast{background:#1d1a2b;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:tin .2s ease-out}
+.toast.bad{background:var(--bad)}
+.toast.ok{background:var(--ok)}
+@keyframes tin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* ---------- Ventana (modal) ---------- */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(20,17,35,.55);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:22px;max-width:440px;width:100%;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.3);max-height:92vh;overflow:auto}
+.modal h3{font-size:22px;margin-bottom:6px}
+.modal .demo-aviso{background:var(--warn-bg);color:#6b4600;border:1px solid #f1d99a;border-radius:12px;padding:10px 12px;font-size:14px;margin:14px 0}
+.tarjeta-falsa{border:1px dashed #cfcadf;border-radius:12px;padding:12px;background:#faf9fd;color:var(--mu);font-size:14px;margin-bottom:16px}
+.tarjeta-falsa .num{font:600 17px/1.4 ui-monospace,Consolas,monospace;color:#9a96ad;letter-spacing:.06em}
+.precio-grande{font-size:40px;font-weight:800;letter-spacing:-.03em}
+.precio-grande small{font-size:15px;font-weight:500;color:var(--mu);letter-spacing:0}
+
+/* ---------- Pie ---------- */
+.pie{border-top:1px solid var(--ln);padding:34px 0 80px;color:var(--mu);font-size:14px;margin-top:40px}
+.pie .wrap{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.pie a{color:var(--mu);text-decoration:none}
+.pie a:hover{color:var(--tx)}
+.pie .der{margin-left:auto}
+
+/* ---------- Spinner ---------- */
+.spin{width:18px;height:18px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.cargando{display:grid;place-items:center;padding:60px;color:var(--mu)}
