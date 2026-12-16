@@ -6,7 +6,8 @@
 <title>Editar QR — CheapQR</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h2v2h-2zM22 22h2v2h-2zM18 22h2v2h-2zM22 18h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/estilos.css?v=20261216">
+<link rel="stylesheet" href="css/estilos.css?v=20261217">
+<script defer src="js/i18n.js?v=20261217"></script>
 <style>
 .barra-ed{display:flex;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
 .barra-ed h1{font-size:24px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -60,6 +61,7 @@
 .estado p{margin:0 0 14px;color:var(--mu);font-size:14px}
 .qr-caja{padding:20px}
 .qr-vista{width:200px;height:200px;margin:0 auto 14px;position:relative}
+html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 .qr-vista.bloq::after{content:"VISTA PREVIA";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);background:rgba(23,21,31,.85);color:#fff;font-weight:800;font-size:13px;letter-spacing:.1em;padding:6px 12px;border-radius:8px;white-space:nowrap}
 .qr-op{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .qr-op label{font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--ln);border-radius:10px;padding:6px 6px 6px 10px}
@@ -114,20 +116,24 @@
         <div class="campo"><label class="f">Color de tu página</label>
           <div class="colores" id="colores"></div>
         </div>
+        <div class="campo"><label class="f" for="f-idioma">Idioma de tu página</label>
+          <select class="inp" id="f-idioma" data-k="idioma" style="max-width:260px"><option value="en">🇺🇸 English</option><option value="es">🇪🇸 Español</option></select>
+          <p class="ayuda">Los botones y títulos de tu página (Llamar, Síguenos…) se mostrarán en este idioma. Tus propios textos se muestran tal como los escribas.</p>
+        </div>
       </section>
 
       <section class="bloque card">
         <h2><span class="n">2</span>Contacto</h2>
         <p class="d">Rellena solo lo que quieras mostrar. Los campos vacíos no aparecen.</p>
         <div class="fila">
-          <div class="campo"><label class="f" for="f-wa">WhatsApp</label><input class="inp" id="f-wa" data-k="contacto.whatsapp" inputmode="tel" placeholder="+51 999 888 777"><p class="ayuda">Con el código de país.</p></div>
-          <div class="campo"><label class="f" for="f-tel">Teléfono</label><input class="inp" id="f-tel" data-k="contacto.telefono" inputmode="tel" placeholder="+51 01 234 5678"></div>
+          <div class="campo"><label class="f" for="f-wa">WhatsApp</label><input class="inp" id="f-wa" data-k="contacto.whatsapp" inputmode="tel" placeholder="+1 (555) 123-4567"><p class="ayuda">Con el código de país (+1 en EE. UU.).</p></div>
+          <div class="campo"><label class="f" for="f-tel">Teléfono</label><input class="inp" id="f-tel" data-k="contacto.telefono" inputmode="tel" placeholder="+1 (555) 987-6543"></div>
         </div>
         <div class="fila">
           <div class="campo"><label class="f" for="f-mail">Correo</label><input class="inp" id="f-mail" data-k="contacto.email" type="email" placeholder="hola@minegocio.com"></div>
           <div class="campo"><label class="f" for="f-web">Página web</label><input class="inp" id="f-web" data-k="contacto.web" placeholder="minegocio.com"></div>
         </div>
-        <div class="campo"><label class="f" for="f-dir">Dirección</label><input class="inp" id="f-dir" data-k="contacto.direccion" maxlength="200" placeholder="Av. Principal 123, Ciudad"></div>
+        <div class="campo"><label class="f" for="f-dir">Dirección</label><input class="inp" id="f-dir" data-k="contacto.direccion" maxlength="200" placeholder="123 Main St, Ciudad, CA"></div>
         <div class="campo"><label class="f" for="f-mapa">Enlace de Google Maps <small>(opcional)</small></label><input class="inp" id="f-mapa" data-k="contacto.mapa" placeholder="https://maps.app.goo.gl/…"><p class="ayuda">Si lo dejas vacío, el botón «Cómo llegar» buscará tu dirección.</p></div>
         <div class="campo"><label class="f" for="f-hor">Horario</label><textarea class="inp" id="f-hor" data-k="contacto.horario" maxlength="300" style="min-height:80px" placeholder="Lunes a viernes: 9:00 – 19:00&#10;Sábados: 9:00 – 14:00"></textarea></div>
       </section>
@@ -209,11 +215,11 @@
 
 <div class="demo-badge">⚠️ MODO DEMO — los pagos son simulados, no se cobra nada</div>
 
-<script defer src="lib/qrcode.js?v=20261216"></script>
-<script defer src="lib/supabase.js?v=20261216"></script>
-<script defer src="js/config.js?v=20261216"></script>
-<script defer src="js/comun.js?v=20261216"></script>
-<script defer src="js/qr-dibujo.js?v=20261216"></script>
-<script defer src="js/editor.js?v=20261216"></script>
+<script defer src="lib/qrcode.js?v=20261217"></script>
+<script defer src="lib/supabase.js?v=20261217"></script>
+<script defer src="js/config.js?v=20261217"></script>
+<script defer src="js/comun.js?v=20261217"></script>
+<script defer src="js/qr-dibujo.js?v=20261217"></script>
+<script defer src="js/editor.js?v=20261217"></script>
 </body>
 </html>

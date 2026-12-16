@@ -314,7 +314,10 @@
     pintarRedes();
     V.exigirSesion().then(function () { return V.api("qr_get", { id: ID }); }).then(function (r) {
       qr = r.qr; precio = r.precio; moneda = r.moneda;
+      var sinIdioma = !qr.pagina.idioma;
+      if (sinIdioma) qr.pagina.idioma = (window.CheapQR && window.CheapQR.lang) || "en";
       pintarTodo(); eventos();
+      if (sinIdioma) programar();
     }).catch(function (e) {
       if (e.status === 404) { V.aviso(e.message, "bad"); setTimeout(function () { location.replace("panel.html"); }, 1500); }
       else if (e.message !== "sin sesión" && e.status !== 401) V.aviso(e.message, "bad");

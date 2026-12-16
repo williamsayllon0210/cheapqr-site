@@ -57,8 +57,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 <body>
 <div id="app" class="estado"><div class="spin" aria-label="Cargando"></div></div>
 
-<script src="../lib/supabase.js?v=20261216"></script>
-<script src="../js/config.js?v=20261216"></script>
+<script src="../lib/supabase.js?v=20261217"></script>
+<script src="../js/config.js?v=20261217"></script>
 <script>
 (function () {
   "use strict";
@@ -68,6 +68,26 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   var qs = new URLSearchParams(location.search);
   var id = (qs.get("id") || "").toLowerCase();
   var preview = qs.has("preview");
+
+  var NAV_EN = !/^es\b/i.test(navigator.language || "");
+  var TX = {
+    es: { llamar: "Llamar", correo: "Correo", llegar: "Cómo llegar", sobre: "Sobre nosotros", siguenos: "Síguenos", trabajos: "Nuestros trabajos",
+      enlaces: "Enlaces", contacto: "Contacto", guardar: "Guardar contacto", creada: "Página creada con", rapido: "Contacto rápido", logo: "Logo de ",
+      verFoto: "Ver foto ", trabajo: "Trabajo ", minegocio: "Mi negocio", cerrar: "Cerrar", anterior: "Anterior", siguiente: "Siguiente", ampliada: "Foto ampliada",
+      previa: "<strong>Vista previa.</strong> Solo tú ves esta página. Actívala para que funcione al escanear el QR.",
+      noExiste: ["Este QR no existe", "Puede que el enlace esté mal escrito o que el negocio lo haya eliminado."],
+      inactivo: ["Este QR todavía no está activo", "El negocio aún está preparando su página. Vuelve a escanearlo más tarde."],
+      sinRed: ["No se pudo cargar", "Revisa tu conexión a internet y vuelve a intentarlo."], cargando: "Cargando" },
+    en: { llamar: "Call", correo: "Email", llegar: "Directions", sobre: "About us", siguenos: "Follow us", trabajos: "Our work",
+      enlaces: "Links", contacto: "Contact", guardar: "Save contact", creada: "Page created with", rapido: "Quick contact", logo: "Logo of ",
+      verFoto: "View photo ", trabajo: "Work ", minegocio: "My business", cerrar: "Close", anterior: "Previous", siguiente: "Next", ampliada: "Enlarged photo",
+      previa: "<strong>Preview.</strong> Only you can see this page. Activate it so it works when the QR code is scanned.",
+      noExiste: ["This QR code doesn't exist", "The link may be mistyped, or the business may have deleted it."],
+      inactivo: ["This QR code isn't active yet", "The business is still setting up its page. Please scan it again later."],
+      sinRed: ["Couldn't load", "Check your internet connection and try again."], cargando: "Loading" }
+  };
+  var T = TX[NAV_EN ? "en" : "es"];
+  document.documentElement.lang = NAV_EN ? "en" : "es";
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function url(v) { try { var u = new URL(v); return u.protocol === "https:" || u.protocol === "http:" ? u.href : ""; } catch (e) { return ""; } }
@@ -105,7 +125,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 
   function pintar(q) {
     var p = q.pagina || {}, c = p.contacto || {}, redes = p.redes || {};
-    var nombre = (p.nombre || "").trim() || "Mi negocio";
+    var lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es"; T = TX[lg]; document.documentElement.lang = lg;
+    var nombre = (p.nombre || "").trim() || T.minegocio;
     var tel = String(c.telefono || "").replace(/[^0-9+]/g, ""), wa = String(c.whatsapp || "").replace(/\D/g, "");
     var email = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(c.email || "") ? c.email : "";
     var mapa = url(c.mapa), web = url(c.web);
@@ -115,45 +136,45 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
     var md = document.createElement("meta"); md.name = "description"; md.content = p.eslogan || String(p.descripcion || "").slice(0, 150); document.head.appendChild(md);
 
     var acc = [];
-    if (tel) acc.push(["tel:" + tel, "Llamar", "tel"]);
+    if (tel) acc.push(["tel:" + tel, T.llamar, "tel"]);
     if (wa) acc.push(["https://wa.me/" + wa, "WhatsApp", "wa"]);
-    if (email) acc.push(["mailto:" + email, "Correo", "mail"]);
-    if (mapa) acc.push([mapa, "Cómo llegar", "pin"]);
-    else if (c.direccion) acc.push(["https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.direccion), "Cómo llegar", "pin"]);
+    if (email) acc.push(["mailto:" + email, T.correo, "mail"]);
+    if (mapa) acc.push([mapa, T.llegar, "pin"]);
+    else if (c.direccion) acc.push(["https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.direccion), T.llegar, "pin"]);
 
     var h = "";
-    if (q.estado !== "activo") h += '<div class="aviso"><strong>Vista previa.</strong> Solo tú ves esta página. Actívala para que funcione al escanear el QR.</div>';
+    if (q.estado !== "activo") h += '<div class="aviso">' + T.previa + '</div>';
     h += '<div class="cover"' + (img(p.portada) ? ' style="background-image:url(\'' + esc(img(p.portada)) + '\')"' : "") + "></div>";
-    h += '<div class="head">' + (img(p.logo) ? '<img class="logo" src="' + esc(img(p.logo)) + '" alt="Logo de ' + esc(nombre) + '">' : '<span class="logo">' + esc(nombre.charAt(0).toUpperCase()) + "</span>") +
+    h += '<div class="head">' + (img(p.logo) ? '<img class="logo" src="' + esc(img(p.logo)) + '" alt="' + esc(T.logo + nombre) + '">' : '<span class="logo">' + esc(nombre.charAt(0).toUpperCase()) + "</span>") +
       "<h1>" + esc(nombre) + "</h1>" + (p.eslogan ? '<p class="eslogan">' + esc(p.eslogan) + "</p>" : "") + "</div>";
-    if (acc.length) h += '<nav class="acciones" aria-label="Contacto rápido">' + acc.map(function (a) {
+    if (acc.length) h += '<nav class="acciones" aria-label="' + T.rapido + '">' + acc.map(function (a) {
       return '<a class="acc" href="' + esc(a[0]) + '"' + (/^http/.test(a[0]) ? ' target="_blank" rel="noopener"' : "") + '><span class="i">' + svg(a[2]) + "</span>" + a[1] + "</a>";
     }).join("") + "</nav>";
-    if (p.descripcion) h += '<section class="sec"><h2>Sobre nosotros</h2><p class="desc">' + esc(p.descripcion) + "</p></section>";
+    if (p.descripcion) h += '<section class="sec"><h2>' + T.sobre + '</h2><p class="desc">' + esc(p.descripcion) + "</p></section>";
     var rs = Object.keys(NOMBRES).filter(function (k) { return url(redes[k]); });
-    if (rs.length) h += '<section class="sec"><h2>Síguenos</h2><div class="redes">' + rs.map(function (k) {
+    if (rs.length) h += '<section class="sec"><h2>' + T.siguenos + '</h2><div class="redes">' + rs.map(function (k) {
       return '<a class="red" style="--rc:' + COLORES[k] + '" href="' + esc(url(redes[k])) + '" target="_blank" rel="noopener">' + svg(k, 20) + NOMBRES[k] + "</a>";
     }).join("") + "</div></section>";
     var gal = (p.galeria || []).filter(function (g) { return g && img(g.img); });
-    if (gal.length) h += '<section class="sec"><h2>Nuestros trabajos</h2><div class="gal">' + gal.map(function (g, i) {
-      return '<button type="button" data-i="' + i + '" aria-label="Ver foto ' + (i + 1) + '"><img src="' + esc(img(g.img)) + '" alt="' + esc(g.titulo || "Trabajo " + (i + 1)) + '" loading="lazy">' +
+    if (gal.length) h += '<section class="sec"><h2>' + T.trabajos + '</h2><div class="gal">' + gal.map(function (g, i) {
+      return '<button type="button" data-i="' + i + '" aria-label="' + T.verFoto + (i + 1) + '"><img src="' + esc(img(g.img)) + '" alt="' + esc(g.titulo || T.trabajo + (i + 1)) + '" loading="lazy">' +
         (g.titulo ? '<span class="t">' + esc(g.titulo) + "</span>" : "") + "</button>";
     }).join("") + "</div></section>";
     var enl = (p.enlaces || []).filter(function (e) { return e && e.texto && url(e.url); });
-    if (enl.length) h += '<section class="sec"><h2>Enlaces</h2>' + enl.map(function (e) {
+    if (enl.length) h += '<section class="sec"><h2>' + T.enlaces + '</h2>' + enl.map(function (e) {
       return '<a class="enl" href="' + esc(url(e.url)) + '" target="_blank" rel="noopener">' + svg("link", 20) + esc(e.texto) + "</a>";
     }).join("") + "</section>";
     if (c.telefono || wa || email || c.direccion || c.horario || web) {
-      h += '<section class="sec"><h2>Contacto</h2>';
+      h += '<section class="sec"><h2>' + T.contacto + '</h2>';
       if (c.telefono) h += '<div class="dato"><span class="i">' + svg("tel", 20) + '</span><a href="tel:' + esc(tel) + '">' + esc(c.telefono) + "</a></div>";
       if (wa) h += '<div class="dato"><span class="i">' + svg("wa", 20) + '</span><a href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">' + esc(c.whatsapp) + "</a></div>";
       if (email) h += '<div class="dato"><span class="i">' + svg("mail", 20) + '</span><a href="mailto:' + esc(email) + '">' + esc(email) + "</a></div>";
       if (c.direccion) h += '<div class="dato"><span class="i">' + svg("pin", 20) + "</span><div>" + esc(c.direccion) + "</div></div>";
       if (c.horario) h += '<div class="dato"><span class="i">' + svg("reloj", 20) + "</span><div>" + esc(c.horario) + "</div></div>";
       if (web) h += '<div class="dato"><span class="i">' + svg("web", 20) + '</span><a href="' + esc(web) + '" target="_blank" rel="noopener">' + esc(web.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")) + "</a></div>";
-      h += '</section><button class="guardar" type="button" id="vcard">' + svg("contacto", 20) + "Guardar contacto</button>";
+      h += '</section><button class="guardar" type="button" id="vcard">' + svg("contacto", 20) + T.guardar + "</button>";
     }
-    h += '<p class="pie">Página creada con <a href="../">CheapQR</a></p>';
+    h += '<p class="pie">' + T.creada + ' <a href="../">CheapQR</a></p>';
     app.className = "wrap";
     app.innerHTML = h;
 
@@ -177,8 +198,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
     // Fotos en grande
     if (gal.length) {
       var lb = document.createElement("div");
-      lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Foto ampliada");
-      lb.innerHTML = '<button class="x" type="button" aria-label="Cerrar">×</button><button class="nav prev" type="button" aria-label="Anterior">‹</button><img alt=""><p></p><button class="nav next" type="button" aria-label="Siguiente">›</button>';
+      lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", T.ampliada);
+      lb.innerHTML = '<button class="x" type="button" aria-label="' + T.cerrar + '">×</button><button class="nav prev" type="button" aria-label="' + T.anterior + '">‹</button><img alt=""><p></p><button class="nav next" type="button" aria-label="' + T.siguiente + '">›</button>';
       document.body.appendChild(lb);
       var im = lb.querySelector("img"), tx = lb.querySelector("p"), i = 0;
       var ver = function (n) { i = (n + gal.length) % gal.length; im.src = img(gal[i].img); im.alt = gal[i].titulo || ""; tx.textContent = gal[i].titulo || ""; lb.classList.add("on"); };
@@ -191,15 +212,15 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
     }
   }
 
-  if (!/^[a-z0-9]{4,16}$/.test(id)) { mensaje("🔍", "Este QR no existe", "Puede que el enlace esté mal escrito o que el negocio lo haya eliminado."); return; }
+  if (!/^[a-z0-9]{4,16}$/.test(id)) { mensaje("🔍", T.noExiste[0], T.noExiste[1]); return; }
   sb.rpc("ver_qr", { p_id: id, p_contar: !preview }).then(function (r) {
     if (r.error) throw r.error;
     var d = r.data || {};
-    if (d.error === "no_existe") return mensaje("🔍", "Este QR no existe", "Puede que el enlace esté mal escrito o que el negocio lo haya eliminado.");
-    if (d.error === "inactivo") return mensaje("🔒", "Este QR todavía no está activo", "El negocio aún está preparando su página. Vuelve a escanearlo más tarde.");
+    if (d.error === "no_existe") return mensaje("🔍", T.noExiste[0], T.noExiste[1]);
+    if (d.error === "inactivo") return mensaje("🔒", T.inactivo[0], T.inactivo[1]);
     pintar(d);
   }).catch(function () {
-    mensaje("📶", "No se pudo cargar", "Revisa tu conexión a internet y vuelve a intentarlo.");
+    mensaje("📶", T.sinRed[0], T.sinRed[1]);
   });
 })();
 </script>

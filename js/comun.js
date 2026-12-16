@@ -24,7 +24,7 @@
   };
   V.dinero = function (n, moneda) { return (moneda === "EUR" ? "" : "$") + n + (moneda === "EUR" ? " €" : " " + (moneda || "USD")); };
   V.fecha = function (iso) {
-    try { return new Date(iso).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return iso; }
+    try { return new Date(iso).toLocaleDateString(window.CheapQR && window.CheapQR.lang === "en" ? "en-US" : "es", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return iso; }
   };
   V.safe = function (fn) { try { fn(); } catch (e) { console.error(e); } };
 
@@ -55,6 +55,7 @@
     var c = p.contacto || {}, r = p.redes || {}, out = {
       nombre: texto(p.nombre, 80), eslogan: texto(p.eslogan, 140), descripcion: texto(p.descripcion, 2000),
       color: colorHex(p.color, "#5b3df5"), logo: ruta(p.logo), portada: ruta(p.portada),
+      idioma: p.idioma === "en" || p.idioma === "es" ? p.idioma : "",
       contacto: {
         telefono: telefono(c.telefono), whatsapp: telefono(c.whatsapp),
         email: /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(texto(c.email, 120)) ? texto(c.email, 120) : "",
