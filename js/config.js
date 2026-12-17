@@ -3,6 +3,7 @@
 window.CHEAPQR_CONFIG = {
   supabaseUrl: "https://xehofllfzrzjzanbpjss.supabase.co",
   supabaseKey: "sb_publishable_MceZ9Z519MBkRnYjqIQCow_J39Ke9d6",
+  dominio: "https://cheapqr.online/", // dirección oficial: la que llevan los QR impresos
   precio: 9,
   moneda: "USD",
   modoDemo: true          // true = pagos simulados

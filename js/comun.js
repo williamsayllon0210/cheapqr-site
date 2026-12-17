@@ -18,8 +18,14 @@
   V.img = function (_qr, ruta) {
     return ruta ? sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl : "";
   };
+  /** Dirección base del sitio. En la web publicada siempre es la oficial (cheapqr.online),
+   *  aunque se entre por cheapqr.onrender.com; en pruebas locales, la del equipo. */
+  V.base = function () {
+    var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    return (!local && C.dominio) || (location.origin + location.pathname.replace(/[^/]*$/, ""));
+  };
   V.urlQR = function (id) {
-    var base = location.origin + location.pathname.replace(/[^/]*$/, "");
+    var base = V.base();
     return base + "q/?id=" + id;
   };
   V.dinero = function (n, moneda) { return (moneda === "EUR" ? "" : "$") + n + (moneda === "EUR" ? " €" : " " + (moneda || "USD")); };
@@ -163,7 +169,7 @@
     registro: function (d) {
       if (!d.password || d.password.length < 8) falla("Password should be at least");
       return sb.auth.signUp({ email: d.email, password: d.password, options: { data: { nombre: d.nombre || "" },
-        emailRedirectTo: location.origin + location.pathname.replace(/[^/]*$/, "") + "panel.html" } })
+        emailRedirectTo: V.base() + "panel.html" } })
         .then(ok).then(function (r) { return { ok: true, confirmar: !r.session }; });
     },
     login: function (d) { return sb.auth.signInWithPassword({ email: d.email, password: d.password }).then(ok).then(base); },
