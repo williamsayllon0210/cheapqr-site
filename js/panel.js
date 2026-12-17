@@ -13,7 +13,7 @@
     if (!c) return;
     var h = "", tipo = "ok";
     if (c.estado === "activa") {
-      h = "<p><strong>" + V.NOMBRE_PLAN[c.plan] + "</strong> · <span>" + V.NOMBRE_PERIODO[c.periodo] + "</span> · <span>Se renueva el " + V.fecha(c.vigente_hasta) + "</span></p>" +
+      h = "<p><strong>" + V.NOMBRE_PLAN[c.plan] + "</strong> · <span>" + V.NOMBRE_PERIODO[c.periodo] + "</span> · <span>" + (c.se_cancela ? "Cancelado: funciona hasta el " : "Se renueva el ") + V.fecha(c.vigente_hasta) + "</span></p>" +
         '<p><span>QR encendidos</span> <b>' + c.usados + "</b> <span>de</span> <b>" + c.capacidad + '</b> · <a href="planes.html">Gestionar plan</a></p>';
     } else if (c.estado === "prueba") {
       h = "<p><strong>Prueba gratis: termina el " + fechaHora(c.prueba_hasta) + '</strong></p><a class="btn btn-p btn-sm" href="planes.html">Elegir un plan</a>';

@@ -110,6 +110,10 @@
       [/sin_plan/, "Primero elige un plan."],
       [/galeria_max/, "Llegaste al máximo de fotos de tu plan."],
       [/plan_invalido/, "Ese plan no existe."],
+      [/ya_suscrito/, "Ya tienes un plan activo. Cámbialo desde esta misma página."],
+      [/sin_extras/, "No tienes QR extra para quitar."],
+      [/tarjeta/, "Tu tarjeta fue rechazada. Actualízala en «Facturas, tarjeta o cancelar» e inténtalo de nuevo."],
+      [/servidor/, "No pudimos completar el pago. No se cobró nada; inténtalo en un momento."],
       [/sin_nombre/, "Antes de activarlo, ponle al menos el nombre del negocio."],
       [/no_encontrado/, "No encontramos ese QR en tu cuenta."],
       [/sesion|JWT|not authenticated/i, "Tu sesión ha caducado. Vuelve a entrar."],
@@ -243,16 +247,47 @@
     prueba: function (d) { return usuario().then(function () { return sb.rpc("empezar_prueba", { p_id: d.id }).then(ok); }); },
     activar: function (d) { return usuario().then(function () { return sb.rpc("activar_qr", { p_id: d.id }).then(ok); }); },
     desactivar: function (d) { return usuario().then(function () { return sb.rpc("desactivar_qr", { p_id: d.id }).then(ok); }); },
+    /* Cobros con Stripe: los hace el servidor de cobros, nunca la página. */
+    pagar: function (d) { return cobro("pagar", d); },
+    cambiar: function (d) { return cobro("cambiar", d); },
+    extra_mas: function () { return cobro("extra", { cambio: 1 }); },
+    extra_menos: function () { return cobro("extra", { cambio: -1 }); },
+    portal: function () { return cobro("portal", {}); },
+    revisar: function () { return cobro("revisar", {}); },
     suscribir: function (d) {
-      if (!C.modoDemo) falla("Los pagos reales aún no están conectados.");
+      if (V.COBROS !== "demo") falla("plan_invalido");
       return usuario().then(function () { return sb.rpc("suscribir_demo", { p_plan: d.plan, p_periodo: d.periodo }).then(ok); });
     },
     extra: function () {
-      if (!C.modoDemo) falla("Los pagos reales aún no están conectados.");
+      if (V.COBROS !== "demo") falla("plan_invalido");
       return usuario().then(function () { return sb.rpc("extra_demo").then(ok); });
     },
     quitar_extra: function () { return usuario().then(function () { return sb.rpc("quitar_extra").then(ok); }); }
   };
+
+  /** Llama al servidor de cobros (Supabase) con la sesión del cliente. */
+  function cobro(accion, datos) {
+    return usuario().then(function () {
+      var cuerpo = Object.assign({ accion: accion, volver: V.base() + "planes.html", idioma: (window.CheapQR && window.CheapQR.lang) || "en" }, datos || {});
+      return sb.functions.invoke("pagos", { body: cuerpo });
+    }).then(function (r) {
+      if (!r.error) { if (r.data && r.data.error) falla(r.data.error); return r.data; }
+      var resp = r.error.context;
+      if (resp && typeof resp.json === "function") {
+        return resp.json().catch(function () { return {}; }).then(function (j) { falla((j && j.error) || "servidor"); });
+      }
+      falla("servidor");
+    });
+  }
+
+  /* Aviso de abajo según el modo de cobro. */
+  V.COBROS = C.cobros || (C.modoDemo ? "demo" : "real");
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".demo-badge").forEach(function (b) {
+      if (V.COBROS === "real") b.remove();
+      else if (V.COBROS === "prueba") b.textContent = "⚠️ MODO PRUEBA — paga con la tarjeta 4242 4242 4242 4242; no se cobra nada";
+    });
+  });
 
   /* ---------------- Planes (solo para mostrar; el servidor decide los cobros) ---------------- */
   V.PLANES = {
@@ -271,6 +306,7 @@
     if (x[0] === "plan") return (en ? "" : "Plan ") + V.NOMBRE_PLAN[x[1]] + (en ? " plan" : "") + " · " + per[x[2]] +
       (+x[3] ? " · +" + x[3] + (en ? " extra QR" : " QR extra") : "") + (+x[4] ? (en ? " · credit " : " · descuento ") + V.usd(+x[4]) : "");
     if (x[0] === "extra") return en ? "Extra QR (rest of the period)" : "QR extra (lo que queda del periodo)";
+    if (x[0] === "cambio") return en ? "Plan change or extra QR (prorated)" : "Cambio de plan o QR extra (proporcional)";
     return c || "QR";
   };
 

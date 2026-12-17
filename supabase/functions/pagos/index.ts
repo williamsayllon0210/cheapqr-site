@@ -1,0 +1,147 @@
+// CheapQR — servidor de cobros: lo llama la página cuando el cliente elige plan,
+// cambia de plan, añade o quita un QR extra, o quiere ver sus facturas / cancelar.
+import { admin, CORS, json, precio, sincronizar, SITIO, stripe, type Periodo, type Plan } from "../_shared/comun.ts";
+
+const PLANES = ["normal", "plus"], PERIODOS = ["mes", "trimestre", "anual"];
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  try {
+    // ¿Quién llama? Se comprueba con la sesión del cliente, nunca con datos que mande la página.
+    const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const u = await admin.auth.getUser(token);
+    if (u.error || !u.data.user) return json({ error: "sesion" }, 401);
+    const user = u.data.user;
+    const d = await req.json().catch(() => ({}));
+    const volver = typeof d.volver === "string" && /^https:\/\/(cheapqr\.online|cheapqr\.onrender\.com)\//.test(d.volver)
+      ? d.volver.replace(/[?#].*$/, "") : SITIO + "planes.html";
+
+    await admin.from("cuentas").upsert({ dueno: user.id }, { onConflict: "dueno", ignoreDuplicates: true });
+    const { data: c } = await admin.from("cuentas").select("*").eq("dueno", user.id).single();
+
+    // Cliente de Stripe de esta cuenta (se crea la primera vez).
+    async function cliente(): Promise<string> {
+      if (c.stripe_cliente) return c.stripe_cliente;
+      const cu = await stripe.customers.create({ email: user.email, metadata: { dueno: user.id } });
+      await admin.from("cuentas").update({ stripe_cliente: cu.id }).eq("dueno", user.id);
+      c.stripe_cliente = cu.id;
+      return cu.id;
+    }
+    async function suscripcion() {
+      if (!c.stripe_sub) return null;
+      const s = await stripe.subscriptions.retrieve(c.stripe_sub, { expand: ["items.data.price"] });
+      return ["active", "trialing", "past_due"].includes(s.status) ? s : null;
+    }
+
+    switch (d.accion) {
+      // Primera compra (o renovar tras vencer): página de pago segura de Stripe.
+      case "pagar": {
+        if (!PLANES.includes(d.plan) || !PERIODOS.includes(d.periodo)) return json({ error: "plan_invalido" }, 400);
+        if (await suscripcion()) return json({ error: "ya_suscrito" }, 409);
+        const plan = d.plan as Plan, periodo = d.periodo as Periodo;
+        const items = [{ price: await precio("base", plan, periodo), quantity: 1 }];
+        if (c.extras > 0) items.push({ price: await precio("extra", plan, periodo), quantity: c.extras });
+        const s = await stripe.checkout.sessions.create({
+          mode: "subscription",
+          customer: await cliente(),
+          client_reference_id: user.id,
+          line_items: items,
+          subscription_data: { metadata: { dueno: user.id } },
+          allow_promotion_codes: true,
+          locale: d.idioma === "es" ? "es" : "en",
+          success_url: volver + "?pago=ok",
+          cancel_url: volver + "?pago=cancelado",
+        });
+        return json({ url: s.url });
+      }
+
+      // Cambiar de plan o de periodo: Stripe descuenta lo no usado y cobra la diferencia al momento.
+      case "cambiar": {
+        if (!PLANES.includes(d.plan) || !PERIODOS.includes(d.periodo)) return json({ error: "plan_invalido" }, 400);
+        const s = await suscripcion();
+        if (!s) return json({ error: "sin_plan" }, 409);
+        const plan = d.plan as Plan, periodo = d.periodo as Periodo;
+        const items: { id?: string; price?: string; quantity?: number; deleted?: boolean }[] = [];
+        let extras = 0;
+        // Se quitan los artículos actuales y se ponen los del plan nuevo, conservando los QR extra.
+        for (const it of s.items.data) {
+          if (/^cheapqr_extra_/.test(it.price.lookup_key ?? "")) extras += it.quantity ?? 0;
+          items.push({ id: it.id, deleted: true });
+        }
+        items.push({ price: await precio("base", plan, periodo), quantity: 1 });
+        if (extras > 0) items.push({ price: await precio("extra", plan, periodo), quantity: extras });
+        const n = await stripe.subscriptions.update(s.id, {
+          items, proration_behavior: "always_invoice", payment_behavior: "error_if_incomplete",
+          cancel_at_period_end: false, expand: ["items.data.price"],
+        });
+        await sincronizar(n, user.id);
+        return json({ ok: true });
+      }
+
+      // Añadir (+1) o quitar (-1) un QR extra.
+      case "extra": {
+        const s = await suscripcion();
+        if (!s) return json({ error: "sin_plan" }, 409);
+        const base = s.items.data.find((it) => /^cheapqr_(normal|plus)_/.test(it.price.lookup_key ?? ""));
+        const ex = s.items.data.find((it) => /^cheapqr_extra_/.test(it.price.lookup_key ?? ""));
+        const m = /^cheapqr_(normal|plus)_(mes|trimestre|anual)$/.exec(base?.price.lookup_key ?? "");
+        if (!m) return json({ error: "plan_invalido" }, 409);
+        const actual = ex?.quantity ?? 0, nuevo = actual + (d.cambio === -1 ? -1 : 1);
+        if (nuevo < 0) return json({ error: "sin_extras" }, 409);
+        if (nuevo > 50) return json({ error: "maximo" }, 409);
+        const items = ex
+          ? [nuevo === 0 ? { id: ex.id, deleted: true } : { id: ex.id, quantity: nuevo }]
+          : [{ price: await precio("extra", m[1] as Plan, m[2] as Periodo), quantity: 1 }];
+        // Añadir: se cobra al momento lo que queda del periodo. Quitar: sin reembolso del periodo actual.
+        const n = await stripe.subscriptions.update(s.id, {
+          items, proration_behavior: nuevo > actual ? "always_invoice" : "none",
+          payment_behavior: "error_if_incomplete", expand: ["items.data.price"],
+        });
+        await sincronizar(n, user.id);
+        return json({ ok: true });
+      }
+
+      // Facturas, cambiar tarjeta o cancelar: portal seguro de Stripe.
+      case "portal": {
+        if (!c.stripe_cliente) return json({ error: "sin_plan" }, 409);
+        const confs = await stripe.billingPortal.configurations.list({ limit: 20 });
+        let conf = confs.data.find((x) => x.metadata?.app === "cheapqr" && x.active);
+        if (!conf) {
+          conf = await stripe.billingPortal.configurations.create({
+            metadata: { app: "cheapqr" },
+            business_profile: { headline: "CheapQR", privacy_policy_url: SITIO + "privacidad.html", terms_of_service_url: SITIO + "terminos.html" },
+            features: {
+              invoice_history: { enabled: true },
+              payment_method_update: { enabled: true },
+              customer_update: { enabled: true, allowed_updates: ["email", "address", "name"] },
+              subscription_cancel: { enabled: true, mode: "at_period_end", cancellation_reason: { enabled: true, options: ["too_expensive", "unused", "switched_service", "other"] } },
+            },
+          });
+        }
+        const p = await stripe.billingPortal.sessions.create({
+          customer: c.stripe_cliente, configuration: conf.id, return_url: volver,
+          locale: d.idioma === "es" ? "es" : "en",
+        });
+        return json({ url: p.url });
+      }
+
+      // Por si el aviso de Stripe tarda: vuelve a leer la suscripción y actualiza la cuenta.
+      case "revisar": {
+        const cu = c.stripe_cliente;
+        if (!cu) return json({ ok: true });
+        const subs = await stripe.subscriptions.list({ customer: cu, status: "all", limit: 5, expand: ["data.items.data.price"] });
+        const viva = subs.data.find((s) => ["active", "trialing", "past_due"].includes(s.status));
+        if (viva) await sincronizar(viva, user.id);
+        return json({ ok: true });
+      }
+    }
+    return json({ error: "accion" }, 400);
+  } catch (e) {
+    console.error(e);
+    // deno-lint-ignore no-explicit-any
+    const err = e as any;
+    if (err?.type === "StripeCardError" || err?.code === "card_declined") return json({ error: "tarjeta" }, 402);
+    return json({ error: "servidor" }, 500);
+  }
+});
+

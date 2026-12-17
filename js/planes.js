@@ -4,6 +4,7 @@
   var V = window.VQR, P = V.PLANES, M = V.MESES, usd = V.usd;
   var $ = function (id) { return document.getElementById(id); };
   var periodo = "anual", cuenta = null, sesion = false, accion = null;
+  var STRIPE = V.COBROS !== "demo";
   var SUF = { mes: "/mes", trimestre: "/3 meses", anual: "/año" };
 
   function ahorro(plan, per) {
@@ -25,11 +26,11 @@
       ah.classList.toggle("hidden", periodo === "mes");
       ah.textContent = "Ahorras " + usd(a.dinero) + " (" + a.pct + "%)";
       c.querySelector("[data-extra-txt]").textContent = "QR extra: " + usd(P[plan].extra[periodo] / M[periodo]) + "/mes";
-      var b = c.querySelector("[data-elegir]"), actual = cuenta && cuenta.estado === "activa" && cuenta.plan === plan && cuenta.periodo === periodo;
+      var b = c.querySelector("[data-elegir]"), actual = cuenta && cuenta.estado === "activa" && (!STRIPE || cuenta.tarjeta) && cuenta.plan === plan && cuenta.periodo === periodo;
       b.disabled = !!actual;
       b.textContent = actual ? "Tu plan actual" :
         cuenta && cuenta.estado === "vencida" && cuenta.plan === plan && cuenta.periodo === periodo ? "Renovar" :
-        cuenta && cuenta.estado === "activa" ? (plan === "plus" ? "Cambiar a Plus" : "Cambiar a Normal") :
+        cuenta && cuenta.estado === "activa" && (!STRIPE || cuenta.tarjeta) ? (plan === "plus" ? "Cambiar a Plus" : "Cambiar a Normal") :
         (plan === "plus" ? "Elegir Plus" : "Elegir Normal");
     });
   }
@@ -41,7 +42,8 @@
     var c = cuenta, h = "";
     if (c.estado === "activa") {
       h += '<div class="fila"><h2><span>Tu plan:</span> <strong>' + V.NOMBRE_PLAN[c.plan] + "</strong> · <span>" + V.NOMBRE_PERIODO[c.periodo] + "</span></h2>" +
-        '<span class="tag tag-ok">● Activo</span></div><div class="dato">Se renueva el ' + V.fecha(c.vigente_hasta) + "</div>";
+        '<span class="tag tag-ok">● Activo</span></div><div class="dato">' +
+        (c.se_cancela ? "Cancelado: funciona hasta el " : "Se renueva el ") + V.fecha(c.vigente_hasta) + "</div>";
     } else if (c.estado === "prueba") {
       h += '<div class="fila"><h2>Prueba gratis</h2><span class="tag tag-ok">● Activo</span></div><div class="dato">Prueba gratis: termina el ' +
         new Date(c.prueba_hasta).toLocaleString(window.CheapQR.lang === "en" ? "en-US" : "es", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + "</div>";
@@ -62,6 +64,9 @@
         (c.extras ? '<button class="btn btn-g btn-sm" type="button" id="b-quitar">Quitar uno</button>' : "") + "</div>" +
         '<div class="dato">Agregar uno ahora cuesta ' + usd(c.extra_ahora) + " (lo que queda de tu periodo).</div>";
     }
+    if (STRIPE && c.tarjeta) {
+      h += '<div><button class="btn btn-s btn-sm" type="button" id="b-portal">Facturas, tarjeta o cancelar</button></div>';
+    }
     s.innerHTML = h;
   }
 
@@ -70,38 +75,72 @@
   function abrirPlan(plan) {
     if (!sesion) { location.href = "entrar.html?modo=registro&volver=" + encodeURIComponent("planes.html"); return; }
     var c = cuenta || { extras: 0 }, base = P[plan].base[periodo], ex = c.extras || 0, exTot = ex * P[plan].extra[periodo];
-    var credito = c.estado === "activa" ? Math.round(c.total_periodo * c.restante * 100) / 100 : 0;
+    var cambio = STRIPE ? !!c.tarjeta : c.estado === "activa";
+    var credito = cambio ? Math.round(c.total_periodo * c.restante * 100) / 100 : 0;
     var total = Math.max(0, base + exTot - credito);
     var h = fila("<strong>" + V.NOMBRE_PLAN[plan] + "</strong> · <span>" + V.NOMBRE_PERIODO[periodo] + "</span>", usd(base));
     if (ex) h += fila("<span>QR extra × " + ex + "</span>", usd(exTot));
     if (credito) h += fila("<span>Descuento por lo que no usaste</span>", "−" + usd(credito), "menos");
-    h += fila("<span>Total hoy</span>", usd(total), "tot");
+    h += fila("<span>Total hoy</span>", (STRIPE && credito ? "≈ " : "") + usd(total), "tot");
+    if (STRIPE && credito) h += '<p class="dato" style="margin:4px 0 0">El importe exacto lo calcula Stripe al momento, según los días que te quedan.</p>';
     $("mp-resumen").innerHTML = h;
     $("mp-t").textContent = "Confirmar plan";
-    accion = { tipo: "plan", plan: plan, periodo: periodo };
+    accion = { tipo: STRIPE ? (cambio ? "cambiar" : "pagar") : "plan", plan: plan, periodo: periodo };
+    $("mp-ok").textContent = textoBoton();
     mostrarForm();
   }
   function abrirExtra() {
     var h = fila("<span>QR extra</span>", usd(P[cuenta.plan].extra[cuenta.periodo] / M[cuenta.periodo]) + "<span>/mes</span>");
     h += fila("<span>Lo que queda de tu periodo</span>", Math.round(cuenta.restante * 100) + "%");
-    h += fila("<span>Total hoy</span>", usd(cuenta.extra_ahora), "tot");
+    h += fila("<span>Total hoy</span>", (STRIPE ? "≈ " : "") + usd(cuenta.extra_ahora), "tot");
     $("mp-resumen").innerHTML = h;
     $("mp-t").textContent = "Añadir un QR extra";
     accion = { tipo: "extra" };
+    $("mp-ok").textContent = textoBoton();
     mostrarForm();
   }
   function mostrarForm() { $("mp-form").classList.remove("hidden"); $("mp-hecho").classList.add("hidden"); V.abrir("m-pago"); }
 
+  function textoBoton() {
+    if (!STRIPE) return "Simular pago";
+    return accion && accion.tipo === "pagar" ? "Ir a pagar con tarjeta" : "Confirmar y cobrar a mi tarjeta";
+  }
+
+  function recargar() {
+    return V.api("cuenta").then(function (r) { cuenta = r; pintarCuenta(); pintarPrecios(); return r; });
+  }
+
   function pagar(btn) {
     btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Procesando…';
-    var p = accion.tipo === "plan" ? V.api("suscribir", { plan: accion.plan, periodo: accion.periodo }) : V.api("extra");
+    var p;
+    if (!STRIPE) p = accion.tipo === "plan" ? V.api("suscribir", { plan: accion.plan, periodo: accion.periodo }) : V.api("extra");
+    else if (accion.tipo === "pagar") {
+      // Página de pago segura de Stripe: la tarjeta nunca pasa por CheapQR.
+      p = V.api("pagar", { plan: accion.plan, periodo: accion.periodo }).then(function (r) { location.href = r.url; return new Promise(function () {}); });
+    } else if (accion.tipo === "cambiar") p = V.api("cambiar", { plan: accion.plan, periodo: accion.periodo }).then(recargar);
+    else p = V.api("extra_mas").then(recargar);
     p.then(function (r) {
       cuenta = r;
-      $("mp-hecho-txt").textContent = accion.tipo === "plan" ? "Activo hasta el " + V.fecha(r.vigente_hasta) + "." : "Ya tienes un lugar más para encender otro QR.";
+      $("mp-hecho-txt").textContent = accion.tipo === "extra" ? "Ya tienes un lugar más para encender otro QR." : "Activo hasta el " + V.fecha(r.vigente_hasta) + ".";
       $("mp-form").classList.add("hidden"); $("mp-hecho").classList.remove("hidden");
       pintarCuenta(); pintarPrecios();
     }).catch(function (e) { V.aviso(e.message, "bad"); })
-      .finally(function () { btn.disabled = false; btn.textContent = "Simular pago"; });
+      .finally(function () { btn.disabled = false; btn.textContent = textoBoton(); });
+  }
+
+  /** Al volver de la página de pago de Stripe. */
+  function volverDePago(estado) {
+    history.replaceState(null, "", location.pathname);
+    if (estado === "cancelado") { V.aviso("No se hizo ningún cobro.", "ok"); return; }
+    V.aviso("¡Pago recibido! Activando tu plan…", "ok");
+    var intentos = 0;
+    (function mirar() {
+      V.api("revisar").catch(function () {}).then(recargar).then(function (r) {
+        if (r.tarjeta) return V.aviso("¡Listo! Tu plan está activo.", "ok");
+        if (++intentos < 6) setTimeout(mirar, 2500);
+        else V.aviso("Tu pago se está procesando. Recarga la página en un minuto.", "ok");
+      });
+    })();
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -114,15 +153,32 @@
       cuenta = yo.cuenta;
       if (cuenta.periodo && !pedido) periodo = cuenta.periodo;
       pintarCuenta(); pintarPrecios();
+      var pago = new URLSearchParams(location.search).get("pago");
+      if (pago) volverDePago(pago);
     }).catch(function () {});
+    if (STRIPE) {
+      document.querySelectorAll("#m-pago .tarjeta-falsa").forEach(function (x) { x.remove(); });
+      var av = document.querySelector("#m-pago .demo-aviso");
+      if (av) {
+        if (V.COBROS === "real") av.remove();
+        else av.innerHTML = "⚠️ <strong>MODO PRUEBA</strong> — usa la tarjeta 4242 4242 4242 4242, cualquier fecha futura y cualquier CVC. No se cobra nada.";
+      }
+    }
     $("periodos").addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (b) { periodo = b.dataset.p; pintarPrecios(); } });
     document.addEventListener("click", function (e) {
       var b = e.target.closest("[data-elegir]");
       if (b) return abrirPlan(b.dataset.elegir);
       if (e.target.id === "b-extra") return abrirExtra();
       if (e.target.id === "b-quitar") {
-        V.api("quitar_extra").then(function (r) { cuenta = r; pintarCuenta(); pintarPrecios(); V.aviso("QR extra quitado.", "ok"); })
-          .catch(function (x) { V.aviso(x.message, "bad"); });
+        e.target.disabled = true;
+        (STRIPE ? V.api("extra_menos").then(recargar) : V.api("quitar_extra").then(function (r) { cuenta = r; pintarCuenta(); pintarPrecios(); }))
+          .then(function () { V.aviso("QR extra quitado.", "ok"); })
+          .catch(function (x) { V.aviso(x.message, "bad"); e.target.disabled = false; });
+      }
+      if (e.target.id === "b-portal") {
+        e.target.disabled = true;
+        V.api("portal").then(function (r) { location.href = r.url; })
+          .catch(function (x) { V.aviso(x.message, "bad"); e.target.disabled = false; });
       }
     });
     $("mp-ok").addEventListener("click", function () { pagar(this); });

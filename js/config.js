@@ -6,5 +6,8 @@ window.CHEAPQR_CONFIG = {
   dominio: "https://cheapqr.online/", // dirección oficial: la que llevan los QR impresos
   precio: 9,
   moneda: "USD",
-  modoDemo: true          // true = pagos simulados
+  // Cobros: "demo" = simulados sin Stripe · "prueba" = Stripe en modo de prueba (tarjeta 4242…)
+  //         "real" = cobros de verdad. Debe coincidir con la clave puesta en Supabase.
+  cobros: "prueba",
+  modoDemo: false
 };
