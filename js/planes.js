@@ -1,0 +1,130 @@
+/* CheapQR — página de planes: elegir / cambiar plan, QR extra, pago demo */
+(function () {
+  "use strict";
+  var V = window.VQR, P = V.PLANES, M = V.MESES, usd = V.usd;
+  var $ = function (id) { return document.getElementById(id); };
+  var periodo = "anual", cuenta = null, sesion = false, accion = null;
+  var SUF = { mes: "/mes", trimestre: "/3 meses", anual: "/año" };
+
+  function ahorro(plan, per) {
+    var lleno = P[plan].base.mes * M[per], real = P[plan].base[per];
+    return { lleno: lleno, real: real, dinero: lleno - real, pct: Math.round((1 - real / lleno) * 100) };
+  }
+
+  function pintarPrecios() {
+    document.querySelectorAll("#periodos [data-p]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.p === periodo); });
+    ["trimestre", "anual"].forEach(function (per) {
+      document.querySelector('[data-ah="' + per + '"]').textContent = "-" + ahorro("normal", per).pct + "%";
+    });
+    ["normal", "plus"].forEach(function (plan) {
+      var c = document.querySelector('.plan[data-plan="' + plan + '"]'), a = ahorro(plan, periodo);
+      c.querySelector("[data-precio]").innerHTML = usd(a.real) + "<small>" + SUF[periodo] + "</small>";
+      c.querySelector("[data-eq]").innerHTML = periodo === "mes" ? "" :
+        "<s>" + usd(a.lleno) + "</s> <span>Equivale a " + usd(a.real / M[periodo]) + "/mes</span>";
+      var ah = c.querySelector("[data-ahorro]");
+      ah.classList.toggle("hidden", periodo === "mes");
+      ah.textContent = "Ahorras " + usd(a.dinero) + " (" + a.pct + "%)";
+      c.querySelector("[data-extra-txt]").textContent = "QR extra: " + usd(P[plan].extra[periodo] / M[periodo]) + "/mes";
+      var b = c.querySelector("[data-elegir]"), actual = cuenta && cuenta.estado === "activa" && cuenta.plan === plan && cuenta.periodo === periodo;
+      b.disabled = !!actual;
+      b.textContent = actual ? "Tu plan actual" :
+        cuenta && cuenta.estado === "vencida" && cuenta.plan === plan && cuenta.periodo === periodo ? "Renovar" :
+        cuenta && cuenta.estado === "activa" ? (plan === "plus" ? "Cambiar a Plus" : "Cambiar a Normal") :
+        (plan === "plus" ? "Elegir Plus" : "Elegir Normal");
+    });
+  }
+
+  function pintarCuenta() {
+    var s = $("mi-cuenta");
+    if (!cuenta) { s.classList.add("hidden"); return; }
+    s.classList.remove("hidden");
+    var c = cuenta, h = "";
+    if (c.estado === "activa") {
+      h += '<div class="fila"><h2><span>Tu plan:</span> <strong>' + V.NOMBRE_PLAN[c.plan] + "</strong> · <span>" + V.NOMBRE_PERIODO[c.periodo] + "</span></h2>" +
+        '<span class="tag tag-ok">● Activo</span></div><div class="dato">Se renueva el ' + V.fecha(c.vigente_hasta) + "</div>";
+    } else if (c.estado === "prueba") {
+      h += '<div class="fila"><h2>Prueba gratis</h2><span class="tag tag-ok">● Activo</span></div><div class="dato">Prueba gratis: termina el ' +
+        new Date(c.prueba_hasta).toLocaleString(window.CheapQR.lang === "en" ? "en-US" : "es", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + "</div>";
+    } else if (c.estado === "prueba_vencida") {
+      h += '<div class="fila"><h2>Prueba gratis</h2><span class="tag tag-warn">Terminada</span></div><div class="dato">Tu prueba gratis terminó. Elige un plan para que tu QR vuelva a funcionar.</div>';
+    } else if (c.estado === "vencida") {
+      h += '<div class="fila"><h2><span>Tu plan:</span> <strong>' + V.NOMBRE_PLAN[c.plan] + '</strong></h2><span class="tag tag-warn">Vencido</span></div><div class="dato">Tu plan venció el ' + V.fecha(c.vigente_hasta) + ". Renueva para que tus QR vuelvan a funcionar.</div>";
+    } else {
+      h += '<div class="fila"><h2>Aún no tienes plan</h2></div><div class="dato">Empieza con la prueba gratis de 3 días: abre tu QR y pulsa «Probar gratis 3 días».</div>';
+    }
+    if (c.capacidad > 0) {
+      h += '<div><div class="fila dato" style="margin-bottom:6px"><span>QR encendidos</span><span><b>' + c.usados + "</b> <span>de</span> <b>" + c.capacidad + "</b></span></div>" +
+        '<div class="barra-uso"><i style="width:' + Math.min(100, Math.round(100 * c.usados / c.capacidad)) + '%"></i></div></div>';
+    }
+    if (c.estado === "activa") {
+      h += '<div class="extras"><span class="dato">QR extra:</span> <b>' + c.extras + "</b>" +
+        '<button class="btn btn-s btn-sm" type="button" id="b-extra">+ Añadir QR extra</button>' +
+        (c.extras ? '<button class="btn btn-g btn-sm" type="button" id="b-quitar">Quitar uno</button>' : "") + "</div>" +
+        '<div class="dato">Agregar uno ahora cuesta ' + usd(c.extra_ahora) + " (lo que queda de tu periodo).</div>";
+    }
+    s.innerHTML = h;
+  }
+
+  function fila(et, val, clase) { return '<div' + (clase ? ' class="' + clase + '"' : "") + "><span>" + et + "</span><span>" + val + "</span></div>"; }
+
+  function abrirPlan(plan) {
+    if (!sesion) { location.href = "entrar.html?modo=registro&volver=" + encodeURIComponent("planes.html"); return; }
+    var c = cuenta || { extras: 0 }, base = P[plan].base[periodo], ex = c.extras || 0, exTot = ex * P[plan].extra[periodo];
+    var credito = c.estado === "activa" ? Math.round(c.total_periodo * c.restante * 100) / 100 : 0;
+    var total = Math.max(0, base + exTot - credito);
+    var h = fila("<strong>" + V.NOMBRE_PLAN[plan] + "</strong> · <span>" + V.NOMBRE_PERIODO[periodo] + "</span>", usd(base));
+    if (ex) h += fila("<span>QR extra × " + ex + "</span>", usd(exTot));
+    if (credito) h += fila("<span>Descuento por lo que no usaste</span>", "−" + usd(credito), "menos");
+    h += fila("<span>Total hoy</span>", usd(total), "tot");
+    $("mp-resumen").innerHTML = h;
+    $("mp-t").textContent = "Confirmar plan";
+    accion = { tipo: "plan", plan: plan, periodo: periodo };
+    mostrarForm();
+  }
+  function abrirExtra() {
+    var h = fila("<span>QR extra</span>", usd(P[cuenta.plan].extra[cuenta.periodo] / M[cuenta.periodo]) + "<span>/mes</span>");
+    h += fila("<span>Lo que queda de tu periodo</span>", Math.round(cuenta.restante * 100) + "%");
+    h += fila("<span>Total hoy</span>", usd(cuenta.extra_ahora), "tot");
+    $("mp-resumen").innerHTML = h;
+    $("mp-t").textContent = "Añadir un QR extra";
+    accion = { tipo: "extra" };
+    mostrarForm();
+  }
+  function mostrarForm() { $("mp-form").classList.remove("hidden"); $("mp-hecho").classList.add("hidden"); V.abrir("m-pago"); }
+
+  function pagar(btn) {
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Procesando…';
+    var p = accion.tipo === "plan" ? V.api("suscribir", { plan: accion.plan, periodo: accion.periodo }) : V.api("extra");
+    p.then(function (r) {
+      cuenta = r;
+      $("mp-hecho-txt").textContent = accion.tipo === "plan" ? "Activo hasta el " + V.fecha(r.vigente_hasta) + "." : "Ya tienes un lugar más para encender otro QR.";
+      $("mp-form").classList.add("hidden"); $("mp-hecho").classList.remove("hidden");
+      pintarCuenta(); pintarPrecios();
+    }).catch(function (e) { V.aviso(e.message, "bad"); })
+      .finally(function () { btn.disabled = false; btn.textContent = "Simular pago"; });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var pedido = new URLSearchParams(location.search).get("periodo");
+    if (M[pedido]) periodo = pedido;
+    pintarPrecios();
+    V.api("yo").then(function (yo) {
+      sesion = yo.sesion;
+      if (!sesion) { $("nav-panel").textContent = "Entrar"; $("nav-panel").href = "entrar.html"; return; }
+      cuenta = yo.cuenta;
+      if (cuenta.periodo && !pedido) periodo = cuenta.periodo;
+      pintarCuenta(); pintarPrecios();
+    }).catch(function () {});
+    $("periodos").addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (b) { periodo = b.dataset.p; pintarPrecios(); } });
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-elegir]");
+      if (b) return abrirPlan(b.dataset.elegir);
+      if (e.target.id === "b-extra") return abrirExtra();
+      if (e.target.id === "b-quitar") {
+        V.api("quitar_extra").then(function (r) { cuenta = r; pintarCuenta(); pintarPrecios(); V.aviso("QR extra quitado.", "ok"); })
+          .catch(function (x) { V.aviso(x.message, "bad"); });
+      }
+    });
+    $("mp-ok").addEventListener("click", function () { pagar(this); });
+  });
+})();

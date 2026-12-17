@@ -27,6 +27,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 .sec p.desc{margin:0;white-space:pre-line;font-size:16px}
 .redes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .red{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;text-decoration:none;font-weight:600;font-size:15px;color:#fff;background:var(--rc)}
+.vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .gal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .gal button{all:unset;cursor:pointer;display:block;border-radius:14px;overflow:hidden;position:relative;aspect-ratio:1;background:#eee}
 .gal img{width:100%;height:100%;object-fit:cover;display:block}
@@ -57,8 +59,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 <body>
 <div id="app" class="estado"><div class="spin" aria-label="Cargando"></div></div>
 
-<script src="../lib/supabase.js?v=20261217"></script>
-<script src="../js/config.js?v=20261217"></script>
+<script src="../lib/supabase.js?v=20261220"></script>
+<script src="../js/config.js?v=20261220"></script>
 <script>
 (function () {
   "use strict";
@@ -73,14 +75,14 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   var TX = {
     es: { llamar: "Llamar", correo: "Correo", llegar: "Cómo llegar", sobre: "Sobre nosotros", siguenos: "Síguenos", trabajos: "Nuestros trabajos",
       enlaces: "Enlaces", contacto: "Contacto", guardar: "Guardar contacto", creada: "Página creada con", rapido: "Contacto rápido", logo: "Logo de ",
-      verFoto: "Ver foto ", trabajo: "Trabajo ", minegocio: "Mi negocio", cerrar: "Cerrar", anterior: "Anterior", siguiente: "Siguiente", ampliada: "Foto ampliada",
+      verFoto: "Ver foto ", video: "Video", trabajo: "Trabajo ", minegocio: "Mi negocio", cerrar: "Cerrar", anterior: "Anterior", siguiente: "Siguiente", ampliada: "Foto ampliada",
       previa: "<strong>Vista previa.</strong> Solo tú ves esta página. Actívala para que funcione al escanear el QR.",
       noExiste: ["Este QR no existe", "Puede que el enlace esté mal escrito o que el negocio lo haya eliminado."],
       inactivo: ["Este QR todavía no está activo", "El negocio aún está preparando su página. Vuelve a escanearlo más tarde."],
       sinRed: ["No se pudo cargar", "Revisa tu conexión a internet y vuelve a intentarlo."], cargando: "Cargando" },
     en: { llamar: "Call", correo: "Email", llegar: "Directions", sobre: "About us", siguenos: "Follow us", trabajos: "Our work",
       enlaces: "Links", contacto: "Contact", guardar: "Save contact", creada: "Page created with", rapido: "Quick contact", logo: "Logo of ",
-      verFoto: "View photo ", trabajo: "Work ", minegocio: "My business", cerrar: "Close", anterior: "Previous", siguiente: "Next", ampliada: "Enlarged photo",
+      verFoto: "View photo ", video: "Video", trabajo: "Work ", minegocio: "My business", cerrar: "Close", anterior: "Previous", siguiente: "Next", ampliada: "Enlarged photo",
       previa: "<strong>Preview.</strong> Only you can see this page. Activate it so it works when the QR code is scanned.",
       noExiste: ["This QR code doesn't exist", "The link may be mistyped, or the business may have deleted it."],
       inactivo: ["This QR code isn't active yet", "The business is still setting up its page. Please scan it again later."],
@@ -88,6 +90,18 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   };
   var T = TX[NAV_EN ? "en" : "es"];
   document.documentElement.lang = NAV_EN ? "en" : "es";
+
+  /** Convierte un enlace de YouTube, Vimeo o TikTok en su reproductor incrustable. */
+  function videoEmbed(v) {
+    var u; try { u = new URL(v); } catch (e) { return ""; }
+    var host = u.hostname.replace(/^(www|m)\./, ""), m;
+    if (host === "youtu.be") m = u.pathname.slice(1);
+    else if (host === "youtube.com") m = u.searchParams.get("v") || (u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{6,})/) || [])[1];
+    if (m && /^[\w-]{6,20}$/.test(m)) return "https://www.youtube-nocookie.com/embed/" + m;
+    if (host === "vimeo.com" && (m = (u.pathname.match(/^\/(\d{5,12})/) || [])[1])) return "https://player.vimeo.com/video/" + m;
+    if (host === "tiktok.com" && (m = (u.pathname.match(/\/video\/(\d{8,25})/) || [])[1])) return "https://www.tiktok.com/embed/v2/" + m;
+    return "";
+  }
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function url(v) { try { var u = new URL(v); return u.protocol === "https:" || u.protocol === "http:" ? u.href : ""; } catch (e) { return ""; } }
@@ -151,6 +165,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
       return '<a class="acc" href="' + esc(a[0]) + '"' + (/^http/.test(a[0]) ? ' target="_blank" rel="noopener"' : "") + '><span class="i">' + svg(a[2]) + "</span>" + a[1] + "</a>";
     }).join("") + "</nav>";
     if (p.descripcion) h += '<section class="sec"><h2>' + T.sobre + '</h2><p class="desc">' + esc(p.descripcion) + "</p></section>";
+    var vid = q.plus ? videoEmbed(p.video) : "";
+    if (vid) h += '<section class="sec"><h2>' + T.video + '</h2><div class="vid"><iframe src="' + esc(vid) + '" title="' + esc(T.video) + '" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>';
     var rs = Object.keys(NOMBRES).filter(function (k) { return url(redes[k]); });
     if (rs.length) h += '<section class="sec"><h2>' + T.siguenos + '</h2><div class="redes">' + rs.map(function (k) {
       return '<a class="red" style="--rc:' + COLORES[k] + '" href="' + esc(url(redes[k])) + '" target="_blank" rel="noopener">' + svg(k, 20) + NOMBRES[k] + "</a>";
@@ -174,7 +190,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
       if (web) h += '<div class="dato"><span class="i">' + svg("web", 20) + '</span><a href="' + esc(web) + '" target="_blank" rel="noopener">' + esc(web.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")) + "</a></div>";
       h += '</section><button class="guardar" type="button" id="vcard">' + svg("contacto", 20) + T.guardar + "</button>";
     }
-    h += '<p class="pie">' + T.creada + ' <a href="../">CheapQR</a></p>';
+    if (!q.plus) h += '<p class="pie">' + T.creada + ' <a href="../">CheapQR</a></p>';
     app.className = "wrap";
     app.innerHTML = h;
 

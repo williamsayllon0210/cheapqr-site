@@ -48,6 +48,12 @@
     var u = v.replace(/^@/, "");
     return /^[A-Za-z0-9._\-]{1,80}$/.test(u) && BASES[red] ? BASES[red] + u : "";
   }
+  /** Solo enlaces de video de YouTube, Vimeo o TikTok (se muestran incrustados en Plus). */
+  function videoUrl(v) {
+    var u = urlSegura(v);
+    return /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|vimeo\.com|tiktok\.com)\//i.test(u) ? u : "";
+  }
+  V.videoUrl = videoUrl;
   function telefono(v) { return texto(v, 30).replace(/[^0-9+()\-\s]/g, ""); }
   function ruta(v) { return typeof v === "string" && /^[0-9a-f-]{36}\/[a-z0-9]{4,16}\/[a-z0-9]{20}\.(jpg|png|webp|gif)$/.test(v) ? v : ""; }
   V.limpiarPagina = function (p) {
@@ -62,11 +68,11 @@
         direccion: texto(c.direccion, 200), horario: texto(c.horario, 300),
         mapa: urlSegura(c.mapa), web: urlSegura(c.web)
       },
-      redes: {}, galeria: [], enlaces: []
+      redes: {}, galeria: [], enlaces: [], video: videoUrl(p.video)
     };
     V.REDES.forEach(function (k) { out.redes[k] = urlRed(k, r[k]); });
     (Array.isArray(p.galeria) ? p.galeria : []).forEach(function (g) {
-      if (g && ruta(g.img) && out.galeria.length < 12) out.galeria.push({ img: g.img, titulo: texto(g.titulo, 100) });
+      if (g && ruta(g.img) && out.galeria.length < 30) out.galeria.push({ img: g.img, titulo: texto(g.titulo, 100) });
     });
     (Array.isArray(p.enlaces) ? p.enlaces : []).forEach(function (e) {
       if (!e) return;
@@ -93,6 +99,11 @@
       [/invalid.*email|Unable to validate email/i, "Escribe un correo válido."],
       [/maximo/, "Has llegado al máximo de 50 QR por cuenta."],
       [/ya_activo/, "Este QR ya está activo. No hace falta pagar otra vez."],
+      [/prueba_usada/, "Ya usaste tu prueba gratis. Elige un plan para seguir."],
+      [/sin_lugar/, "Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro."],
+      [/sin_plan/, "Primero elige un plan."],
+      [/galeria_max/, "Llegaste al máximo de fotos de tu plan."],
+      [/plan_invalido/, "Ese plan no existe."],
       [/sin_nombre/, "Antes de activarlo, ponle al menos el nombre del negocio."],
       [/no_encontrado/, "No encontramos ese QR en tu cuenta."],
       [/sesion|JWT|not authenticated/i, "Tu sesión ha caducado. Vuelve a entrar."],
@@ -161,8 +172,8 @@
       return sb.auth.getSession().then(function (r) {
         var s = r.data && r.data.session;
         if (!s) return con({ sesion: false });
-        return sb.from("pagos").select("*").order("fecha").then(ok).then(function (pagos) {
-          return con({ sesion: true, email: s.user.email, nombre: (s.user.user_metadata || {}).nombre || "", creado: s.user.created_at, pagos: pagos });
+        return Promise.all([sb.from("pagos").select("*").order("fecha").then(ok), sb.rpc("mi_cuenta").then(ok)]).then(function (x) {
+          return con({ sesion: true, email: s.user.email, nombre: (s.user.user_metadata || {}).nombre || "", creado: s.user.created_at, pagos: x[0], cuenta: x[1] });
         });
       });
     },
@@ -197,9 +208,9 @@
       var u, q, ruta, ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" })[d.archivo.type];
       if (!ext) falla("invalid_mime");
       if (d.archivo.size > 5 * 1024 * 1024) falla("Payload too large");
-      return usuario().then(function (x) { u = x; return cargarQR(d.id); }).then(function (qr) {
-        q = qr;
-        if (d.tipo === "galeria" && q.pagina.galeria.length >= 12) throw new Error("La galería admite hasta 12 fotos. Quita alguna para añadir otra.");
+      return usuario().then(function (x) { u = x; return Promise.all([cargarQR(d.id), sb.rpc("mi_cuenta").then(ok)]); }).then(function (x) {
+        q = x[0];
+        if (d.tipo === "galeria" && q.pagina.galeria.length >= x[1].fotos) falla("galeria_max");
         ruta = u.id + "/" + d.id + "/" + nombreArchivo(ext);
         return sb.storage.from("fotos").upload(ruta, d.archivo, { contentType: d.archivo.type, cacheControl: "31536000", upsert: false }).then(ok);
       }).then(function () {
@@ -221,11 +232,40 @@
         return ACC.qr_guardar({ id: d.id, pagina: p, diseno: ds });
       }).then(function (r) { sb.storage.from("fotos").remove([d.img]); return r; });
     },
-    checkout: function (d) {
+    /* ---- Planes ---- */
+    cuenta: function () { return usuario().then(function () { return sb.rpc("mi_cuenta").then(ok); }); },
+    prueba: function (d) { return usuario().then(function () { return sb.rpc("empezar_prueba", { p_id: d.id }).then(ok); }); },
+    activar: function (d) { return usuario().then(function () { return sb.rpc("activar_qr", { p_id: d.id }).then(ok); }); },
+    desactivar: function (d) { return usuario().then(function () { return sb.rpc("desactivar_qr", { p_id: d.id }).then(ok); }); },
+    suscribir: function (d) {
       if (!C.modoDemo) falla("Los pagos reales aún no están conectados.");
-      return usuario().then(function () { return sb.rpc("checkout_demo", { p_id: d.id }).then(ok); })
-        .then(function () { return cargarQR(d.id); }).then(function (q) { return con({ qr: q }); });
-    }
+      return usuario().then(function () { return sb.rpc("suscribir_demo", { p_plan: d.plan, p_periodo: d.periodo }).then(ok); });
+    },
+    extra: function () {
+      if (!C.modoDemo) falla("Los pagos reales aún no están conectados.");
+      return usuario().then(function () { return sb.rpc("extra_demo").then(ok); });
+    },
+    quitar_extra: function () { return usuario().then(function () { return sb.rpc("quitar_extra").then(ok); }); }
+  };
+
+  /* ---------------- Planes (solo para mostrar; el servidor decide los cobros) ---------------- */
+  V.PLANES = {
+    normal: { incluidos: 1, fotos: 12, base: { mes: 9, trimestre: 20, anual: 60 }, extra: { mes: 7, trimestre: 15, anual: 42 } },
+    plus:   { incluidos: 3, fotos: 30, base: { mes: 19, trimestre: 45, anual: 150 }, extra: { mes: 5, trimestre: 12, anual: 36 } }
+  };
+  V.MESES = { mes: 1, trimestre: 3, anual: 12 };
+  V.NOMBRE_PLAN = { normal: "Normal", plus: "Plus" };
+  V.NOMBRE_PERIODO = { mes: "Mensual", trimestre: "Cada 3 meses", anual: "Anual" };
+  V.usd = function (n) { n = Math.round(n * 100) / 100; return "$" + (n % 1 ? n.toFixed(2) : n); };
+  /** Texto legible de un pago del historial. */
+  V.textoPago = function (c) {
+    var en = window.CheapQR && window.CheapQR.lang === "en";
+    var per = en ? { mes: "Monthly", trimestre: "Every 3 months", anual: "Yearly" } : V.NOMBRE_PERIODO;
+    var x = String(c || "").split(":");
+    if (x[0] === "plan") return (en ? "" : "Plan ") + V.NOMBRE_PLAN[x[1]] + (en ? " plan" : "") + " · " + per[x[2]] +
+      (+x[3] ? " · +" + x[3] + (en ? " extra QR" : " QR extra") : "") + (+x[4] ? (en ? " · credit " : " · descuento ") + V.usd(+x[4]) : "");
+    if (x[0] === "extra") return en ? "Extra QR (rest of the period)" : "QR extra (lo que queda del periodo)";
+    return c || "QR";
   };
 
   /** Igual que antes: V.api("accion", datos) → promesa con la respuesta o un Error con mensaje humano. */

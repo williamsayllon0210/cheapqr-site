@@ -6,8 +6,8 @@
 <title>Editar QR — CheapQR</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h2v2h-2zM22 22h2v2h-2zM18 22h2v2h-2zM22 18h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/estilos.css?v=20261217">
-<script defer src="js/i18n.js?v=20261217"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20261220">
+<script defer src="js/i18n.js?v=20261220"></script>
 <style>
 .barra-ed{display:flex;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
 .barra-ed h1{font-size:24px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -147,9 +147,10 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 
       <section class="bloque card">
         <h2><span class="n">4</span>Fotos de tus trabajos</h2>
-        <p class="d">Hasta 12 fotos. Puedes ponerle un título a cada una y cambiar el orden.</p>
+        <p class="d">Hasta 12 fotos (30 con el plan Plus). Puedes ponerle un título a cada una y cambiar el orden.</p>
         <div class="gal-lista" id="galeria"></div>
         <label class="zona gal" data-tipo="galeria" id="zona-gal"><input type="file" accept="image/*" multiple><span class="ph"><b>+ Añadir fotos</b>Arrástralas aquí o haz clic · máx. 5 MB cada una</span></label>
+        <div class="campo" style="margin-top:18px"><label class="f" for="f-video">Video <small>(plan Plus)</small></label><input class="inp" id="f-video" data-k="video" placeholder="https://youtube.com/…"><p class="ayuda">Pega el enlace de un video de YouTube, TikTok o Vimeo. Se muestra en tu página con el plan Plus.</p></div>
       </section>
 
       <section class="bloque card">
@@ -196,17 +197,15 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 <div class="modal" id="m-pago" role="dialog" aria-modal="true" aria-labelledby="mp-t">
   <div class="box">
     <div id="mp-form">
-      <h3 id="mp-t">Activar tu QR</h3>
+      <h3 id="mp-t">Prueba gratis de 3 días</h3>
+      <p style="color:var(--mu)">Tu QR funcionará al escanearlo durante 3 días. Puedes descargarlo e imprimirlo ya. Después, elige un plan para que siga funcionando; si no, se pausa (no se borra nada).</p>
       <p style="color:var(--mu);margin:0" id="mp-nombre"></p>
-      <div style="margin:18px 0 4px" class="precio-grande"><span id="mp-precio">$9</span> <small>pago único</small></div>
-      <div class="demo-aviso">⚠️ <strong>MODO DEMO</strong> — los pagos son simulados, no se cobra nada.</div>
-      <div class="tarjeta-falsa"><div>Tarjeta de prueba</div><div class="num">4242 4242 4242 4242</div><div>12/34 · 123</div></div>
-      <button class="btn btn-p btn-lg btn-block" type="button" id="mp-ok">Simular pago</button>
+      <button class="btn btn-p btn-lg btn-block" type="button" id="mp-ok" style="margin-top:18px">Empezar mi prueba gratis</button>
       <button class="btn btn-g btn-block" type="button" data-cerrar style="margin-top:6px">Ahora no</button>
     </div>
     <div id="mp-hecho" class="exito hidden">
       <div class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></div>
-      <h3>¡Tu QR está activo!</h3>
+      <h3>¡Tu QR ya funciona!</h3>
       <p style="color:var(--mu)">Ya puedes descargarlo e imprimirlo. Todo lo que cambies en tu página se verá al escanearlo.</p>
       <button class="btn btn-p btn-lg btn-block" type="button" id="mp-dl" data-cerrar>Descargar mi QR</button>
     </div>
@@ -215,11 +214,11 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 
 <div class="demo-badge">⚠️ MODO DEMO — los pagos son simulados, no se cobra nada</div>
 
-<script defer src="lib/qrcode.js?v=20261217"></script>
-<script defer src="lib/supabase.js?v=20261217"></script>
-<script defer src="js/config.js?v=20261217"></script>
-<script defer src="js/comun.js?v=20261217"></script>
-<script defer src="js/qr-dibujo.js?v=20261217"></script>
-<script defer src="js/editor.js?v=20261217"></script>
+<script defer src="lib/qrcode.js?v=20261220"></script>
+<script defer src="lib/supabase.js?v=20261220"></script>
+<script defer src="js/config.js?v=20261220"></script>
+<script defer src="js/comun.js?v=20261220"></script>
+<script defer src="js/qr-dibujo.js?v=20261220"></script>
+<script defer src="js/editor.js?v=20261220"></script>
 </body>
 </html>

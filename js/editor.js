@@ -4,7 +4,7 @@
   var V = window.VQR, esc = V.esc;
   var $ = function (id) { return document.getElementById(id); };
   var ID = new URLSearchParams(location.search).get("id") || "";
-  var qr = null, precio = 9, moneda = "USD";
+  var qr = null, cuenta = null;
   var tGuardar = null, guardando = null, pendiente = false, tVista = null;
   var logoCache = {};
 
@@ -104,7 +104,7 @@
         '<button type="button" data-mover="' + i + '" data-dir="1" aria-label="Mover después"' + (i === g.length - 1 ? " disabled" : "") + '>→</button></span>' +
         '<button type="button" class="x" data-quitar="' + esc(it.img) + '">Quitar</button></div></div>';
     }).join("");
-    $("zona-gal").classList.toggle("hidden", g.length >= 12);
+    $("zona-gal").classList.toggle("hidden", g.length >= maxFotos());
   }
 
   function filaEnlace(t, u) {
@@ -117,22 +117,47 @@
     return d;
   }
 
+  function maxFotos() { return (cuenta && cuenta.fotos) || 12; }
+  /** ¿Funciona este QR al escanearlo ahora mismo? */
+  function vivo() { return qr.estado === "activo" && cuenta && cuenta.capacidad > 0; }
+  function fechaHora(iso) {
+    return new Date(iso).toLocaleString(window.CheapQR && window.CheapQR.lang === "en" ? "en-US" : "es", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  }
+
   function pintarEstado() {
-    var e = $("estado"), activo = qr.estado === "activo";
-    if (activo) {
-      e.innerHTML = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-ok">● Activo</span></div>' +
+    var e = $("estado"), c = cuenta || {}, libres = (c.capacidad || 0) - (c.usados || 0), h;
+    if (vivo()) {
+      h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-ok">● Activo</span></div>' +
         '<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>' +
+        (c.estado === "prueba" ? '<p class="ayuda" style="margin-top:-6px"><b>Prueba gratis: termina el ' + fechaHora(c.prueba_hasta) + "</b></p>" : "") +
         '<div class="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#faf9fd;border-radius:12px;padding:10px;text-align:center;margin-bottom:12px">' +
         "<div><b>" + qr.escaneos.total + '</b><br><span style="font-size:12px;color:var(--mu)">escaneos</span></div>' +
         "<div><b>" + qr.escaneos.ultimos7 + '</b><br><span style="font-size:12px;color:var(--mu)">7 días</span></div>' +
         "<div><b>" + qr.escaneos.hoy + '</b><br><span style="font-size:12px;color:var(--mu)">hoy</span></div></div>' +
-        '<button class="btn btn-s btn-sm btn-block" type="button" id="copiar">Copiar enlace de mi página</button>';
+        '<button class="btn btn-s btn-sm btn-block" type="button" id="copiar">Copiar enlace de mi página</button>' +
+        (c.estado === "prueba" ? '<a class="btn btn-p btn-sm btn-block" style="margin-top:8px" href="planes.html">Elegir un plan</a>' : "") +
+        '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>';
+    } else if (qr.estado === "activo") {
+      h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-warn">Pausado</span></div>' +
+        "<p>" + (c.estado === "prueba_vencida" ? "Tu prueba gratis terminó." : "Tu plan venció.") + " Quien escanee tu QR verá que la página no está disponible. Elige un plan y vuelve a funcionar el mismo QR impreso.</p>" +
+        '<a class="btn btn-p btn-lg btn-block" href="planes.html">Ver planes</a>';
+    } else if (c.estado === "nueva") {
+      h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-warn">Borrador</span></div>' +
+        "<p>Ahora solo tú puedes ver tu página. Pruébala gratis 3 días: tu QR funcionará al escanearlo y podrás descargarlo.</p>" +
+        '<button class="btn btn-p btn-lg btn-block" type="button" id="probar">Probar gratis 3 días</button>' +
+        '<a class="btn btn-g btn-sm btn-block" style="margin-top:6px" href="planes.html">o elige un plan</a>';
+    } else if (libres > 0) {
+      h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-warn">Apagado</span></div>' +
+        "<p>Tienes lugar en tu plan para encender este QR.</p>" +
+        '<button class="btn btn-p btn-lg btn-block" type="button" id="encender">Encender este QR</button>' +
+        '<p class="ayuda" style="text-align:center;margin-top:8px"><span>QR encendidos</span> <b>' + c.usados + "</b> <span>de</span> <b>" + c.capacidad + "</b></p>";
     } else {
-      e.innerHTML = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-warn">Borrador</span></div>' +
-        "<p>Ahora solo tú puedes ver tu página. Actívala para que funcione al escanear el QR y para descargarlo.</p>" +
-        '<button class="btn btn-p btn-lg btn-block" type="button" id="activar">Activar por ' + V.dinero(precio, moneda) + "</button>" +
-        '<p class="ayuda" style="text-align:center;margin-top:8px">Pago único · cambios ilimitados para siempre</p>';
+      h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-warn">Apagado</span></div>' +
+        "<p>" + (c.capacidad > 0 ? "Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro para encender este." :
+          c.estado === "prueba" ? "Tu prueba gratis incluye 1 QR. Elige un plan para encender más." : "Elige un plan para que tu QR funcione al escanearlo.") + "</p>" +
+        '<a class="btn btn-p btn-lg btn-block" href="planes.html">Ver planes</a>';
     }
+    e.innerHTML = h;
   }
 
   function pintarDiseno() {
@@ -166,7 +191,7 @@
   function dibujarQR() {
     opcionesQR().then(function (op) {
       $("qr-vista").innerHTML = V.qrSVG(qr_url(), op);
-      $("qr-vista").classList.toggle("bloq", qr.estado !== "activo");
+      $("qr-vista").classList.toggle("bloq", !vivo());
     });
   }
   function qr_url() { return qr.url; }
@@ -186,9 +211,9 @@
     var lista = [].slice.call(archivos || []).filter(function (f) { return /^image\//.test(f.type); });
     if (!lista.length) { V.aviso("Elige una imagen (JPG, PNG o WEBP).", "bad"); return; }
     if (tipo !== "galeria") lista = lista.slice(0, 1);
-    else if (qr.pagina.galeria.length + lista.length > 12) {
-      V.aviso("Solo caben 12 fotos. Se subirán las primeras " + Math.max(0, 12 - qr.pagina.galeria.length) + ".", "bad");
-      lista = lista.slice(0, Math.max(0, 12 - qr.pagina.galeria.length));
+    else if (qr.pagina.galeria.length + lista.length > maxFotos()) {
+      V.aviso("Solo caben " + maxFotos() + " fotos. Se subirán las primeras " + Math.max(0, maxFotos() - qr.pagina.galeria.length) + ".", "bad");
+      lista = lista.slice(0, Math.max(0, maxFotos() - qr.pagina.galeria.length));
     }
     var z = document.querySelector('.zona[data-tipo="' + tipo + '"]');
     z.classList.add("subiendo");
@@ -221,31 +246,44 @@
     return "qr-" + (n || "negocio") + "." + ext;
   }
   function descargar(tipo) {
-    if (qr.estado !== "activo") { abrirPago(); return; }
+    if (!vivo()) {
+      V.aviso("Primero enciende tu QR (prueba gratis o plan) para descargarlo.", "bad");
+      $("estado").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     opcionesQR().then(function (op) {
       if (tipo === "svg") V.descargar(new Blob([V.qrSVG(qr.url, op)], { type: "image/svg+xml" }), nombreArchivo("svg"));
       else return V.qrPNG(qr.url, op, 1500).then(function (b) { V.descargar(b, nombreArchivo("png")); });
     }).catch(function (e) { V.aviso(e.message, "bad"); });
   }
-  function abrirPago() {
-    if (!$("f-nombre").value.trim()) {
-      V.aviso("Antes de activarlo, escribe el nombre de tu negocio.", "bad");
-      $("f-nombre").focus(); $("f-nombre").scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
-    $("mp-nombre").textContent = "QR de «" + $("f-nombre").value.trim() + "»";
-    $("mp-precio").textContent = V.dinero(precio, moneda);
+  function nombreListo() {
+    if ($("f-nombre").value.trim()) return true;
+    V.aviso("Antes de activarlo, escribe el nombre de tu negocio.", "bad");
+    $("f-nombre").focus(); $("f-nombre").scrollIntoView({ behavior: "smooth", block: "center" });
+    return false;
+  }
+  function abrirPrueba() {
+    if (!nombreListo()) return;
     $("mp-form").classList.remove("hidden"); $("mp-hecho").classList.add("hidden");
     V.abrir("m-pago");
   }
-  function pagar(btn) {
-    btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Procesando…';
-    guardar().then(function () { return V.api("checkout", { id: ID }); }).then(function (r) {
-      qr.estado = r.qr.estado; qr.escaneos = r.qr.escaneos; qr.pagado = r.qr.pagado;
-      $("mp-form").classList.add("hidden"); $("mp-hecho").classList.remove("hidden");
+  /** Ejecuta una acción del plan (prueba, encender, apagar) y repinta. */
+  function accionPlan(nombre, btn, alTerminar) {
+    if (btn) { btn.disabled = true; }
+    return guardar().then(function () { return V.api(nombre, { id: ID }); }).then(function (c) {
+      cuenta = c;
+      return V.api("qr_get", { id: ID });
+    }).then(function (r) {
+      qr.estado = r.qr.estado; qr.escaneos = r.qr.escaneos;
       pintarEstado(); dibujarQR(); refrescarVista();
+      if (alTerminar) alTerminar();
     }).catch(function (e) { V.aviso(e.message, "bad"); })
-      .finally(function () { btn.disabled = false; btn.textContent = "Simular pago"; });
+      .finally(function () { if (btn) btn.disabled = false; });
+  }
+  function pagar(btn) {
+    btn.innerHTML = '<span class="spin"></span> Procesando…';
+    accionPlan("prueba", btn, function () { $("mp-form").classList.add("hidden"); $("mp-hecho").classList.remove("hidden"); })
+      .finally(function () { btn.textContent = "Empezar mi prueba gratis"; });
   }
 
   /* ---------------- Eventos ---------------- */
@@ -298,7 +336,9 @@
     $("dl-svg").addEventListener("click", function () { descargar("svg"); });
     $("recargar").addEventListener("click", function () { guardar().then(refrescarVista); });
     $("estado").addEventListener("click", function (e) {
-      if (e.target.id === "activar") abrirPago();
+      if (e.target.id === "probar") abrirPrueba();
+      if (e.target.id === "encender" && nombreListo()) accionPlan("activar", e.target);
+      if (e.target.id === "apagar") accionPlan("desactivar", e.target);
       if (e.target.id === "copiar") {
         (navigator.clipboard ? navigator.clipboard.writeText(qr.url) : Promise.reject()).then(function () { V.aviso("Enlace copiado.", "ok"); })
           .catch(function () { V.aviso(qr.url); });
@@ -312,8 +352,8 @@
   document.addEventListener("DOMContentLoaded", function () {
     if (!/^[a-z0-9]{4,16}$/.test(ID)) { location.replace("panel.html"); return; }
     pintarRedes();
-    V.exigirSesion().then(function () { return V.api("qr_get", { id: ID }); }).then(function (r) {
-      qr = r.qr; precio = r.precio; moneda = r.moneda;
+    V.exigirSesion().then(function (yo) { cuenta = yo.cuenta; return V.api("qr_get", { id: ID }); }).then(function (r) {
+      qr = r.qr;
       var sinIdioma = !qr.pagina.idioma;
       if (sinIdioma) qr.pagina.idioma = (window.CheapQR && window.CheapQR.lang) || "en";
       pintarTodo(); eventos();
