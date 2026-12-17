@@ -210,6 +210,12 @@
     "Última actualización: 15 de diciembre de 2026. Responsable del servicio:": "Last updated: December 15, 2026. Service provider:",
     "Última actualización: 15 de diciembre de 2026. Responsable:": "Last updated: December 15, 2026. Data controller:",
     "[Tu nombre o empresa]": "[Your name or company]", "[país]": "[country]", ". Contacto:": ". Contact:",
+    "Última actualización: 17 de diciembre de 2026.": "Last updated: December 17, 2026.",
+    "CheapQR (cheapqr.online) es un servicio operado por Williams Ayllon, persona física con domicilio en California, Estados Unidos.":
+      "CheapQR (cheapqr.online) is a service operated by Williams Ayllon, an individual based in California, United States.",
+    "Responsable de tus datos: Williams Ayllon, que opera CheapQR (cheapqr.online) desde California, Estados Unidos.":
+      "Data controller: Williams Ayllon, who operates CheapQR (cheapqr.online) from California, United States.",
+    "Contacto:": "Contact:", "escribiendo a": "by writing to",
     "1. El servicio": "1. The service",
     "CheapQR permite crear una página para tu negocio y un código QR que lleva a ella. Puedes editar el contenido de la página en cualquier momento desde tu cuenta.":
       "CheapQR lets you create a page for your business and a QR code that leads to it. You can edit the page content at any time from your account.",
