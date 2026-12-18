@@ -20,16 +20,31 @@ Deno.serve(async (req) => {
     const { data: c } = await admin.from("cuentas").select("*").eq("dueno", user.id).single();
 
     // Cliente de Stripe de esta cuenta (se crea la primera vez).
+    // Un cliente creado en el modo de prueba no existe en el modo real (y al revés): se olvida y se crea de nuevo.
+    if (c.stripe_cliente) {
+      const ok = await stripe.customers.retrieve(c.stripe_cliente).then((x) => !("deleted" in x && x.deleted), () => false);
+      if (!ok) {
+        await admin.from("cuentas").update({ stripe_cliente: null, stripe_sub: null }).eq("dueno", user.id);
+        c.stripe_cliente = null; c.stripe_sub = null;
+      }
+    }
+    const idioma = d.idioma === "es" ? "es-419" : "en";
+
     async function cliente(): Promise<string> {
-      if (c.stripe_cliente) return c.stripe_cliente;
-      const cu = await stripe.customers.create({ email: user.email, metadata: { dueno: user.id } });
+      if (c.stripe_cliente) {
+        // Los recibos de Stripe llegan en el idioma que el cliente usa en la página.
+        await stripe.customers.update(c.stripe_cliente, { preferred_locales: [idioma] }).catch(() => {});
+        return c.stripe_cliente;
+      }
+      const cu = await stripe.customers.create({ email: user.email, preferred_locales: [idioma], metadata: { dueno: user.id } });
       await admin.from("cuentas").update({ stripe_cliente: cu.id }).eq("dueno", user.id);
       c.stripe_cliente = cu.id;
       return cu.id;
     }
     async function suscripcion() {
       if (!c.stripe_sub) return null;
-      const s = await stripe.subscriptions.retrieve(c.stripe_sub, { expand: ["items.data.price"] });
+      const s = await stripe.subscriptions.retrieve(c.stripe_sub, { expand: ["items.data.price"] }).catch(() => null);
+      if (!s) return null;
       return ["active", "trialing", "past_due"].includes(s.status) ? s : null;
     }
 
