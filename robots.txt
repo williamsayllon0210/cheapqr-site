@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /editor.html
+Disallow: /panel.html
+Disallow: /entrar.html
+Disallow: /supabase/
+
+Sitemap: https://cheapqr.online/sitemap.xml

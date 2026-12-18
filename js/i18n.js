@@ -64,7 +64,7 @@
     "No se pudo crear la imagen.": "Couldn't create the image.", "Reintentar": "Try again", "Procesando…": "Processing…",
 
     /* Inicio */
-    "CheapQR — Tu negocio entero en un código QR": "CheapQR — Your whole business in one QR code",
+    "CheapQR — Tu negocio entero en un código QR": "CheapQR — QR Code for Your Business Page | Editable, Free Trial",
     "Crea un código QR que abre la página de tu negocio: fotos de tus trabajos, redes sociales, WhatsApp, horario y ubicación. Lo editas cuando quieras. Prueba gratis 3 días.":
       "Create a QR code that opens your business page: photos of your work, social media, WhatsApp, hours and location. Edit it anytime. Free 3-day trial.",
     "Fotos, redes sociales, contacto y ubicación en un solo QR que puedes editar siempre. Prueba gratis 3 días.":
