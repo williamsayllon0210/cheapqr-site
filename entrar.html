@@ -6,8 +6,8 @@
 <title>Entrar — CheapQR</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h2v2h-2zM22 22h2v2h-2zM18 22h2v2h-2zM22 18h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/estilos.css?v=20261223">
-<script defer src="js/i18n.js?v=20261223"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20261224">
+<script defer src="js/i18n.js?v=20261224"></script>
 <style>
 body{min-height:100vh;display:flex;flex-direction:column}
 .centro{flex:1;display:grid;place-items:center;padding:40px 18px}
@@ -18,6 +18,7 @@ body{min-height:100vh;display:flex;flex-direction:column}
 .caja h1{font-size:24px;margin-bottom:6px}
 .caja p.s{color:var(--mu);margin:0 0 22px}
 .err{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.olv{display:block;margin:-6px 0 14px auto;background:none;border:0;padding:4px 0;color:var(--p,#4f46e5);font-size:14px;cursor:pointer;text-decoration:underline}
 .legal{font-size:13px;color:var(--mu);text-align:center;margin-top:16px}
 </style>
 </head>
@@ -40,48 +41,59 @@ body{min-height:100vh;display:flex;flex-direction:column}
         <label class="f" for="nombre">Tu nombre <small>(opcional)</small></label>
         <input class="inp" id="nombre" autocomplete="name" maxlength="80">
       </div>
-      <div class="campo">
+      <div class="campo" id="campo-email">
         <label class="f" for="email">Correo</label>
         <input class="inp" id="email" type="email" autocomplete="email" required>
       </div>
-      <div class="campo">
-        <label class="f" for="password">Contraseña</label>
+      <div class="campo" id="campo-pass">
+        <label class="f" for="password" id="lbl-pass">Contraseña</label>
         <input class="inp" id="password" type="password" autocomplete="current-password" required minlength="8">
         <p class="ayuda hidden" id="ayuda-pass">Mínimo 8 caracteres.</p>
       </div>
+      <button class="olv" type="button" id="olvido">¿Olvidaste tu contraseña?</button>
       <button class="btn btn-p btn-lg btn-block" id="enviar" type="submit">Entrar</button>
     </form>
     <p class="legal" id="legal" hidden>Al crear tu cuenta aceptas los <a href="terminos.html">términos</a> y la <a href="privacidad.html">política de privacidad</a>.</p>
   </div>
 </div>
 
-<script defer src="lib/supabase.js?v=20261223"></script>
-<script defer src="js/config.js?v=20261223"></script>
-<script defer src="js/comun.js?v=20261223"></script>
+<script defer src="lib/supabase.js?v=20261224"></script>
+<script defer src="js/config.js?v=20261224"></script>
+<script defer src="js/comun.js?v=20261224"></script>
 <script defer>
 document.addEventListener("DOMContentLoaded", function () {
   var qs = new URLSearchParams(location.search);
   var volver = qs.get("volver") || "panel.html";
   if (!/^[a-z]+\.html(\?[A-Za-z0-9=&_-]*)?$/.test(volver)) volver = "panel.html";
-  var modo = qs.get("modo") === "registro" ? "registro" : "login";
+  var modo = ["registro", "olvido", "nueva"].indexOf(qs.get("modo")) >= 0 ? qs.get("modo") : "login";
   var $ = function (id) { return document.getElementById(id); };
 
-  VQR.api("yo").then(function (yo) { if (yo.sesion) location.replace(volver); }).catch(function () {});
+  if (modo !== "nueva") VQR.api("yo").then(function (yo) { if (yo.sesion) location.replace(volver); }).catch(function () {});
 
   function poner(m) {
     modo = m;
     document.querySelectorAll(".tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.modo === m ? "true" : "false"); });
-    var reg = m === "registro";
-    $("titulo").textContent = reg ? "Crea tu cuenta gratis" : "Bienvenido de nuevo";
-    $("subtitulo").textContent = reg ? "Arma la página de tu negocio y actívala cuando esté lista." : "Entra para ver y editar tus QR.";
+    var reg = m === "registro", olv = m === "olvido", nueva = m === "nueva";
+    $("titulo").textContent = reg ? "Crea tu cuenta gratis" : olv ? "Recupera tu contraseña" : nueva ? "Crea una contraseña nueva" : "Bienvenido de nuevo";
+    $("subtitulo").textContent = reg ? "Arma la página de tu negocio y actívala cuando esté lista." :
+      olv ? "Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva." :
+      nueva ? "Escribe tu contraseña nueva. Después entrarás directo a tus QR." : "Entra para ver y editar tus QR.";
+    document.querySelector(".tabs").classList.toggle("hidden", olv || nueva);
     $("campo-nombre").classList.toggle("hidden", !reg);
-    $("ayuda-pass").classList.toggle("hidden", !reg);
+    $("campo-email").classList.toggle("hidden", nueva);
+    $("campo-pass").classList.toggle("hidden", olv);
+    $("lbl-pass").textContent = nueva ? "Contraseña nueva" : "Contraseña";
+    $("ayuda-pass").classList.toggle("hidden", !(reg || nueva));
+    $("olvido").classList.toggle("hidden", m !== "login");
     $("legal").hidden = !reg;
-    $("password").autocomplete = reg ? "new-password" : "current-password";
-    $("enviar").textContent = reg ? "Crear cuenta" : "Entrar";
+    $("password").autocomplete = reg || nueva ? "new-password" : "current-password";
+    $("enviar").textContent = reg ? "Crear cuenta" : olv ? "Enviarme el enlace" : nueva ? "Guardar contraseña" : "Entrar";
+    if (olv) { var vol = $("volver-login"); if (!vol) { vol = document.createElement("button"); vol.type = "button"; vol.id = "volver-login"; vol.className = "olv"; vol.style.margin = "14px auto 0"; vol.textContent = "← Volver a entrar"; vol.addEventListener("click", function () { poner("login"); }); $("form").appendChild(vol); } vol.classList.remove("hidden"); }
+    else if ($("volver-login")) $("volver-login").classList.add("hidden");
     $("err").classList.add("hidden");
   }
   document.querySelectorAll(".tabs button").forEach(function (b) { b.addEventListener("click", function () { poner(b.dataset.modo); }); });
+  $("olvido").addEventListener("click", function () { poner("olvido"); });
   poner(modo);
 
   $("form").addEventListener("submit", function (e) {
@@ -89,11 +101,17 @@ document.addEventListener("DOMContentLoaded", function () {
     var err = $("err"), btn = $("enviar"), txt = btn.textContent;
     var email = $("email").value.trim(), pass = $("password").value;
     err.classList.add("hidden");
-    if (!/^\S+@\S+\.\S+$/.test(email)) { err.textContent = "Escribe un correo válido."; err.classList.remove("hidden"); return; }
-    if (modo === "registro" && pass.length < 8) { err.textContent = "La contraseña debe tener al menos 8 caracteres."; err.classList.remove("hidden"); return; }
+    if (modo !== "nueva" && !/^\S+@\S+\.\S+$/.test(email)) { err.textContent = "Escribe un correo válido."; err.classList.remove("hidden"); return; }
+    if ((modo === "registro" || modo === "nueva") && pass.length < 8) { err.textContent = "La contraseña debe tener al menos 8 caracteres."; err.classList.remove("hidden"); return; }
     btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
-    VQR.api(modo, { email: email, password: pass, nombre: $("nombre").value })
+    VQR.api(modo === "nueva" ? "nueva_clave" : modo, { email: email, password: pass, nombre: $("nombre").value })
       .then(function (r) {
+        if (modo === "olvido") {
+          var en = window.CheapQR && window.CheapQR.lang === "en";
+          $("form").innerHTML = '<div style="background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:16px;font-size:15px">📩 ' + (en ? "If there's an account for " : "Si existe una cuenta con ") + '<strong>' + VQR.esc(email) + '</strong>' + (en ? ", you'll get an email with the link in a few minutes. Check your spam folder too." : ", te llegará un correo con el enlace en unos minutos. Revisa también la carpeta de spam.") + '</div>';
+          return;
+        }
+        if (modo === "nueva") { location.href = "panel.html"; return; }
         if (r && r.confirmar) {
           $("form").innerHTML = '<div style="background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:16px;font-size:15px">✅ Cuenta creada. Te enviamos un correo a <strong>' + VQR.esc(email) + '</strong>: abre el enlace para confirmarla y entrar.</div>';
           return;

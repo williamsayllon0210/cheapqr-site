@@ -114,6 +114,8 @@
       [/sin_extras/, "No tienes QR extra para quitar."],
       [/tarjeta/, "Tu tarjeta fue rechazada. Actualízala en «Facturas, tarjeta o cancelar» e inténtalo de nuevo."],
       [/servidor/, "No pudimos completar el pago. No se cobró nada; inténtalo en un momento."],
+      [/enlace_vencido|otp_expired|expired/i, "Ese enlace ya venció o ya se usó. Pide uno nuevo en «¿Olvidaste tu contraseña?»."],
+      [/same_password|should be different/i, "La contraseña nueva debe ser distinta de la anterior."],
       [/sin_nombre/, "Antes de activarlo, ponle al menos el nombre del negocio."],
       [/no_encontrado/, "No encontramos ese QR en tu cuenta."],
       [/sesion|JWT|not authenticated/i, "Tu sesión ha caducado. Vuelve a entrar."],
@@ -177,6 +179,17 @@
         .then(ok).then(function (r) { return { ok: true, confirmar: !r.session }; });
     },
     login: function (d) { return sb.auth.signInWithPassword({ email: d.email, password: d.password }).then(ok).then(base); },
+    /* Recuperar contraseña: correo con enlace → entrar.html?modo=nueva */
+    olvido: function (d) {
+      return sb.auth.resetPasswordForEmail(d.email, { redirectTo: V.base() + "entrar.html?modo=nueva" }).then(ok).then(base);
+    },
+    nueva_clave: function (d) {
+      if (!d.password || d.password.length < 8) falla("Password should be at least");
+      return sb.auth.getSession().then(function (r) {
+        if (!(r.data && r.data.session)) falla("enlace_vencido");
+        return sb.auth.updateUser({ password: d.password }).then(ok).then(base);
+      });
+    },
     logout: function () { return sb.auth.signOut().then(base); },
     yo: function () {
       return sb.auth.getSession().then(function (r) {
