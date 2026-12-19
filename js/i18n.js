@@ -65,15 +65,15 @@
 
     /* Inicio */
     "CheapQR — Tu negocio entero en un código QR": "CheapQR — QR Code for Your Business Page | Editable, Free Trial",
-    "Crea un código QR que abre la página de tu negocio: fotos de tus trabajos, redes sociales, WhatsApp, horario y ubicación. Lo editas cuando quieras. Prueba gratis 3 días.":
-      "Create a QR code that opens your business page: photos of your work, social media, WhatsApp, hours and location. Edit it anytime. Free 3-day trial.",
+    "Crea un código QR que abre la página de tu negocio: fotos de tus trabajos, botón para llamarte directo, WhatsApp, redes sociales, horario y ubicación. Lo editas cuando quieras. Prueba gratis 3 días.":
+      "Create a QR code that opens your business page: photos of your work, a one-tap call button, WhatsApp, social media, hours and location. Edit it anytime. Free 3-day trial.",
     "Fotos, redes sociales, contacto y ubicación en un solo QR que puedes editar siempre. Prueba gratis 3 días.":
       "Photos, social media, contact info and location in one QR code you can always edit. Free 3-day trial.",
     "Cómo funciona": "How it works", "Precio": "Pricing", "Crear mi QR": "Create my QR",
     "✨ Un QR, toda tu información": "✨ One QR code, all your info",
     "Tu negocio entero en": "Your whole business in", "un código QR": "one QR code",
-    "Quien lo escanee verá una página con tus fotos, tus trabajos, tu WhatsApp, tus redes sociales y cómo llegar. Y tú la cambias cuando quieras, sin imprimir un QR nuevo.":
-      "Anyone who scans it sees a page with your photos, your work, your WhatsApp, your social media and directions. And you can change it anytime, without printing a new QR code.",
+    "Quien lo escanee verá una página con tus fotos, tus trabajos, tu WhatsApp, tus redes sociales y cómo llegar, y podrá llamarte directo con un solo toque. Y tú la cambias cuando quieras, sin imprimir un QR nuevo.":
+      "Anyone who scans it sees a page with your photos, your work, your WhatsApp, your social media and directions, and can call you directly with one tap. And you can change it anytime, without printing a new QR code.",
     "Ver un ejemplo": "See an example", "Pago único de $9": "One-time payment of $9", "Sin mensualidades": "No monthly fees",
     "Editable para siempre": "Editable forever", "Panadería Aurora": "Aurora Bakery",
     "Pan artesanal recién horneado cada mañana": "Artisan bread, freshly baked every morning",
@@ -85,8 +85,8 @@
       "You don't need to know anything about design or websites. Fill in what you want to show and we do the rest.",
     "Crea tu cuenta": "Create your account", "Solo con tu correo y una contraseña. Gratis.": "Just your email and a password. Free.",
     "Arma tu página": "Build your page",
-    "Sube tu logo y fotos de tus trabajos, añade tus redes, WhatsApp, horario y dirección. Ves cómo queda al momento.":
-      "Upload your logo and photos of your work, add your social media, WhatsApp, hours and address. See how it looks instantly.",
+    "Sube tu logo y fotos de tus trabajos, añade tu teléfono, WhatsApp, redes, horario y dirección. Ves cómo queda al momento.":
+      "Upload your logo and photos of your work, add your phone number, WhatsApp, social media, hours and address. See how it looks instantly.",
     "Activa y descarga": "Activate and download",
     "Pagas $9 una sola vez, descargas tu QR en alta calidad y lo imprimes donde quieras.":
       "Pay $9 just once, download your high-quality QR code and print it wherever you want.",
@@ -114,7 +114,7 @@
     "PAGO ÚNICO": "ONE-TIME PAYMENT", "USD por QR": "USD per QR code", "Impuestos incluidos": "Taxes included",
     "Página completa de tu negocio": "A complete page for your business",
     "Galería de hasta 12 fotos de tus trabajos": "Gallery of up to 12 photos of your work",
-    "Redes sociales, WhatsApp, mapa y horario": "Social media, WhatsApp, map and hours",
+    "Llamada directa, WhatsApp, redes, mapa y horario": "One-tap calling, WhatsApp, social media, map and hours",
     "Cambios ilimitados, para siempre": "Unlimited changes, forever",
     "QR con tus colores y tu logo, en PNG y SVG": "QR code with your colors and logo, in PNG and SVG",
     "Contador de escaneos": "Scan counter",
@@ -303,7 +303,7 @@
     "Página completa de tu negocio": "A complete page for your business",
     "Hasta 12 fotos de tus trabajos": "Up to 12 photos of your work",
     "Hasta 30 fotos de tus trabajos": "Up to 30 photos of your work",
-    "Redes sociales, WhatsApp, mapa y horario": "Social media, WhatsApp, map and hours",
+    "Llamada directa, WhatsApp, redes, mapa y horario": "One-tap calling, WhatsApp, social media, map and hours",
     "Escaneos totales y de los últimos 7 días": "Total scans and scans from the last 7 days",
     "MÁS COMPLETO": "MOST COMPLETE",
     "Para varias sucursales o una imagen más profesional.": "For several locations or a more professional look.",
