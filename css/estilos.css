@@ -97,3 +97,5 @@ textarea.inp{resize:vertical;min-height:110px}
 .lang-sw button[aria-pressed=true]{background:var(--ac);color:#fff}
 @media (max-width:400px){.top .wrap{padding:0 12px;gap:6px}.top nav a.l{padding:8px 5px}.top .lang-sw button{padding:8px 7px}.top .btn-sm{padding-left:10px;padding-right:10px}}
 .lang-sw button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+@media (max-width:440px){.top:has(.menu-u) .marca{font-size:0;gap:0}}
+@media (max-width:380px){.top .btn-sm{font-size:13px;padding-left:9px;padding-right:9px}.top nav a.l{font-size:13px;padding:8px 4px}}
