@@ -55,6 +55,7 @@ textarea.inp{resize:vertical;min-height:110px}
 .top nav a.l{color:var(--mu);text-decoration:none;font-weight:500;padding:8px 12px;border-radius:10px;font-size:15px}
 .top nav a.l:hover{color:var(--tx);background:#f2f1f7}
 @media (max-width:720px){.top nav a.l.opc{display:none}}
+@media (max-width:440px){.top .wrap{gap:8px}.top nav{gap:2px}.top nav a.l{padding:8px 7px;font-size:14px;white-space:nowrap}.top .btn-sm{padding-left:12px;padding-right:12px;white-space:nowrap}}
 
 /* ---------- Tarjetas ---------- */
 .card{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh)}
@@ -94,4 +95,5 @@ textarea.inp{resize:vertical;min-height:110px}
 .top .wrap>.lang-sw{margin-left:auto}
 .lang-sw button{border:0;background:transparent;font:600 13px/1 inherit;font-family:inherit;color:var(--mu);padding:8px 10px;cursor:pointer}
 .lang-sw button[aria-pressed=true]{background:var(--ac);color:#fff}
+@media (max-width:400px){.top .wrap{padding:0 12px;gap:6px}.top nav a.l{padding:8px 5px}.top .lang-sw button{padding:8px 7px}.top .btn-sm{padding-left:10px;padding-right:10px}}
 .lang-sw button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
