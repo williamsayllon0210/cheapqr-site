@@ -21,6 +21,14 @@
 
   /* ------------------------------------------------------------------ */
   var EN = {
+    /* Tutoriales */
+    "Tutoriales": "Tutorials", "Tutoriales — CheapQR": "Tutorials — CheapQR",
+    "Tutoriales: cómo instalar tu QR": "Tutorials: how to install your QR code",
+    "Estos videos ayudan a los emprendedores a instalar su QR en su negocio: en la troca, el local o una tarjeta. Uno está en español y el otro en inglés.": "These videos help entrepreneurs install their QR code at their business: on their truck, their shop or a card. One is in Spanish and the other in English.",
+    "En español": "In Spanish",
+    "Cómo instalar tu QR en tu troca o tu negocio": "How to install your QR code on your truck or business (Spanish)",
+    "Videos tutoriales de CheapQR: cómo instalar tu QR en tu troca o tu negocio, en español y en inglés.": "CheapQR video tutorials: how to install your QR code on your truck or business, in Spanish and English.",
+    "¿Tienes dudas? Escríbenos a": "Questions? Write to us at",
     /* Comunes */
     "Entrar": "Log in", "Crear cuenta": "Sign up", "Salir": "Log out", "Mis QR": "My QR codes", "← Mis QR": "← My QR codes",
     "Ir a mi panel": "Go to my dashboard", "Cargando…": "Loading…", "Cancelar": "Cancel", "Quitar": "Remove",

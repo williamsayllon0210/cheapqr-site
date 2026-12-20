@@ -108,6 +108,7 @@
     <nav>
       <a class="l opc" href="#como">Cómo funciona</a>
       <a class="l opc" href="#precio">Planes</a>
+      <a class="l opc" href="tutoriales.html">Tutoriales</a>
       <a class="l" href="entrar.html" data-zona="entrar">Entrar</a>
       <a class="btn btn-p btn-sm" href="entrar.html?modo=registro" data-zona="crear">Crear mi QR</a>
     </nav>
@@ -212,6 +213,26 @@
       </div>
     </div>
     <p class="nota" style="text-align:center">¿Necesitas más QR? Añádelos cuando quieras desde $3 al mes cada uno. <a href="planes.html">Ver todos los detalles</a> · <a href="terminos.html#reembolsos">Cancelaciones y reembolsos</a></p>
+  </div>
+</section>
+
+<section class="sec" id="tutoriales" style="padding-top:10px">
+  <div class="wrap">
+    <h2>Tutoriales: cómo instalar tu QR</h2>
+    <p class="sub">Estos videos ayudan a los emprendedores a instalar su QR en su negocio: en la troca, el local o una tarjeta. Uno está en español y el otro en inglés.</p>
+    <div class="tutos" id="tutos">
+      <figure class="tuto card" data-tuto="es">
+        <span class="et">En español</span>
+        <video controls playsinline preload="none" poster="videos/tutorial-instalar-qr-es.jpg?v=20261230"><source src="videos/tutorial-instalar-qr-es.mp4?v=20261230" type="video/mp4"></video>
+        <figcaption>Cómo instalar tu QR en tu troca o tu negocio</figcaption>
+      </figure>
+      <figure class="tuto card" data-tuto="en" data-no-tr>
+        <span class="et">In English</span>
+        <video controls playsinline preload="none" poster="videos/tutorial-install-qr-en.jpg?v=20261230"><source src="videos/tutorial-install-qr-en.mp4?v=20261230" type="video/mp4"></video>
+        <figcaption>How to install your QR code on your truck or business</figcaption>
+      </figure>
+    </div>
+    <script>document.addEventListener("DOMContentLoaded",function(){var l=(window.CheapQR&&window.CheapQR.lang)||document.documentElement.lang;if(l==="en"){var t=document.getElementById("tutos");t.insertBefore(t.querySelector('[data-tuto="en"]'),t.firstChild);}});</script>
   </div>
 </section>
 

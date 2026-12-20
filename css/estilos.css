@@ -99,3 +99,10 @@ textarea.inp{resize:vertical;min-height:110px}
 .lang-sw button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
 @media (max-width:440px){.top:has(.menu-u) .marca{font-size:0;gap:0}}
 @media (max-width:380px){.top .btn-sm{font-size:13px;padding-left:9px;padding-right:9px}.top nav a.l{font-size:13px;padding:8px 4px}}
+
+.tutos{display:grid;grid-template-columns:repeat(2,minmax(0,330px));justify-content:center;gap:24px;margin:22px 0 0}
+.tuto{margin:0;padding:14px;text-align:center}
+.tuto video{display:block;width:100%;aspect-ratio:9/16;border-radius:12px;background:#15122a}
+.tuto .et{display:inline-block;font-weight:700;font-size:13px;background:#efeafe;color:#3a22c7;border-radius:999px;padding:5px 12px;margin-bottom:12px}
+.tuto figcaption{font-weight:600;margin-top:12px}
+@media (max-width:680px){.tutos{grid-template-columns:minmax(0,360px)}}
