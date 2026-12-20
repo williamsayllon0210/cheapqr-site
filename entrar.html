@@ -115,6 +115,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (modo === "nueva") { location.href = "panel.html"; return; }
         if (modo === "registro" && window.fbq) {
           try { window.fbq("track", "CompleteRegistration", { content_name: "Prueba gratis" }); } catch (e) {}
+          try { window.fbq("track", "StartTrial", { content_name: "Prueba gratis" }); } catch (e) {}
           if (!(r && r.confirmar)) { setTimeout(function () { location.href = volver; }, 400); return; }
         }
         if (r && r.confirmar) {
