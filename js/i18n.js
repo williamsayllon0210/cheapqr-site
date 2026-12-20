@@ -248,16 +248,16 @@
     "Tus datos y fotos se guardan en Supabase, un proveedor de bases de datos en la nube, y la web se sirve desde Render.":
       "Your data and photos are stored with Supabase, a cloud database provider, and the website is served from Render.",
     "Para qué los usamos": "What we use it for",
-    "Solo para darte el servicio: mostrar tu página, dejarte editarla y llevar el registro de tus pagos. No vendemos tus datos ni los usamos para publicidad.":
-      "Only to provide the service: showing your page, letting you edit it and keeping a record of your payments. We don't sell your data or use it for advertising.",
+    "Para darte el servicio: mostrar tu página, dejarte editarla y llevar el registro de tus pagos. No vendemos tus datos.":
+      "To provide the service: showing your page, letting you edit it and keeping a record of your payments. We don't sell your data.",
     "Cuánto tiempo": "How long",
     "Mientras tengas la cuenta. Si eliminas un QR, se borran su página y sus fotos. Para borrar tu cuenta completa, escríbenos.":
       "As long as you have an account. If you delete a QR code, its page and photos are deleted. To delete your whole account, write to us.",
     "Tus derechos": "Your rights",
     "Puedes pedir ver, corregir o borrar tus datos escribiendo a": "You can ask to see, correct or delete your data by writing to",
     "Cookies": "Cookies",
-    "Guardamos en tu navegador un único dato técnico para mantener tu sesión iniciada. No usamos cookies de publicidad ni de seguimiento.":
-      "We store a single technical item in your browser to keep you logged in. We don't use advertising or tracking cookies.",
+    "Guardamos en tu navegador un dato técnico para mantener tu sesión iniciada. Además, en las páginas de inicio, planes y registro de CheapQR usamos el Pixel de Meta para medir nuestros anuncios en Facebook e Instagram: le avisa a Meta cuando alguien visita esas páginas o crea una cuenta. No se usa en tu panel, en el editor ni en las páginas de los negocios que abren los QR. Puedes bloquearlo con las opciones de privacidad de tu navegador o en la configuración de anuncios de tu cuenta de Meta.":
+      "We store a technical item in your browser to keep you logged in. In addition, on CheapQR's home, plans and sign-up pages we use the Meta Pixel to measure our ads on Facebook and Instagram: it tells Meta when someone visits those pages or creates an account. It is not used in your dashboard, the editor or the business pages that QR codes open. You can block it with your browser's privacy settings or in the ad settings of your Meta account.",
     /* Planes, prueba gratis y Plus */
     "¿Olvidaste tu contraseña?": "Forgot your password?",
     "Recupera tu contraseña": "Reset your password",
