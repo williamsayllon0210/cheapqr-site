@@ -174,7 +174,7 @@
   var ACC = {
     registro: function (d) {
       if (!d.password || d.password.length < 8) falla("Password should be at least");
-      return sb.auth.signUp({ email: d.email, password: d.password, options: { data: { nombre: d.nombre || "" },
+      return sb.auth.signUp({ email: d.email, password: d.password, options: { data: { nombre: d.nombre || "" ,idioma:window.CheapQR.lang},
         emailRedirectTo: V.base() + "panel.html" } })
         .then(ok).then(function (r) { return { ok: true, confirmar: !r.session }; });
     },
@@ -200,8 +200,7 @@
         });
       });
     },
-    qr_lista: function () {
-      return usuario().then(function () { return sb.from("qrs").select("*").order("creado", { ascending: false }).then(ok); })
+    qr_lista: function ()    {  return usuario().then(function () { return sb.from("qrs").select("*").order("creado", { ascending: false }).then(ok); })
         .then(function (qs) {
           return diasDe(qs.map(function (q) { return q.id; })).then(function (dias) {
             return con({ qrs: qs.map(function (q) { return qrPublico(q, dias.filter(function (x) { return x.qr === q.id; })); }) });
