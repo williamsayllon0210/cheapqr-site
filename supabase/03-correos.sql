@@ -27,3 +27,6 @@ create table if not exists public.correos_enviados (
 
 alter table public.correos_enviados enable row level security;
 revoke all on public.correos_enviados from anon, authenticated;
+grant select, insert, update on public.correos_enviados to service_role;
+grant select, update on public.cuentas to service_role;
+grant select on public.pagos to service_role;
