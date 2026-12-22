@@ -146,6 +146,8 @@
       raiz.addEventListener("play", calla, true); raiz.addEventListener("click", function (e) { if (!d.contains(e.target) && au) { calla(); marcas(); } });
       g.appendChild(si); g.appendChild(d); g.appendChild(n); g.appendChild(est); marcas();
       if (o.lectura) alLeer = o.lectura(est);
+      // Solo se ofrece si el servidor puede leer (o si ese QR ya tiene una voz elegida).
+      if (!P.LECTORES[p.lector]) { g.classList.add("hidden"); window.Formulario.lectura().then(function (si) { g.classList.toggle("hidden", !si); }); }
     }
 
     if (p.tipo === "festivo") {
@@ -264,4 +266,10 @@
     return { enfocar: function (k) { var x = raiz.querySelector('[data-campo="' + k + '"]'); if (x) { x.focus(); x.scrollIntoView({ behavior: "smooth", block: "center" }); } } };
   };
   window.Formulario.EJ = EJ;
+  /** ¿Está disponible la lectura en voz alta? Se pregunta una vez por visita. */
+  var lee = null;
+  window.Formulario.lectura = function () {
+    if (!lee) lee = fetch(window.CHEAPQR_CONFIG.supabaseUrl + "/functions/v1/leer-carta").then(function (r) { return r.json(); }).then(function (d) { return d.listo === true; }).catch(function () { return false; });
+    return lee;
+  };
 })();

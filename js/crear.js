@@ -23,6 +23,7 @@
     function ver(abierto) { window.Presenta.montar(tel, p, { idioma: p.idioma, abierto: abierto, credito: false }); }
     var F;
     function formulario() {
+  var tl = document.getElementById("tile-leer"); if (tl) window.Formulario.lectura().then(function (si) { tl.classList.toggle("hidden", !si); });
       F = window.Formulario(document.getElementById("creador"), p, {
         ocasion: function (k) { ejemplo(k); clearTimeout(espera); setTimeout(function () { formulario(); ver(false); }, 0); },
         cambio: function () { clearTimeout(espera); espera = setTimeout(function () { ver(true); }, 250); }

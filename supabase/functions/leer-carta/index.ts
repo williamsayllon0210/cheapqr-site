@@ -9,7 +9,7 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, claveServidor(), { aut
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const API = "https://generativelanguage.googleapis.com/v1beta/";
@@ -79,6 +79,8 @@ async function leer(carta: string, v: { voz: string; quien: string }, idioma: st
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  // La página pregunta si la lectura está disponible: sin clave de Google no se ofrece.
+  if (req.method === "GET") return json({ listo: !!Deno.env.get("GEMINI_API_KEY") });
   if (req.method !== "POST") return json({ error: "metodo" }, 405);
   let turno: number | null = null;
   try {
