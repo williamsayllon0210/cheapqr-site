@@ -105,7 +105,7 @@
     var gid = "luz" + ++cajas, luz = '<g class="luz"><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="0" y1="92" x2="0" y2="-40"><stop stop-color="#fff0b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff0b0" stop-opacity="0"/></linearGradient>' + f("M52 92L4-40h192L148 92z", "url(#" + gid + ")") + "</g>";
     var papel = f("M50 90l8-20 12 12 10-18 14 18 12-18 10 18 14-14 8 20z", "#fffaf0");
     var h = '<ellipse cx="100" cy="186" rx="82" ry="7" fill="#000" opacity=".25"/>';
-    if (g.forma === "saco") h += luz + f("M68 76h64l-5 14H73z", "#4a0d13") + f("M70 82c-26 22-46 46-44 74 1 20 10 28 24 28h100c14 0 23-8 24-28 2-28-18-52-44-74z", g.c) +
+    if (g.forma === "saco") h += '<g transform="translate(34 -10) scale(.66 1)">' + luz + "</g>" + f("M68 76h64l-5 14H73z", "#4a0d13") + f("M70 82c-26 22-46 46-44 74 1 20 10 28 24 28h100c14 0 23-8 24-28 2-28-18-52-44-74z", g.c) +
       f("M130 82c26 22 46 46 44 74-1 20-10 28-24 28h-26c26-20 26-66 6-102z", "#000", ' opacity=".14"') + f("M100 112l8 17 19 2-14 13 4 18-17-9-17 9 4-18-14-13 19-2z", g.l) +
       '<g class="tapa">' + f("M70 84c-10-16-16-24-14-34 10 6 14-6 22-4 6 2 8-8 22-8s16 10 22 8c8-2 12 10 22 4 2 10-4 18-14 34z", g.t) + f("M68 74h64a5 5 0 0 1 5 5v5a5 5 0 0 1-5 5H68a5 5 0 0 1-5-5v-5a5 5 0 0 1 5-5z", g.l) + f("M116 88c10 6 12 16 8 26l-5-2c2-8 0-14-7-20zM110 88c2 9-1 16-8 22l-4-4c5-4 7-10 6-17z", g.s) + "</g>";
     else if (bolsa) h += luz + f("M44 80h112l-6 12H50z", "#0006") + f("M40 82h120l8 102H32z", g.c) + f("M136 82h24l8 102h-24z", "#000", ' opacity=".13"') +
