@@ -43,7 +43,16 @@
 .e-regalo .tapa{transform-origin:100px 80px;transition:transform 1s cubic-bezier(.3,.8,.3,1),opacity .5s .7s}
 .e-regalo:not(.on) .caja{animation:pz-tiembla 2.6s infinite}
 @keyframes pz-tiembla{0%,72%,100%{transform:none}78%{transform:rotate(-3deg)}84%{transform:rotate(3deg)}90%{transform:rotate(-2deg)}}
+.e-regalo .luz{opacity:0;transform-origin:100px 92px;transform:scaleY(.2);transition:opacity .8s .5s,transform 1s .5s}
+.e-regalo.on .luz{opacity:.6;transform:none}
 .e-regalo.on .tapa{transform:translate(26px,-190px) rotate(38deg);opacity:0}
+/* El mensaje del regalo es una carta a mano: papel con renglones que se mueven con el texto */
+.e-regalo .tarj{--r:clamp(29px,9.6cqw,40px);text-align:left;color:#2b3550;border-radius:3px;padding:var(--r) clamp(18px,6.5cqw,30px) calc(var(--r)*.8);background:repeating-linear-gradient(transparent 0 calc(var(--r) - 1px),#b9c9de99 calc(var(--r) - 1px) var(--r)) local,linear-gradient(#fdf8ea,#f6edd6);box-shadow:0 14px 34px #0005}
+.pz.e-regalo.on .tarj{transform:rotate(-1.2deg)}
+.e-regalo .tarj h2,.e-regalo .msj,.e-regalo .fir{font-family:Caveat,"Segoe Script","Bradley Hand",cursive;line-height:var(--r);margin:0}
+.e-regalo .tarj h2{font-size:clamp(27px,9.4cqw,39px);font-weight:700;margin-bottom:var(--r)}
+.e-regalo .msj{font-size:clamp(22px,7.6cqw,32px);font-weight:500}
+.e-regalo .fir{font-size:clamp(27px,9.4cqw,39px);text-align:right;margin-top:var(--r)}
 .e-regalo.on .caja{transform:translateY(19cqh)}
 
 /* Papá Noel */

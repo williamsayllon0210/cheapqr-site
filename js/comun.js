@@ -93,7 +93,7 @@
     function clave(v) { return /^[a-z]{1,12}$/.test(v || "") ? v : ""; }
     function hora(v) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(v || "") ? v : ""; }
     out.tipo = p.tipo; out.musica = clave(p.musica); out.mensaje = texto(p.mensaje, 1500);
-    if (p.tipo === "festivo") { out.escena = clave(p.escena) || "regalo"; out.de = texto(p.de, 60); return; }
+    if (p.tipo === "festivo") { out.escena = clave(p.escena) || "regalo"; out.caja = clave(p.caja) || "clasico"; out.de = texto(p.de, 60); return; }
     var e = parseInt(p.edad, 10);
     out.evento = clave(p.evento) || "boda"; out.edad = e > 0 && e <= 120 ? String(e) : "";
     out.dia = /^\d{4}-\d\d-\d\d$/.test(p.dia || "") ? p.dia : ""; out.hora = hora(p.hora);

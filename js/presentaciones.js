@@ -81,8 +81,44 @@
         return '<ellipse cx="' + h[0] + '" cy="' + h[1] + '" rx="16" ry="6.5" fill="' + (i % 3 ? "#8b9c78" : "#b9c4a5") + '" transform="rotate(' + h[2] + " " + h[0] + " " + h[1] + ')"/>';
       }).join("") + "</g>";
   }
+  /* Estilos de la caja en la presentación "Regalo". c: caja, t: tapa, l y s: lazo, f: fondo, tn: títulos, d y dt: dibujos en caja y tapa. */
+  var CAJAS = {
+    clasico: { n: "Clásico", c: '#c4303c', t: '#d83c49', l: '#f3cf73', s: '#d9a93f', f: '#12382f,#0b241f', tn: '#b3262f' },
+    baston: { n: "Bastón de caramelo", c: '#fff6f2', t: '#ffffff', l: '#2f8f57', s: '#1f6b3e', f: '#8f1f2b,#4d0d16', tn: '#b3262f', d: '<path fill="#d8323c" d="M42 88h12v96h-12zM66 88h12v96h-12zM118 88h12v96h-12zM142 88h12v96h-12z"/>', dt: '<path fill="#d8323c" d="M34 64h12v30h-12zM58 64h12v30h-12zM124 64h12v30h-12zM148 64h12v30h-12z"/>' },
+    nordico: { n: "Nórdico", c: '#24508c', t: '#2f62a8', l: '#e9eef6', s: '#b9c6da', f: '#16325c,#0a1a36', tn: '#24508c', d: '<path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" d="M58.0 103.0L58.0 121.0M65.8 107.5L50.2 116.5M65.8 116.5L50.2 107.5M142.0 103.0L142.0 121.0M149.8 107.5L134.2 116.5M149.8 116.5L134.2 107.5M58.0 151.0L58.0 169.0M65.8 155.5L50.2 164.5M65.8 164.5L50.2 155.5M142.0 151.0L142.0 169.0M149.8 155.5L134.2 164.5M149.8 164.5L134.2 155.5"/><path fill="#fff" d="M42 136a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM72 136a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM124 136a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM154 136a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"/>', dt: '<path fill="none" stroke="#fff" stroke-width="2" d="M32 88l6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6M116 88l6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6"/>' },
+    kraft: { n: "Papel kraft", c: '#b98a5a', t: '#c99a69', l: '#b3262f', s: '#8b1a22', f: '#4a3423,#22160d', tn: '#7a4a24', d: '<path d="M34 118h54M112 118h54M34 150h54M112 150h54" stroke="#a87a4b" stroke-width="1.500" opacity=".7"/>', lazo: '<g transform="translate(100 66)"><path d="M0 0C-14-2-34-6-50-20M0 0C14-2 34-6 50-20" stroke="#2c5e3a" stroke-width="3" fill="none"/><path d="M-12-2l-6-11M-12-2l-10 7M-24-7l-5-12M-24-7l-11 5M-36-12l-4-12M-36-12l-12 2M12-2l6-11M12-2l10 7M24-7l5-12M24-7l11 5M36-12l4-12M36-12l12 2" stroke="#3f8a53" stroke-width="4" stroke-linecap="round"/><circle cx="-7" cy="-5" r="6" fill="#d8323c"/><circle cx="7" cy="-5" r="6" fill="#d8323c"/><circle cx="0" cy="-14" r="6" fill="#e5484d"/></g>' },
+    dorado: { n: "Dorado", c: '#d9a93f', t: '#e8bd58', l: '#ffffff', s: '#d9d3c4', f: '#3a1020,#17060d', tn: '#9a6b12', d: '<path fill="#fff6cf" d="M58 104l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM142 146l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM140 104l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM60 158l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>' },
+    lunares: { n: "Lunares", c: '#1f7a52', t: '#2a9465', l: '#e5484d', s: '#b3262f', f: '#7f1a28,#3d0a13', tn: '#1f7a52', d: '<path fill="#fff" d="M43 104a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM69 104a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM56 122a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM43 140a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM69 140a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM56 158a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM43 174a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM69 174a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM121 104a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM147 104a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM134 122a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM121 140a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM147 140a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM134 158a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM121 174a5 5 0 1 0 10 0a5 5 0 1 0 -10 0zM147 174a5 5 0 1 0 10 0a5 5 0 1 0 -10 0z"/>', dt: '<path fill="#fff" d="M36 79a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM54 79a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM72 79a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM120 79a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM138 79a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM156 79a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"/>' },
+    redonda: { n: "Caja redonda", c: '#7a2f5e', t: '#93396f', l: '#f6d9e6', s: '#dba9c2', f: '#2b2350,#130e2b', tn: '#7a2f5e', forma: 'redonda' },
+    bolsa: { n: "Bolsa de regalo", c: '#c4303c', t: '#d83c49', l: '#f3cf73', s: '#d9a93f', f: '#1c4a5a,#0a2029', tn: '#b3262f', forma: 'bolsa' },
+    cuadros: { n: "Cuadros", c: '#23804a', t: '#2a9357', l: '#d8323c', s: '#a81f2a', f: '#5b1520,#26070c', tn: '#1d6b3e', d: '<path fill="#14532f" d="M34 100h132v14H34zM34 132h132v14H34zM34 164h132v14H34z" opacity=".75"/><path fill="#14532f" d="M44 88h14v96H44zM70 88h14v96H70zM116 88h14v96h-14zM142 88h14v96h-14z" opacity=".75"/><path fill="#f3cf73" d="M34 122h132v2H34zM34 154h132v2H34zM63 88h2v96h-2zM135 88h2v96h-2z"/>', dt: '<path fill="#14532f" d="M26 72h148v13H26z" opacity=".75"/><path fill="#14532f" d="M38 64h14v30H38zM66 64h14v30H66zM120 64h14v30h-14zM148 64h14v30h-14z" opacity=".75"/>' },
+    elegante: { n: "Blanco elegante", c: '#f4f1ea', t: '#ffffff', l: '#c4202e', s: '#8f1420', f: '#4a4f5c,#1b1e27', tn: '#b3262f' },
+    rosa: { n: "Rosa con corazones", c: '#ec8fae', t: '#f5a6c0', l: '#ffffff', s: '#f3d3df', f: '#7a2748,#360f20', tn: '#a63a5f', d: '<path fill="#fff" d="M61 112c-3-7-13-5-12 3 1 6 8 9 12 13 4-4 11-7 12-13 1-8-9-10-12-3z"/><path fill="#fff" d="M139 112c-3-7-13-5-12 3 1 6 8 9 12 13 4-4 11-7 12-13 1-8-9-10-12-3z"/><path fill="#fff" d="M61 150c-3-7-13-5-12 3 1 6 8 9 12 13 4-4 11-7 12-13 1-8-9-10-12-3z"/><path fill="#fff" d="M139 150c-3-7-13-5-12 3 1 6 8 9 12 13 4-4 11-7 12-13 1-8-9-10-12-3z"/>' },
+    saco: { n: "Saco de Papá Noel", c: '#b3262f', t: '#c93640', l: '#f3cf73', s: '#d9a93f', f: '#1b2c5c,#0a1129', tn: '#b3262f', forma: 'saco' }
+  };
+  var cajas = 0;
+  function caja(k) {
+    var g = CAJAS[k] || CAJAS.clasico, bolsa = g.forma === "bolsa", red = g.forma === "redonda";
+    function f(d, c, x) { return '<path d="' + d + '" fill="' + c + '"' + (x || "") + "/>"; }
+    var lazo = g.lazo || f("M100 64C84 20 40 26 48 48c5 14 34 16 52 16zM100 64c16-44 60-38 52-16-5 14-34 16-52 16z", g.l) +
+      f("M100 64C88 40 62 38 64 48c2 9 22 14 36 16zM100 64c12-24 38-26 36-16-2 9-22 14-36 16z", g.s) + f("M91 56h18a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H91a4 4 0 0 1-4-4v-8a4 4 0 0 1 4-4z", g.l);
+    var gid = "luz" + ++cajas, luz = '<g class="luz"><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="0" y1="92" x2="0" y2="-40"><stop stop-color="#fff0b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff0b0" stop-opacity="0"/></linearGradient>' + f("M52 92L4-40h192L148 92z", "url(#" + gid + ")") + "</g>";
+    var papel = f("M50 90l8-20 12 12 10-18 14 18 12-18 10 18 14-14 8 20z", "#fffaf0");
+    var h = '<ellipse cx="100" cy="186" rx="82" ry="7" fill="#000" opacity=".25"/>';
+    if (g.forma === "saco") h += luz + f("M68 76h64l-5 14H73z", "#4a0d13") + f("M70 82c-26 22-46 46-44 74 1 20 10 28 24 28h100c14 0 23-8 24-28 2-28-18-52-44-74z", g.c) +
+      f("M130 82c26 22 46 46 44 74-1 20-10 28-24 28h-26c26-20 26-66 6-102z", "#000", ' opacity=".14"') + f("M100 112l8 17 19 2-14 13 4 18-17-9-17 9 4-18-14-13 19-2z", g.l) +
+      '<g class="tapa">' + f("M70 84c-10-16-16-24-14-34 10 6 14-6 22-4 6 2 8-8 22-8s16 10 22 8c8-2 12 10 22 4 2 10-4 18-14 34z", g.t) + f("M68 74h64a5 5 0 0 1 5 5v5a5 5 0 0 1-5 5H68a5 5 0 0 1-5-5v-5a5 5 0 0 1 5-5z", g.l) + f("M116 88c10 6 12 16 8 26l-5-2c2-8 0-14-7-20zM110 88c2 9-1 16-8 22l-4-4c5-4 7-10 6-17z", g.s) + "</g>";
+    else if (bolsa) h += luz + f("M44 80h112l-6 12H50z", "#0006") + f("M40 82h120l8 102H32z", g.c) + f("M136 82h24l8 102h-24z", "#000", ' opacity=".13"') +
+      '<path d="M72 98c0-22 6-34 28-34s28 12 28 34" fill="none" stroke="' + g.l + '" stroke-width="5" stroke-linecap="round"/>' + f("M100 112l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z", g.l) +
+      '<g class="tapa">' + f("M46 84l6-28 14 16 10-26 16 24 12-28 12 28 14-22 8 24 12-14 4 26z", "#fffaf0") + f("M60 84l10-20 12 14 14-22 14 20 12-16 14 24z", "#f1e4cf") + "</g>";
+    else if (red) h += luz + f("M40 90v80a60 14 0 0 0 120 0V90z", g.c) + f("M136 101v81c15-3 24-7 24-12V90c0 4-9 8-24 11z", "#000", ' opacity=".15"') + f("M89 90h22v94H89z", g.l) + '<ellipse cx="100" cy="90" rx="60" ry="14" fill="#3b1029"/>' +
+      '<g class="tapa">' + f("M32 70v18a68 15 0 0 0 136 0V70z", g.t) + f("M89 78h22v25H89z", g.l) + '<ellipse cx="100" cy="70" rx="68" ry="14" fill="' + g.t + '"/><ellipse cx="100" cy="70" rx="62" ry="11" fill="#fff" opacity=".12"/>' + lazo + "</g>";
+    else h += luz + f("M34 90l12-20h108l12 20z", "#2a0f0f") + papel + f("M34 88h132v92a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4z", g.c) + (g.d || "") + f("M88 88h24v96H88z", g.l) + f("M106 88h6v96h-6z", g.s, ' opacity=".5"') + f("M34 94h132v7H34z", "#000", ' opacity=".14"') +
+      '<g class="tapa">' + f("M30 64h140a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H30a4 4 0 0 1-4-4V68a4 4 0 0 1 4-4z", g.t) + (g.dt || "") + f("M88 64h24v30H88z", g.l) + lazo + "</g>";
+    return '<svg class="art caja" viewBox="0 0 200 190" aria-hidden="true">' + h + "</svg>";
+  }
+
   var SVG = {
-    regalo: '<svg class="art caja" viewBox="0 0 200 190" aria-hidden="true"><rect x="34" y="88" width="132" height="96" rx="4" fill="#c4303c"/><rect x="88" y="88" width="24" height="96" fill="#f3cf73"/><g class="tapa"><path d="M100 64C84 20 40 26 48 48c5 14 34 16 52 16zM100 64c16-44 60-38 52-16-5 14-34 16-52 16z" fill="#f3cf73"/><path d="M100 64C88 40 62 38 64 48c2 9 22 14 36 16zM100 64c12-24 38-26 36-16-2 9-22 14-36 16z" fill="#d9a93f"/><rect x="26" y="64" width="148" height="30" rx="4" fill="#d83c49"/><rect x="88" y="64" width="24" height="30" fill="#f8dc92"/></g></svg>',
     noel: '<div class="art luna"></div><svg class="art trineo" viewBox="0 0 240 116" aria-hidden="true"><g stroke="#6b4226" stroke-width="5" stroke-linecap="round" fill="none"><path d="M50 70l-8 16-7 6M56 72l-2 18-6 8M76 70l8 14-2 12M80 68l12 10 4 12"/></g><path d="M44 62Q40 48 36 42l12-6q4 14 14 16h18q10 2 8 12-4 12-20 12H58q-12 0-14-14z" fill="#8a5a35"/><ellipse cx="35" cy="37" rx="12" ry="8" fill="#8a5a35" transform="rotate(-14 35 37)"/><circle cx="23" cy="40" r="4" fill="#e23b45"/><circle cx="35" cy="34" r="1.7" fill="#1d1a2b"/><path d="M42 30q0-12-8-18M41 20h-11M44 30q6-10 14-14M49 22l1-10" stroke="#d9b98c" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M46 52h12" stroke="#f3cf73" stroke-width="4"/><path d="M56 54Q100 74 158 58" stroke="#f3cf73" stroke-width="1.8" fill="none"/><path d="M196 62q-6-34 16-34t16 34z" fill="#a5743f"/><path d="M203 30q9 5 18 0" stroke="#f3cf73" stroke-width="3" fill="none"/><path d="M156 74q-4-36 20-36t24 36z" fill="#d3303c"/><path d="M170 50q-8 8-16 8" stroke="#d3303c" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="152" cy="58" r="4.5" fill="#fff"/><circle cx="174" cy="29" r="11" fill="#f4c7a1"/><path d="M163 30q-2 20 12 20t13-22q-6 6-12 5-8 0-13-3z" fill="#fff"/><path d="M163 24q2-20 20-18 10 2 14 14l-10 4z" fill="#d3303c"/><path d="M162 24q12-5 25-1" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="198" cy="21" r="4.5" fill="#fff"/><circle cx="169" cy="29" r="1.5" fill="#1d1a2b"/><path d="M140 56q-2 38 30 40h40q26-2 24-44-12 0-14 14h-54q-12 0-14-12-6-4-12 2z" fill="#a51f2b"/><path d="M148 72q6 14 24 15h36q12-2 16-14" stroke="#f3cf73" stroke-width="2.5" fill="none"/><path d="M164 96v10M212 96v10M134 92q-6 14 10 14h80q12 0 12-10" stroke="#f3cf73" stroke-width="4" fill="none" stroke-linecap="round"/></svg>',
     nuevo: '<svg class="art ciudad" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true">' + edificios() + '</svg><svg class="art reloj" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fdf6e0" stroke="#e3b955" stroke-width="6"/><g stroke="#2a2150" stroke-linecap="round"><path d="M60 13v9M60 98v9M13 60h9M98 60h9" stroke-width="4"/><path d="M60 60V30" stroke-width="5"/><path d="M60 60L54 20" stroke-width="3"/></g><circle cx="60" cy="60" r="5" fill="#2a2150"/></svg>',
     amor: '<svg class="art sobre" viewBox="0 0 220 150" aria-hidden="true"><path d="M8 12h204v130H8z" fill="#e9b9b4"/><path d="M8 142V20l102 74 102-74v122z" fill="#fbe3dc"/><path d="M8 142l84-62q18-12 36 0l84 62z" fill="#f5d2ca"/><path class="solapa" d="M8 12h204L122 84q-12 9-24 0z" fill="#f0c4bd"/><g class="sello"><circle cx="110" cy="78" r="21" fill="#a32450"/><path d="M110 90c-16-10-13-22-6-22 4 0 6 4 6 4s2-4 6-4c7 0 10 12-6 22z" fill="#fbe3dc"/></g></svg>',
@@ -177,9 +213,10 @@
       if (esc === "noel") s.appendChild(el("div", "suelo"));
       var inn = el("div", "in"); s.appendChild(inn);
       var tit = el("div", esc === "padre" ? "tapa-al" : "tit"); tit.appendChild(el("h2", "", T[esc][0])); if (nombre) tit.appendChild(el("p", "", T.para + nombre)); inn.appendChild(tit);
-      inn.insertAdjacentHTML("beforeend", SVG[esc]);
+      inn.insertAdjacentHTML("beforeend", esc === "regalo" ? caja(p.caja) : SVG[esc]);
+      if (esc === "regalo") { var cj = CAJAS[p.caja] || CAJAS.clasico; s.style.background = "linear-gradient(" + cj.f + ")"; }
       if (esc === "nuevo") ["3", "2", "1"].forEach(function (n) { inn.appendChild(el("p", "num", n)); });
-      var k = el("div", "tarj"); k.tabIndex = -1; inn.appendChild(k);
+      var k = el("div", "tarj"); k.tabIndex = -1; if (cj) k.style.setProperty("--tn", cj.tn); inn.appendChild(k);
       if (esc === "noel") {
         var mano = el("div", "mano"); k.appendChild(mano); fotos(k);
         var carta = (nombre ? nombre + ":\n\n" : "") + msj + (p.de ? "\n\n" + p.de : "");
@@ -193,6 +230,9 @@
         if (msj) k.appendChild(el("p", "msj", msj));
         if (p.de) k.appendChild(el("p", "fir", p.de));
         fotos(k);
+        if (esc === "regalo" && !o.abierto) alAbrir = function () {
+          relojes.push(setTimeout(function () { var cf = el("canvas"); cf.style.zIndex = 4; s.appendChild(cf); fin.push(particulas(cf, "confeti")); }, 900));
+        };
         if (esc === "nuevo") alAbrir = function () { relojes.push(setTimeout(function () { fin.push(particulas(cv, "fuegos")); }, o.abierto || quieto ? 0 : 2700)); };
       }
       var modo = { regalo: "nieve", noel: "nieve", amor: "corazones", madre: "petalos" }[esc]; if (modo) fin.push(particulas(cv, modo));
@@ -297,5 +337,5 @@
     return Array.from(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
   }
 
-  window.Presenta = { montar: montar, sonar: sonar, parar: parar, sonando: function () { return audio && !audio.paused ? pista : ""; }, ESCENAS: ESCENAS, EVENTOS: EVENTOS, MUSICAS: MUSICAS, MUS_DE: MUS_DE };
+  window.Presenta = { montar: montar, sonar: sonar, parar: parar, sonando: function () { return audio && !audio.paused ? pista : ""; }, ESCENAS: ESCENAS, EVENTOS: EVENTOS, MUSICAS: MUSICAS, MUS_DE: MUS_DE, CAJAS: CAJAS, caja: caja };
 })();

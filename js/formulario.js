@@ -112,7 +112,19 @@
 
     if (p.tipo === "festivo") {
       if (P.ESCENAS.indexOf(p.escena) < 0) p.escena = "regalo";
-      opciones(grupo("Presentación"), P.ESCENAS, p.escena, function (v) { p.escena = v; ocasion(v); if (o.ocasion) o.ocasion(v); cambio(); });
+      opciones(grupo("Presentación"), P.ESCENAS, p.escena, function (v) { p.escena = v; cajas(); ocasion(v); if (o.ocasion) o.ocasion(v); cambio(); });
+      // Estilo de la caja: solo para la presentación "Regalo".
+      var gc = grupo("Estilo del regalo"), dc = el("div", "cajas"), cajas = function () { gc.classList.toggle("hidden", p.escena !== "regalo"); };
+      if (!P.CAJAS[p.caja]) p.caja = "clasico";
+      Object.keys(P.CAJAS).forEach(function (k) {
+        var b = el("button", ""); b.type = "button"; b.dataset.v = k; b.setAttribute("aria-pressed", k === p.caja);
+        b.innerHTML = P.caja(k); b.firstChild.style.background = "linear-gradient(" + P.CAJAS[k].f + ")"; b.appendChild(el("span", "", P.CAJAS[k].n)); dc.appendChild(b);
+      });
+      dc.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-v]"); if (!b) return;
+        dc.querySelectorAll("[data-v]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); p.caja = b.dataset.v; cambio();
+      });
+      gc.appendChild(dc); cajas();
       gm = grupo("Música"); musica(p.escena);
       var g = grupo("Tu mensaje"), f = el("div", "fila"); g.appendChild(f);
       campo(f, "nombre", "Para", { max: 80, ph: "Ej.: Mi familia" }); campo(f, "de", "De parte de", { max: 60, ph: "Ej.: Andrés" });
