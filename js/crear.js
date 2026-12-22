@@ -3,11 +3,7 @@
   "use strict";
   document.addEventListener("DOMContentLoaded", function () {
     var V = window.VQR, tipo = document.body.dataset.tipo, en = V.lang === "en", tel = document.getElementById("tel"), espera = null;
-    var MSJ = en ? { regalo: "Thank you for being by my side all year. Having you close is my best gift. Merry Christmas!", noel: "You have been so good this year. Thank you for every hug and every laugh. Merry Christmas!", nuevo: "Thank you for this year together. Here's to everything ahead. Happy New Year!",
-        amor: "With you, every ordinary day feels special. I love you.", madre: "Thank you for your patience, your strength and your love. Happy Mother's Day!", padre: "Thank you for everything you taught me without saying a word. Happy Father's Day!" }
-      : { regalo: "Gracias por estar conmigo todo el año. Tenerlos cerca es mi mejor regalo. ¡Feliz Navidad!", noel: "Este año se portaron muy bien. Gracias por cada abrazo y cada risa. ¡Feliz Navidad!", nuevo: "Gracias por este año juntos. Brindo por todo lo que viene. ¡Feliz Año Nuevo!",
-        amor: "Contigo, cualquier día se vuelve especial. Te amo.", madre: "Gracias por tu paciencia, tu fuerza y tu amor. ¡Feliz Día de la Madre!", padre: "Gracias por todo lo que me enseñaste sin decir una palabra. ¡Feliz Día del Padre!" };
-    var PARA = en ? { regalo: "My family", noel: "The kids", nuevo: "My friends", amor: "Laura", madre: "Mom", padre: "Dad" } : { regalo: "Mi familia", noel: "Los niños", nuevo: "Mis amigos", amor: "Laura", madre: "Mamá", padre: "Papá" };
+    var EJ = window.Formulario.EJ, MSJ = EJ.mensaje[en ? "en" : "es"], PARA = EJ.nombre[en ? "en" : "es"];
     function en_dias(n) { var d = new Date(Date.now() + n * 864e5); d.setDate(d.getDate() + (6 - d.getDay())); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
     var y = en ? " & " : " y ";
     var FIESTA = {

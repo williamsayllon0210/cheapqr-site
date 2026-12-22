@@ -75,7 +75,7 @@
       }).catch(function () {});
       r.qrs.forEach(function (q) {
         var el = c.querySelector('[data-qr="' + q.id + '"]');
-        V.safe(function () { el.innerHTML = V.qrSVG(q.url, { color: q.diseno.color, fondo: q.diseno.fondo, estilo: q.diseno.estilo }); });
+        V.safe(function () { el.innerHTML = V.qrSVG(q.url, { color: q.diseno.color, fondo: q.diseno.fondo, estilo: q.diseno.estilo, centro: q.pagina.tipo ? q.diseno.centro : "" }); });
       });
     }).catch(function (e) {
       if (e.status !== 401) document.getElementById("contenido").innerHTML = '<div class="vacio card"><p>' + esc(e.message) + '</p><button class="btn btn-s" onclick="location.reload()">Reintentar</button></div>';

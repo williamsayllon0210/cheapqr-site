@@ -104,7 +104,8 @@
   V.limpiarDiseno = function (d) {
     d = d || {};
     return { color: colorHex(d.color, "#111111"), fondo: colorHex(d.fondo, "#ffffff"),
-      estilo: ["cuadrado", "redondo", "puntos"].indexOf(d.estilo) >= 0 ? d.estilo : "redondo", logo: !!d.logo };
+      estilo: ["cuadrado", "redondo", "puntos"].indexOf(d.estilo) >= 0 ? d.estilo : "redondo", logo: !!d.logo,
+      centro: /^[a-z]{1,12}$/.test(d.centro || "") ? d.centro : "" };
   };
 
   /* ---------------- Errores en lenguaje humano ---------------- */

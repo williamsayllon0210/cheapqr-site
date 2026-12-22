@@ -191,6 +191,7 @@
     var d = qr.diseno;
     $("d-color").value = d.color; $("d-fondo").value = d.fondo;
     document.querySelectorAll("#estilos button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.e === d.estilo ? "true" : "false"); });
+    document.querySelectorAll("#centros button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.c === (d.centro || "") ? "true" : "false"); });
     $("d-logo").checked = !!d.logo && !!qr.pagina.logo;
     $("d-logo").disabled = !qr.pagina.logo;
     $("d-logo").parentNode.title = qr.pagina.logo ? "" : "Primero sube tu logo en «Tu negocio»";
@@ -212,7 +213,7 @@
   }
   function opcionesQR() {
     return logoDataURL().then(function (logo) {
-      return { color: qr.diseno.color, fondo: qr.diseno.fondo, estilo: qr.diseno.estilo, logo: logo };
+      return { color: qr.diseno.color, fondo: qr.diseno.fondo, estilo: qr.diseno.estilo, logo: logo, centro: qr.pagina.tipo ? qr.diseno.centro : "" };
     });
   }
   function dibujarQR() {
@@ -227,6 +228,11 @@
   function pintarEspecial() {
     document.querySelectorAll("[data-especial]").forEach(function (x) { x.classList.remove("hidden"); });
     document.querySelectorAll("[data-negocio]").forEach(function (x) { x.classList.add("hidden"); });
+    // Primero los dibujos que van con la ocasión.
+    var orden = qr.pagina.tipo === "fiesta" ? ["anillos", "pastel", "globo", "corazon", "flor", "gota", "estrella", "campana", "regalo", "arbol", "santa", "copo"] : Object.keys(V.DIBUJOS);
+    $("centros").innerHTML = '<button type="button" data-c="">Ninguno</button>' + orden.map(function (k) {
+      return '<button type="button" data-c="' + k + '" title="' + V.DIBUJOS[k][0] + '" aria-label="' + V.DIBUJOS[k][0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + V.dibujo(k) + "</svg></button>";
+    }).join("");
     $("esp-caja").classList.remove("hidden"); $("esp-fotos").classList.remove("hidden");
     if (qr.pagina.tipo === "fiesta") { $("ir-invitados").href = "invitados.html?id=" + encodeURIComponent(ID); $("ir-invitados").classList.remove("hidden"); }
     F = window.Formulario($("especial"), qr.pagina, { editor: true, cambio: function () { titulo(); programar(); } });
@@ -401,6 +407,7 @@
     $("d-color").addEventListener("input", function () { qr.diseno.color = this.value; pintarDiseno(); programar(); });
     $("d-fondo").addEventListener("input", function () { qr.diseno.fondo = this.value; pintarDiseno(); programar(); });
     $("estilos").addEventListener("click", function (e) { var b = e.target.closest("[data-e]"); if (!b) return; qr.diseno.estilo = b.dataset.e; pintarDiseno(); programar(); });
+    $("centros").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (!b) return; qr.diseno.centro = b.dataset.c; pintarDiseno(); programar(); });
     $("d-logo").addEventListener("change", function () { qr.diseno.logo = this.checked; pintarDiseno(); programar(); });
     $("dl-png").addEventListener("click", function () { descargar("png"); });
     $("dl-svg").addEventListener("click", function () { descargar("svg"); });

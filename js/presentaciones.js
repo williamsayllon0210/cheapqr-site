@@ -10,11 +10,13 @@
   // Todas son melodías de dominio público, interpretadas y grabadas para CheapQR.
   var MUSICAS = { jingle: "Jingle Bells", noche: "Noche de paz", wish: "We Wish You a Merry Christmas", auld: "Auld Lang Syne",
     canon: "Canon de Pachelbel", novia: "Marcha nupcial", bach: "Jesús, alegría de los hombres", cuna: "Canción de cuna de Brahms",
-    alegria: "Himno a la alegría", cumple: "Cumpleaños feliz", companero: "Es un buen compañero", elisa: "Para Elisa" };
+    alegria: "Himno a la alegría", cumple: "Cumpleaños feliz", companero: "Es un buen compañero", elisa: "Para Elisa",
+    deck: "Deck the Halls", mundo: "Al mundo paz", arbol: "Oh, árbol de Navidad", santos: "Cuando los santos marchan", verdes: "Greensleeves",
+    gracia: "Sublime gracia", estrellita: "Estrellita, ¿dónde estás?", minueto: "Minueto en sol" };
   var MUS_DE = {
-    regalo: ["jingle", "noche", "wish"], noel: ["jingle", "noche", "wish"], nuevo: ["auld", "alegria"], amor: ["canon", "elisa"],
-    madre: ["cuna", "elisa", "alegria"], padre: ["companero", "alegria", "canon"],
-    boda: ["novia", "canon", "bach"], bautizo: ["cuna", "bach", "alegria"], cumple: ["cumple", "companero", "alegria"]
+    regalo: ["jingle", "noche", "wish", "deck", "mundo", "arbol"], noel: ["jingle", "noche", "wish", "deck", "mundo", "arbol"], nuevo: ["auld", "alegria", "santos"], amor: ["canon", "elisa", "verdes", "minueto"],
+    madre: ["cuna", "elisa", "alegria", "verdes", "minueto"], padre: ["companero", "alegria", "canon", "santos"],
+    boda: ["novia", "canon", "bach", "minueto", "verdes"], bautizo: ["cuna", "bach", "alegria", "gracia", "estrellita"], cumple: ["cumple", "companero", "alegria", "santos", "estrellita"]
   };
 
   var TX = {

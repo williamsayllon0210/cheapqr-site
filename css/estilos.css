@@ -156,3 +156,7 @@ body[data-tipo] .btn-p:hover{background:var(--ac-tx)}
 .fechas div{padding:16px 0;border-bottom:1px solid var(--ln)}
 .fechas b{display:block}
 .fechas span{color:var(--mu);font-size:15px}
+.centro p{margin:12px 0 8px;font-size:14px;font-weight:600}
+.centros{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-bottom:12px}
+.centros button{height:46px;padding:7px;border:1px solid #e5e2f0;border-radius:10px;background:#fff;cursor:pointer;font:inherit;font-size:13px;color:var(--mu)}.centros button:first-child{grid-column:span 2}
+.centros button[aria-pressed=true]{border-color:#5b3df5;background:#efecff;color:#5b3df5}.centros svg{width:100%;height:100%;display:block}

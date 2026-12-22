@@ -14,6 +14,52 @@
     amor: ["San Valentín", "Un sobre que se abre con tu carta"], madre: ["Día de la Madre", "Un ramo que florece"], padre: ["Día del Padre", "Un álbum de recuerdos"],
     boda: ["Boda"], bautizo: ["Bautizo"], cumple: ["Cumpleaños"] };
 
+  /* Textos de ejemplo en los dos idiomas: al cambiar el idioma se cambian uno por otro. */
+  var EJ = {
+    mensaje: { en: { regalo: "Thank you for being by my side all year. Having you close is my best gift. Merry Christmas!", noel: "You have been so good this year. Thank you for every hug and every laugh. Merry Christmas!", nuevo: "Thank you for this year together. Here's to everything ahead. Happy New Year!",
+        amor: "With you, every ordinary day feels special. I love you.", madre: "Thank you for your patience, your strength and your love. Happy Mother's Day!", padre: "Thank you for everything you taught me without saying a word. Happy Father's Day!" },
+      es: { regalo: "Gracias por estar conmigo todo el año. Tenerlos cerca es mi mejor regalo. ¡Feliz Navidad!", noel: "Este año se portaron muy bien. Gracias por cada abrazo y cada risa. ¡Feliz Navidad!", nuevo: "Gracias por este año juntos. Brindo por todo lo que viene. ¡Feliz Año Nuevo!",
+        amor: "Contigo, cualquier día se vuelve especial. Te amo.", madre: "Gracias por tu paciencia, tu fuerza y tu amor. ¡Feliz Día de la Madre!", padre: "Gracias por todo lo que me enseñaste sin decir una palabra. ¡Feliz Día del Padre!" } },
+    nombre: { en: { regalo: "My family", noel: "The kids", nuevo: "My friends", amor: "Laura", madre: "Mom", padre: "Dad" }, es: { regalo: "Mi familia", noel: "Los niños", nuevo: "Mis amigos", amor: "Laura", madre: "Mamá", padre: "Papá" } }
+  };
+  var PROG = [["Ceremonia", "Ceremony"], ["Ceremonia religiosa", "Religious ceremony"], ["Ceremonia civil", "Civil ceremony"], ["Misa", "Mass"], ["Bautizo", "Baptism"], ["Recepción", "Reception"],
+    ["Bienvenida", "Welcome"], ["Cóctel", "Cocktails"], ["Comida", "Lunch"], ["Cena", "Dinner"], ["Brindis", "Toast"], ["Pastel", "Cake"], ["Primer baile", "First dance"], ["Baile", "Dancing"], ["Fiesta", "Party"], ["Fotos", "Photos"]];
+  /* Traducciones ya hechas en esta visita, para recuperar el texto original al volver al otro idioma. */
+  var MEMO = { es: {}, en: {} };
+  function parejas(m) { return Object.keys(m.es).map(function (k) { return [m.es[k], m.en[k]]; }); }
+  var FRASES = parejas(EJ.mensaje), CORTAS = parejas(EJ.nombre).concat(PROG);
+
+  /** ¿En qué idioma está escrito? "" si no se puede saber. */
+  function idiomaDe(t) {
+    var es = (t.match(/[áéíóúñ¿¡]/gi) || []).length + (t.match(/(^|[^\wáéíóúñ])(el|la|los|las|de|que|en|por|para|con|tu|mi|gracias|feliz|te|un|una|es|nos|este|muy)(?=$|[^\wáéíóúñ])/gi) || []).length;
+    var en = (t.match(/\b(the|and|of|to|you|for|with|my|your|is|are|thank|thanks|happy|merry|love|we|this|our|be)\b/gi) || []).length;
+    return es > en ? "es" : en > es ? "en" : "";
+  }
+  /** Cambia lo que ya tenemos en los dos idiomas (ejemplos y palabras del programa). */
+  function conocido(t, a) {
+    if (MEMO[a][t]) return MEMO[a][t];
+    var i = a === "en" ? 0 : 1, c = CORTAS.filter(function (x) { return x[i].toLowerCase() === t.trim().toLowerCase(); })[0];
+    if (c) return c[1 - i];
+    FRASES.forEach(function (x) { t = t.split(x[i]).join(x[1 - i]); });
+    return t;
+  }
+  /** Traductor propio del navegador (Chrome y Edge de computadora): gratis y sin enviar el texto a nadie. */
+  function traductor(de, a) {
+    if (!window.Translator || !window.Translator.availability) return Promise.resolve(null);
+    var par = { sourceLanguage: de, targetLanguage: a };
+    // Si no responde se deja de esperar; si está descargando el idioma, se espera más.
+    return new Promise(function (listo) {
+      var reloj, espera = function (ms) { clearTimeout(reloj); reloj = setTimeout(function () { listo(null); }, ms); };
+      espera(10000);
+      par.monitor = function (m) { m.addEventListener("downloadprogress", function () { espera(30000); }); };
+      window.Translator.availability({ sourceLanguage: de, targetLanguage: a }).then(function (d) { return d === "unavailable" ? null : window.Translator.create(par); })
+        .then(function (t) { clearTimeout(reloj); listo(t); }, function () { listo(null); });
+    });
+  }
+  function conLimite(pr, ms) {
+    return new Promise(function (si, no) { setTimeout(no, ms); pr.then(si, no); });
+  }
+
   window.Formulario = function (cont, p, o) {
     o = o || {};
     var id = "fm" + (++sec) + "-", raiz = el("div", "especial"), base = o.base || "";
@@ -46,7 +92,7 @@
     }
 
     /* Música: solo la que va con la ocasión. Al elegir una, se escucha. */
-    var gm;
+    var gm, filas = null, guarda;
     function musica(clave) {
       gm.querySelectorAll(".ops,.ayuda").forEach(function (x) { x.remove(); });
       var d = el("div", "ops mus"); P.MUS_DE[clave].concat("").forEach(function (k) {
@@ -95,8 +141,8 @@
       lc.appendChild(ck); lc.appendChild(el("span", "", "Pedir a mis invitados que confirmen")); gc.appendChild(lc);
       gc.appendChild(el("p", "ayuda", "Cada invitado escribe su nombre y cuántas personas van. La lista te llega a tu cuenta, en «Invitados»."));
       if (o.editor) {
-        var gp = grupo("Programa"), filas = el("div", "prog-ed"); gp.appendChild(filas);
-        var guarda = function () { p.programa = Array.from(filas.children).map(function (r) { var x = r.querySelectorAll("input"); return { hora: x[0].value, texto: x[1].value }; }); cambio(); };
+        var gp = grupo("Programa"); filas = el("div", "prog-ed"); gp.appendChild(filas);
+        guarda = function () { p.programa = Array.from(filas.children).map(function (r) { var x = r.querySelectorAll("input"); return { hora: x[0].value, texto: x[1].value }; }); cambio(); };
         var fila = function (x) {
           var r = el("div", "prog-fila"), a = el("input", "inp"), t = el("input", "inp"), q = el("button", "btn btn-g btn-sm", "Quitar"); a.type = "time"; a.value = x.hora || ""; a.setAttribute("aria-label", "Hora");
           t.maxLength = 120; t.value = x.texto || ""; t.placeholder = "Ej.: Ceremonia"; t.setAttribute("aria-label", "Qué pasa a esa hora"); q.type = "button";
@@ -111,9 +157,57 @@
     if (o.editor) {
       var gi = grupo("Idioma de la presentación"), se = el("select", "inp"); se.style.maxWidth = "260px"; se.setAttribute("aria-label", "Idioma de la presentación");
       [["en", "🇺🇸 English"], ["es", "🇪🇸 Español"]].forEach(function (x) { var op = el("option", "", x[1]); op.value = x[0]; se.appendChild(op); });
-      se.value = p.idioma || "en"; se.addEventListener("change", function () { p.idioma = se.value; cambio(); }); gi.appendChild(se);
+      se.value = p.idioma || "en"; gi.appendChild(se);
+      var av = el("p", "ayuda"), bt = el("button", "btn btn-s btn-sm", "Traducir mi texto"), turno = 0;
+      av.setAttribute("role", "status"); bt.type = "button"; gi.appendChild(av); gi.appendChild(bt);
+      /* Lo que se ve al escanear: mensaje y programa. Los nombres propios no se tocan, salvo "Mamá", "Mi familia"… */
+      var textos = function () {
+        var l = [{ v: p.mensaje || "", pon: function (v) { p.mensaje = v; var x = raiz.querySelector('[data-campo="mensaje"]'); if (x) x.value = v; }, lee: function () { return p.mensaje || ""; } }];
+        if (filas) Array.from(filas.children).forEach(function (r) { var x = r.querySelectorAll("input")[1]; l.push({ v: x.value, pon: function (v) { x.value = v; guarda(); }, lee: function () { return x.value; } }); });
+        return l.filter(function (x) { return x.v.trim(); });
+      };
+      var faltan = function () { return textos().filter(function (x) { var i = idiomaDe(x.v); return i && i !== p.idioma; }); };
+      var avisar = function () {
+        var n = faltan().length;
+        bt.classList.toggle("hidden", !n);
+        av.textContent = !n ? "" : p.idioma === "en" ? "Tu texto está en español. Tradúcelo o escríbelo en inglés para que todo se vea en ese idioma." : "Tu texto está en inglés. Tradúcelo o escríbelo en español para que todo se vea en ese idioma.";
+      };
+      var traducir = function () {
+        var a = p.idioma, de = a === "en" ? "es" : "en", mio = ++turno, nom = conocido(p.nombre || "", a);
+        if (nom !== (p.nombre || "")) { p.nombre = nom; raiz.querySelector('[data-campo="nombre"]').value = nom; }
+        var pend = textos().filter(function (x) {
+          if (idiomaDe(x.v) === a) return false;
+          var t = conocido(x.v, a); x.igual = t !== x.v && !/\S/.test(FRASES.reduce(function (s, f) { return s.split(f[a === "en" ? 1 : 0]).join(""); }, t));
+          if (t !== x.v && (x.igual || MEMO[a][x.v] || t.length < 25)) { MEMO[de][t] = x.v; x.pon(t); return false; }
+          x.parte = t; if (t !== x.v) { MEMO[de][t] = x.v; x.pon(t); } return true;
+        });
+        cambio(); avisar();
+        if (!pend.length) return;
+        bt.disabled = true; av.textContent = "Traduciendo…";
+        traductor(de, a).then(function (tr) {
+          return pend.reduce(function (c, x) {
+            return c.then(function () { return tr ? conLimite(tr.translate(x.v), 20000) : ""; }).catch(function () { tr = null; return ""; }).then(function (t) {
+              // Si mientras tanto cambió el idioma o el texto, no se pisa lo que escribió la persona.
+              if (mio !== turno || x.lee() !== x.parte || !t || t === x.v) return;
+              MEMO[de][t] = x.v; x.pon(t);
+            });
+          }, Promise.resolve()).then(function () { return !!tr; });
+        }).then(function (auto) {
+          if (mio !== turno) return;
+          bt.disabled = false; cambio(); avisar();
+          if (faltan().length || !auto) {
+            bt.classList.add("hidden");
+            av.textContent = a === "en" ? "Este navegador no puede traducir todo tu texto. Revísalo y escríbelo en inglés." : "Este navegador no puede traducir todo tu texto. Revísalo y escríbelo en español.";
+          } else av.textContent = "Traducción automática: revísala antes de enviar tu QR.";
+        });
+      };
+      se.addEventListener("change", function () { p.idioma = se.value; traducir(); });
+      bt.addEventListener("click", traducir);
+      raiz.addEventListener("change", function (e) { if (e.target !== se && !bt.disabled) avisar(); });
+      avisar();
     }
     cont.textContent = ""; cont.appendChild(raiz);
     return { enfocar: function (k) { var x = raiz.querySelector('[data-campo="' + k + '"]'); if (x) { x.focus(); x.scrollIntoView({ behavior: "smooth", block: "center" }); } } };
   };
+  window.Formulario.EJ = EJ;
 })();
