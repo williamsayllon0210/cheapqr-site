@@ -2,10 +2,11 @@
 // La base de datos decide a quién le toca qué (correos_tomar) y llama aquí cada 10 minutos.
 // La clave de Resend vive SOLO aquí, como secreto de Supabase (RESEND_API_KEY).
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+import { claveServidor } from "../_shared/clave.ts";
 import { armar, type Idioma, PROMO, SITIO, SOPORTE, type Tipo, TIPOS } from "./plantillas.ts";
 
 const URL_BASE = Deno.env.get("SUPABASE_URL")!;
-const admin = createClient(URL_BASE, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const admin = createClient(URL_BASE, claveServidor(), { auth: { persistSession: false } });
 const RESEND = Deno.env.get("RESEND_API_KEY") ?? "";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, apikey, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...CORS, "Content-Type": "application/json" } });
