@@ -145,19 +145,15 @@
       '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-pagar">Pagar ' + precio + " y activar</button>" +
       '<p class="ayuda" style="margin-top:10px">' + precio + " al mes por este QR. Se renueva cada mes y puedes cancelar cuando quieras. A los 3 meses del último pago se borran sus datos.</p>";
   }
-  /** Texto que acompaña al enlace, en el idioma de la presentación. */
+  /** Se envía solo el enlace, sin texto: la tarjeta ya dice qué es y así no se repite. */
   function datosEnvio() { var p = qr.pagina; return window.ENVIO[p.tipo === "fiesta" ? p.evento : p.escena][p.idioma === "en" ? "en" : "es"]; }
-  function textoEnvio() {
-    var d = datosEnvio(), n = qr.pagina.tipo === "fiesta" ? (qr.pagina.nombre || "").trim() : "";
-    return d[2] + " " + d[3] + (n ? " " + n : "") + "\n" + d[1] + " 👉 " + urlEnvio();
-  }
   /** Enlace para mensajes: abre lo mismo que el QR, se entiende al leerlo y llega como la imagen de un QR con su botón. */
   function urlEnvio() { return qr.url.replace("/q/?id=", "/" + datosEnvio()[0] + "/?"); }
   /** Enviar sin escanear: quien recibe el enlace lo toca y se abre lo mismo que con el QR. */
   function envio() {
     var otra = navigator.share || navigator.maxTouchPoints > 0;
     return '<div class="envio"><b>Envíalo por mensaje</b><p class="ayuda">Llega como la imagen de un QR: la tocan y se abre, sin escanear. Para imprimirlo, usa «Descargar PNG».</p>' +
-      '<a class="btn btn-wa btn-block" data-enviar="wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(textoEnvio()) + '">Enviar por WhatsApp</a>' +
+      '<a class="btn btn-wa btn-block" data-enviar="wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(urlEnvio()) + '">Enviar por WhatsApp</a>' +
       '<div class="envio-2">' + (otra ? '<button class="btn btn-s btn-sm" type="button" data-enviar="otra">Mensaje u otra app</button>' : "") +
       '<button class="btn btn-s btn-sm" type="button" data-enviar="copiar">Copiar enlace</button></div></div>';
   }
@@ -169,10 +165,10 @@
     var b = e.target.closest("[data-enviar]");
     if (!b) return;
     // El nombre o el idioma pueden haber cambiado desde que se dibujó el botón.
-    if (b.dataset.enviar === "wa") b.href = "https://wa.me/?text=" + encodeURIComponent(textoEnvio());
+    if (b.dataset.enviar === "wa") b.href = "https://wa.me/?text=" + encodeURIComponent(urlEnvio());
     else if (b.dataset.enviar === "copiar") copiarEnlace(urlEnvio());
-    else if (navigator.share) navigator.share({ text: textoEnvio() }).catch(function () {});
-    else location.href = "sms:?&body=" + encodeURIComponent(textoEnvio());
+    else if (navigator.share) navigator.share({ url: urlEnvio() }).catch(function () {});
+    else location.href = "sms:?&body=" + encodeURIComponent(urlEnvio());
   }
   function numeros() {
     return '<div class="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#faf9fd;border-radius:12px;padding:10px;text-align:center;margin-bottom:12px">' +
