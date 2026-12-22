@@ -133,8 +133,7 @@
     var renueva = '<p class="ayuda" style="margin-top:-6px"><b>' + (g.cancela ? "Cancelado: funciona hasta el " : "Se renueva el ") + V.fecha(g.hasta) + "</b></p>";
     var gestion = '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-facturas">Facturas y tarjeta</button>' +
       (g.cancela ? "" : '<button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-cancelar">Cancelar pago</button>') + "</div>";
-    if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + renueva + numeros() +
-      '<button class="btn btn-s btn-sm btn-block" type="button" id="copiar">Copiar enlace de mi página</button>' +
+    if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + envio() + renueva + numeros() +
       '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>' + gestion;
     if (pagado) return cab("Apagado") + "<p>Este QR está pagado. Enciéndelo cuando quieras.</p>" + renueva +
       '<button class="btn btn-p btn-lg btn-block" type="button" id="encender">Encender este QR</button>' + gestion;
@@ -145,6 +144,35 @@
       "<p>" + (borra ? "El pago de este QR terminó. Vuelve a pagar y funcionará el mismo QR impreso." : "Ahora solo tú puedes ver tu página. Al pagar, tu QR se enciende y puedes descargarlo y enviarlo.") + "</p>" + aviso +
       '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-pagar">Pagar ' + precio + " y activar</button>" +
       '<p class="ayuda" style="margin-top:10px">' + precio + " al mes por este QR. Se renueva cada mes y puedes cancelar cuando quieras. A los 3 meses del último pago se borran sus datos.</p>";
+  }
+  /** Texto que acompaña al enlace, en el idioma de la presentación. */
+  function textoEnvio() {
+    var p = qr.pagina, en = p.idioma === "en", n = p.tipo === "fiesta" && p.nombre ? p.nombre.trim() : "";
+    var t = p.tipo !== "fiesta" ? (en ? "I have a surprise for you 🎁 Tap to open it:" : "Tengo una sorpresa para ti 🎁 Toca para abrirla:") :
+      n ? (en ? "You're invited 🎉 " + n + ". Tap to open your invitation:" : "Tienes una invitación 🎉 " + n + ". Toca para abrirla:") :
+      (en ? "You're invited 🎉 Tap to open your invitation:" : "Tienes una invitación 🎉 Toca para abrirla:");
+    return t + " " + qr.url;
+  }
+  /** Enviar sin escanear: quien recibe el enlace lo toca y se abre lo mismo que con el QR. */
+  function envio() {
+    var otra = navigator.share || navigator.maxTouchPoints > 0;
+    return '<div class="envio"><b>Envíalo sin escanear</b><p class="ayuda">Manda el enlace por mensaje: lo tocan y se abre igual que con el QR.</p>' +
+      '<a class="btn btn-wa btn-block" data-enviar="wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(textoEnvio()) + '">Enviar por WhatsApp</a>' +
+      '<div class="envio-2">' + (otra ? '<button class="btn btn-s btn-sm" type="button" data-enviar="otra">Mensaje u otra app</button>' : "") +
+      '<button class="btn btn-s btn-sm" type="button" data-enviar="copiar">Copiar enlace</button></div></div>';
+  }
+  function copiarEnlace() {
+    (navigator.clipboard ? navigator.clipboard.writeText(qr.url) : Promise.reject()).then(function () { V.aviso("Enlace copiado.", "ok"); })
+      .catch(function () { V.aviso(qr.url); });
+  }
+  function enviar(e) {
+    var b = e.target.closest("[data-enviar]");
+    if (!b) return;
+    // El nombre o el idioma pueden haber cambiado desde que se dibujó el botón.
+    if (b.dataset.enviar === "wa") b.href = "https://wa.me/?text=" + encodeURIComponent(textoEnvio());
+    else if (b.dataset.enviar === "copiar") copiarEnlace();
+    else if (navigator.share) navigator.share({ text: textoEnvio() }).catch(function () {});
+    else location.href = "sms:?&body=" + encodeURIComponent(textoEnvio());
   }
   function numeros() {
     return '<div class="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#faf9fd;border-radius:12px;padding:10px;text-align:center;margin-bottom:12px">' +
@@ -224,18 +252,23 @@
   }
   function qr_url() { return qr.url; }
 
+  /** Solo los dibujos de la ocasión elegida. Si el que tenía no va con ella, pasa al primero de la nueva. */
+  function pintarCentros() {
+    var l = V.DIBUJOS_DE[qr.pagina.tipo === "fiesta" ? qr.pagina.evento : qr.pagina.escena] || [];
+    if (qr.diseno.centro && l.indexOf(qr.diseno.centro) < 0) qr.diseno.centro = l[0] || "";
+    $("centros").innerHTML = '<button type="button" data-c="">Ninguno</button>' + l.map(function (k) {
+      return '<button type="button" data-c="' + k + '" title="' + V.DIBUJOS[k][0] + '" aria-label="' + V.DIBUJOS[k][0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + V.dibujo(k) + "</svg></button>";
+    }).join("");
+  }
+
   /** Festivos y Fiestas usan su propio formulario; el resto del editor es el mismo. */
   function pintarEspecial() {
     document.querySelectorAll("[data-especial]").forEach(function (x) { x.classList.remove("hidden"); });
     document.querySelectorAll("[data-negocio]").forEach(function (x) { x.classList.add("hidden"); });
-    // Primero los dibujos que van con la ocasión.
-    var orden = qr.pagina.tipo === "fiesta" ? ["anillos", "pastel", "globo", "corazon", "flor", "gota", "estrella", "campana", "regalo", "arbol", "santa", "copo"] : Object.keys(V.DIBUJOS);
-    $("centros").innerHTML = '<button type="button" data-c="">Ninguno</button>' + orden.map(function (k) {
-      return '<button type="button" data-c="' + k + '" title="' + V.DIBUJOS[k][0] + '" aria-label="' + V.DIBUJOS[k][0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + V.dibujo(k) + "</svg></button>";
-    }).join("");
+    pintarCentros();
     $("esp-caja").classList.remove("hidden"); $("esp-fotos").classList.remove("hidden");
     if (qr.pagina.tipo === "fiesta") { $("ir-invitados").href = "invitados.html?id=" + encodeURIComponent(ID); $("ir-invitados").classList.remove("hidden"); }
-    F = window.Formulario($("especial"), qr.pagina, { editor: true, cambio: function () { titulo(); programar(); } });
+    F = window.Formulario($("especial"), qr.pagina, { editor: true, ocasion: function () { pintarCentros(); pintarDiseno(); }, cambio: function () { titulo(); programar(); } });
   }
 
   function pintarTodo() {
@@ -349,7 +382,7 @@
         qr.estado = r.qr.estado; qr.pago = r.qr.pago; qr.escaneos = r.qr.escaneos;
         pintarEstado(); dibujarQR(); refrescarVista();
         if (estado !== "ok") return;
-        if (vivo()) { $("mp-form").classList.add("hidden"); $("mp-hecho").classList.remove("hidden"); V.abrir("m-pago"); return; }
+        if (vivo()) { $("mp-form").classList.add("hidden"); $("mp-envio").innerHTML = qr.pagina.tipo ? envio() : ""; $("mp-hecho").classList.remove("hidden"); V.abrir("m-pago"); return; }
         if (++intentos < 6) setTimeout(mirar, 2500);
         else V.aviso("Tu pago se está procesando. Recarga la página en un minuto.", "ok");
       }).catch(function (e) { V.aviso(e.message, "bad"); });
@@ -420,11 +453,11 @@
       if (e.target.id === "encender" && nombreListo()) accionPlan("activar", e.target);
       if (e.target.id === "apagar") accionPlan("desactivar", e.target);
       if (e.target.id === "copiar") {
-        (navigator.clipboard ? navigator.clipboard.writeText(qr.url) : Promise.reject()).then(function () { V.aviso("Enlace copiado.", "ok"); })
-          .catch(function () { V.aviso(qr.url); });
+        copiarEnlace();
       }
     });
     $("mp-ok").addEventListener("click", function () { pagar(this); });
+    document.addEventListener("click", enviar);
     $("mp-dl").addEventListener("click", function () { descargar("png"); });
     document.querySelector("[data-salir]").addEventListener("click", function () { guardar(); }, true);
   }
