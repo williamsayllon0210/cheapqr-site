@@ -165,7 +165,11 @@ body[data-tipo] .btn-p:hover{background:var(--ac-tx)}
 .cajas button[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac);background:var(--ac-bg)}.cajas button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}.cajas svg{display:block;width:100%;height:96px;padding:12px 8px 6px;border-radius:9px;margin-bottom:7px}.cajas .luz{display:none}
 /* Leer la carta */
 .op.lee{width:100%}
-.voces{margin-top:10px}.ops[hidden]{display:none}
+.op.lee.con{border-color:var(--ac)}.op.lee .flecha{flex:none;margin-left:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+.op.lee[aria-expanded="true"] .flecha{transform:translateY(2px) rotate(225deg)}
+.voces{margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:8px}.vz:first-child{grid-column:1/-1}.ops[hidden]{display:none}
+.vz{position:relative;display:flex}.vz .op{flex:1;width:100%;padding:10px 40px 10px 12px}.vz .oir{position:absolute;right:1px;top:1px;bottom:1px;width:44px;display:grid;place-items:center;background:none;border:0;cursor:pointer;border-radius:12px}
+.oir .tri{width:0;height:0;border:6px solid transparent;border-left:10px solid var(--ac);border-right:0}.oir.suena .tri{width:10px;height:10px;border:0;background:var(--ac)}
 .lectura{margin-top:14px}.lectura:empty{display:none}
 .lectura audio{display:block;width:100%}
 .voz-ok,.voz-lim{font-weight:600;margin:0 0 8px}

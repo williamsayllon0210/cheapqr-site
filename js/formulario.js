@@ -111,21 +111,37 @@
     }
     function ocasion(k) { if (p.musica && P.MUS_DE[k].indexOf(p.musica) < 0) p.musica = P.MUS_DE[k][0]; P.parar(); musica(k); }
 
-    /* Leer la carta: al activarlo salen las voces; cada una se escucha al tocarla. */
+    /* Leer la carta: un solo botón con lo elegido. Al tocarlo salen "Ninguna" y las voces:
+     * el triángulo es para escuchar la muestra y el nombre para elegir (y se vuelve a cerrar). */
     function leerCarta() {
-      var g = grupo("Leer la carta"), si = el("button", "op lee"), d = el("div", "ops mus voces"), n = el("p", "ayuda", "La voz lee en el idioma de la presentación y corrige las faltas. Tu carta se ve tal como la escribas. La voz está creada con inteligencia artificial."), est = el("div", "lectura"), abierto = !!P.LECTORES[p.lector], au = null;
+      var g = grupo(""), si = el("button", "op lee"), d = el("div", "ops voces"), n = el("p", "ayuda", "La voz lee en el idioma de la presentación y corrige las faltas. Tu carta se ve tal como la escribas. La voz está creada con inteligencia artificial."), est = el("div", "lectura"), abierto = false, au = null;
       si.type = "button"; si.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>';
-      si.appendChild(el("span", "", "Que una voz lea la carta"));
+      var tx = el("span", "", "Leer la carta"), cual = el("small"); tx.appendChild(cual); si.appendChild(tx); si.appendChild(el("i", "flecha"));
       function calla() { if (au) { au.pause(); au = null; } }
-      function marcas() { si.setAttribute("aria-pressed", abierto); d.hidden = n.hidden = !abierto; d.querySelectorAll(".op").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.v === p.lector); x.classList.toggle("suena", !!au && au._k === x.dataset.v); }); }
-      Object.keys(P.LECTORES).forEach(function (k) {
-        var b = el("button", "op"), t = el("span", "", P.LECTORES[k][0]); b.type = "button"; b.dataset.v = k; t.appendChild(el("small", "", P.LECTORES[k][1])); b.appendChild(el("span", "tri")); b.appendChild(t); d.appendChild(b);
+      function marcas() {
+        var v = P.LECTORES[p.lector]; si.setAttribute("aria-expanded", abierto); si.classList.toggle("con", !!v); d.hidden = !abierto; n.hidden = !abierto && !v;
+        cual.textContent = ""; cual.appendChild(el("span", "", v ? v[0] : "Ninguna")); if (v) { cual.appendChild(document.createTextNode(" · ")); cual.appendChild(el("span", "", v[1])); }
+        d.querySelectorAll(".op").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.v === (v ? p.lector : "")); });
+        d.querySelectorAll(".oir").forEach(function (x) { x.classList.toggle("suena", !!au && au._k === x.dataset.k); });
+      }
+      [""].concat(Object.keys(P.LECTORES)).forEach(function (k) {
+        var r = el("div", "vz"), b = el("button", "op"), v = P.LECTORES[k], t = el("span", "", v ? v[0] : "Ninguna"); b.type = "button"; b.dataset.v = k;
+        t.appendChild(el("small", "", v ? v[1] : "Sin voz")); b.appendChild(t); r.appendChild(b);
+        if (v) { var x = el("button", "oir"); x.type = "button"; x.dataset.k = k; x.id = "oir-" + k; t.id = "voz-" + k; x.setAttribute("aria-label", "Escuchar"); x.setAttribute("aria-describedby", t.id); x.appendChild(el("span", "tri")); r.appendChild(x); }
+        d.appendChild(r);
       });
-      si.addEventListener("click", function () { abierto = !abierto; calla(); if (!abierto && p.lector) { p.lector = ""; cambio(true); } marcas(); });
+      si.addEventListener("click", function () { abierto = !abierto; calla(); marcas(); });
       d.addEventListener("click", function (e) {
-        var b = e.target.closest(".op"); if (!b) return; var k = b.dataset.v, sonaba = au && au._k === k, nueva = p.lector !== k; calla(); P.parar();
-        if (!sonaba) { au = new Audio(base + "voces/" + k + "-" + (p.idioma === "en" ? "en" : "es") + ".mp3"); au._k = k; au.onended = function () { au = null; marcas(); }; au.play().catch(function () {}); }
-        p.lector = k; marcas(); if (nueva) cambio(true);
+        var x = e.target.closest(".oir"), b = e.target.closest(".op"), k, sonaba;
+        if (x) {
+          k = x.dataset.k; sonaba = au && au._k === k; calla(); P.parar();
+          if (!sonaba) { au = new Audio(base + "voces/" + k + "-" + (p.idioma === "en" ? "en" : "es") + ".mp3"); au._k = k; au.onended = function () { au = null; marcas(); }; au.play().catch(function () {}); }
+          marcas();
+        } else if (b) {
+          k = b.dataset.v; var nueva = (p.lector || "") !== k; calla(); p.lector = k; abierto = false; marcas(); si.focus({ preventScroll: true });
+          if (si.getBoundingClientRect().top < 80) si.scrollIntoView({ block: "center" });
+          if (nueva) cambio(true);
+        }
       });
       raiz.addEventListener("play", calla, true); raiz.addEventListener("click", function (e) { if (!d.contains(e.target) && au) { calla(); marcas(); } });
       g.appendChild(si); g.appendChild(d); g.appendChild(n); g.appendChild(est); marcas();
