@@ -10,7 +10,7 @@
     madre: "M12 12v9M12 17c-4 0-5-2-5-4M12 12a4 4 0 0 1-4-4c0-2 1-4 1-4l3 2 3-2s1 2 1 4a4 4 0 0 1-4 4z", padre: "M5 3h14v18H5zM9 3v18M12.5 8h3.5M12.5 12h3.5",
     boda: "M9 20a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM15 20a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM7 5l2-2 2 2-2 3z", bautizo: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z", cumple: "M4 21v-8h16v8zM4 17c3 2 5-2 8 0s5 2 8 0M12 13V8M12 4.5v1"
   };
-  var NOM = { regalo: ["Regalo", "Cae nieve y se abre la caja"], noel: ["Carta de Papá Noel", "Llega en trineo con tu carta"], nuevo: ["Año Nuevo", "Cuenta atrás y fuegos artificiales"],
+  var NOM = { regalo: ["Navidad", "Cae nieve y se abre tu regalo"], noel: ["Carta de Papá Noel", "Llega en trineo con tu carta"], nuevo: ["Año Nuevo", "Cuenta atrás y fuegos artificiales"],
     amor: ["San Valentín", "Un sobre que se abre con tu carta"], madre: ["Día de la Madre", "Un ramo que florece"], padre: ["Día del Padre", "Un álbum de recuerdos"],
     boda: ["Boda"], bautizo: ["Bautizo"], cumple: ["Cumpleaños"] };
 
@@ -113,13 +113,16 @@
     if (p.tipo === "festivo") {
       if (P.ESCENAS.indexOf(p.escena) < 0) p.escena = "regalo";
       opciones(grupo("Presentación"), P.ESCENAS, p.escena, function (v) { p.escena = v; cajas(); ocasion(v); if (o.ocasion) o.ocasion(v); cambio(); });
-      // Estilo de la caja: solo para la presentación "Regalo".
-      var gc = grupo("Estilo del regalo"), dc = el("div", "cajas"), cajas = function () { gc.classList.toggle("hidden", p.escena !== "regalo"); };
-      if (!P.CAJAS[p.caja]) p.caja = "clasico";
-      Object.keys(P.CAJAS).forEach(function (k) {
-        var b = el("button", ""); b.type = "button"; b.dataset.v = k; b.setAttribute("aria-pressed", k === p.caja);
-        b.innerHTML = P.caja(k); b.firstChild.style.background = "linear-gradient(" + P.CAJAS[k].f + ")"; b.appendChild(el("span", "", P.CAJAS[k].n)); dc.appendChild(b);
-      });
+      // Cada presentación enseña solo sus propias plantillas.
+      var gc = grupo(""), dc = el("div", "cajas"), cajas = function () {
+        var l = P.PLANTILLAS[p.escena]; gc.classList.toggle("hidden", !l); dc.textContent = ""; if (!l) return;
+        if (!l[p.caja]) p.caja = Object.keys(l)[0];
+        gc.firstChild.textContent = { regalo: "Plantillas de Navidad", noel: "Plantillas de Papá Noel", nuevo: "Plantillas de Año Nuevo", amor: "Plantillas de San Valentín", madre: "Plantillas del Día de la Madre", padre: "Plantillas del Día del Padre" }[p.escena];
+        Object.keys(l).forEach(function (k) {
+          var b = el("button", ""); b.type = "button"; b.dataset.v = k; b.setAttribute("aria-pressed", k === p.caja);
+          b.innerHTML = P.mini(p.escena, k); b.firstChild.style.background = "linear-gradient(" + l[k].f + ")"; b.appendChild(el("span", "", l[k].n)); dc.appendChild(b);
+        });
+      };
       dc.addEventListener("click", function (e) {
         var b = e.target.closest("[data-v]"); if (!b) return;
         dc.querySelectorAll("[data-v]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); p.caja = b.dataset.v; cambio();

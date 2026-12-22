@@ -20,14 +20,14 @@
   };
 
   var TX = {
-    es: { regalo: ["Tienes un regalo", "Toca para abrirlo"], noel: ["Tienes una carta de Papá Noel", "Toca para recibirla"], nuevo: ["Se acerca la medianoche", "Toca para celebrar"],
+    es: { dia: { madre: ["Feliz Día de la Madre", "Toca para abrir"], padre: ["Feliz Día del Padre", "Toca para abrir"] }, regalo: ["Tienes un regalo", "Toca para abrirlo"], noel: ["Tienes una carta de Papá Noel", "Toca para recibirla"], nuevo: ["Se acerca la medianoche", "Toca para celebrar"],
       amor: ["Tienes una carta de amor", "Toca para abrirla"], madre: ["Un ramo para ti", "Toca para que florezca"], padre: ["Nuestro álbum", "Toca para abrirlo"],
       para: "Para ", boda: "Nos casamos", bautizo: "Te invitamos al bautizo de", cumple: "¡Estás en la lista!", inv: "Tienes una invitación", abrirInv: "Toca para abrirla",
       anos: ["cumple 1 año", "cumple # años"], dias: "días", horas: "horas", min: "min", hoy: "¡Es hoy!", confirmar: "Confirmar asistencia", cambiar: "Cambiar mi respuesta", llegar: "Cómo llegar",
       regalos: "Mesa de regalos", programa: "Programa", tuNombre: "Tu nombre", cuantos: "¿Cuántas personas van, contigo?", si: "Sí, voy a ir", no: "No podré ir", cerrar: "Cerrar", menos: "Una persona menos", mas: "Una persona más",
       falta: "Escribe tu nombre.", error: "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.", listoSi: "¡Gracias, #! Tu asistencia está confirmada.", listoNo: "Gracias por avisar, #.",
       lugares: ["1 persona", "# personas"], previa: "Es una vista previa: esta respuesta no se guardó.", previa2: "Vista previa. Solo tú la ves hasta que enciendas el QR.", creada: "Creado con", sonido: "Silenciar la música", tuNom: "Nombre", fecha: "Fecha por confirmar" },
-    en: { regalo: ["You have a gift", "Tap to open it"], noel: ["You have a letter from Santa", "Tap to receive it"], nuevo: ["Midnight is almost here", "Tap to celebrate"],
+    en: { dia: { madre: ["Happy Mother's Day", "Tap to open"], padre: ["Happy Father's Day", "Tap to open"] }, regalo: ["You have a gift", "Tap to open it"], noel: ["You have a letter from Santa", "Tap to receive it"], nuevo: ["Midnight is almost here", "Tap to celebrate"],
       amor: ["You have a love letter", "Tap to open it"], madre: ["A bouquet for you", "Tap to make it bloom"], padre: ["Our album", "Tap to open it"],
       para: "For ", boda: "We're getting married", bautizo: "You're invited to the baptism of", cumple: "You're on the list!", inv: "You have an invitation", abrirInv: "Tap to open it",
       anos: ["turns 1", "turns #"], dias: "days", horas: "hours", min: "min", hoy: "It's today!", confirmar: "RSVP", cambiar: "Change my answer", llegar: "Get directions",
@@ -120,13 +120,174 @@
 
   var SVG = {
     noel: '<div class="art luna"></div><svg class="art trineo" viewBox="0 0 240 116" aria-hidden="true"><g stroke="#6b4226" stroke-width="5" stroke-linecap="round" fill="none"><path d="M50 70l-8 16-7 6M56 72l-2 18-6 8M76 70l8 14-2 12M80 68l12 10 4 12"/></g><path d="M44 62Q40 48 36 42l12-6q4 14 14 16h18q10 2 8 12-4 12-20 12H58q-12 0-14-14z" fill="#8a5a35"/><ellipse cx="35" cy="37" rx="12" ry="8" fill="#8a5a35" transform="rotate(-14 35 37)"/><circle cx="23" cy="40" r="4" fill="#e23b45"/><circle cx="35" cy="34" r="1.7" fill="#1d1a2b"/><path d="M42 30q0-12-8-18M41 20h-11M44 30q6-10 14-14M49 22l1-10" stroke="#d9b98c" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M46 52h12" stroke="#f3cf73" stroke-width="4"/><path d="M56 54Q100 74 158 58" stroke="#f3cf73" stroke-width="1.8" fill="none"/><path d="M196 62q-6-34 16-34t16 34z" fill="#a5743f"/><path d="M203 30q9 5 18 0" stroke="#f3cf73" stroke-width="3" fill="none"/><path d="M156 74q-4-36 20-36t24 36z" fill="#d3303c"/><path d="M170 50q-8 8-16 8" stroke="#d3303c" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="152" cy="58" r="4.5" fill="#fff"/><circle cx="174" cy="29" r="11" fill="#f4c7a1"/><path d="M163 30q-2 20 12 20t13-22q-6 6-12 5-8 0-13-3z" fill="#fff"/><path d="M163 24q2-20 20-18 10 2 14 14l-10 4z" fill="#d3303c"/><path d="M162 24q12-5 25-1" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="198" cy="21" r="4.5" fill="#fff"/><circle cx="169" cy="29" r="1.5" fill="#1d1a2b"/><path d="M140 56q-2 38 30 40h40q26-2 24-44-12 0-14 14h-54q-12 0-14-12-6-4-12 2z" fill="#a51f2b"/><path d="M148 72q6 14 24 15h36q12-2 16-14" stroke="#f3cf73" stroke-width="2.5" fill="none"/><path d="M164 96v10M212 96v10M134 92q-6 14 10 14h80q12 0 12-10" stroke="#f3cf73" stroke-width="4" fill="none" stroke-linecap="round"/></svg>',
-    nuevo: '<svg class="art ciudad" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true">' + edificios() + '</svg><svg class="art reloj" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fdf6e0" stroke="#e3b955" stroke-width="6"/><g stroke="#2a2150" stroke-linecap="round"><path d="M60 13v9M60 98v9M13 60h9M98 60h9" stroke-width="4"/><path d="M60 60V30" stroke-width="5"/><path d="M60 60L54 20" stroke-width="3"/></g><circle cx="60" cy="60" r="5" fill="#2a2150"/></svg>',
+    nuevo: '<svg class="art reloj" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fdf6e0" stroke="#e3b955" stroke-width="6"/><g stroke="#2a2150" stroke-linecap="round"><path d="M60 13v9M60 98v9M13 60h9M98 60h9" stroke-width="4"/><path d="M60 60V30" stroke-width="5"/><path d="M60 60L54 20" stroke-width="3"/></g><circle cx="60" cy="60" r="5" fill="#2a2150"/></svg>',
     amor: '<svg class="art sobre" viewBox="0 0 220 150" aria-hidden="true"><path d="M8 12h204v130H8z" fill="#e9b9b4"/><path d="M8 142V20l102 74 102-74v122z" fill="#fbe3dc"/><path d="M8 142l84-62q18-12 36 0l84 62z" fill="#f5d2ca"/><path class="solapa" d="M8 12h204L122 84q-12 9-24 0z" fill="#f0c4bd"/><g class="sello"><circle cx="110" cy="78" r="21" fill="#a32450"/><path d="M110 90c-16-10-13-22-6-22 4 0 6 4 6 4s2-4 6-4c7 0 10 12-6 22z" fill="#fbe3dc"/></g></svg>',
     madre: '<svg class="art ramo" viewBox="0 0 220 230" aria-hidden="true"><g stroke="#5f8054" stroke-width="5" fill="none" stroke-linecap="round"><path d="M110 200V60M104 200Q92 130 60 84M116 200q12-70 44-116M100 200Q70 160 34 128M120 200q30-40 66-72"/></g><g fill="#7ea06f"><ellipse cx="84" cy="128" rx="17" ry="7" transform="rotate(48 84 128)"/><ellipse cx="138" cy="128" rx="17" ry="7" transform="rotate(-48 138 128)"/><ellipse cx="120" cy="104" rx="15" ry="6" transform="rotate(-60 120 104)"/></g>' +
       flor(60, 80, 1.15, "#e88aa0", "#f3a9b8") + flor(160, 80, 1.15, "#d9608a", "#e98bab") + flor(34, 126, .95, "#f4b183", "#f8c9a6") + flor(186, 126, .95, "#f4b183", "#f8c9a6") + flor(110, 56, 1.4, "#c93f63", "#e0607f") +
       '<path d="M58 138l52 90 52-90q-52 26-104 0z" fill="#fff8f0"/><path d="M58 138l52 90V150q-30-1-52-12z" fill="#f3e2d4"/><path d="M84 184h52l-5 11H89z" fill="#c93f63"/></svg>',
     padre: ""
   };
+  /* Plantillas de Papá Noel y de Año Nuevo. fig: dibujo principal, esc: paisaje de fondo, f: fondo, tn: títulos. Las de Navidad son CAJAS. */
+  function T_(d, c, x) { return '<path d="' + d + '" fill="' + c + '"' + (x || "") + "/>"; }
+  function L_(d, c, w, x) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (x || "") + "/>"; }
+  function C_(x, y, r, c, e) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"' + (e || "") + "/>"; }
+  function G_(t, h, k) { return "<g" + (k ? ' class="' + k + '"' : "") + (t ? ' transform="' + t + '"' : "") + ">" + h + "</g>"; }
+  function anoNuevo() { var d = new Date(); return String(d.getFullYear() + (d.getMonth() > 5 ? 1 : 0)); }
+  function santa() {
+    return T_("M50 158h24v18H44q0-10 6-18zM86 158h24q6 8 6 18H86z", "#1d1a2b") + L_("M42 112q-18 12-16 34M118 112q18 12 16 34", "#b3262f", 20) + C_(26, 150, 10, "#fff") + C_(134, 150, 10, "#fff") +
+      T_("M32 164C28 118 46 92 80 92s52 26 48 72z", "#d3303c") + T_("M73 96h14v68H73z", "#fff") + T_("M31 136h98v13H31z", "#1d1a2b") + '<rect x="69" y="133" width="22" height="19" rx="3" fill="none" stroke="#f3cf73" stroke-width="4"/>' +
+      C_(80, 62, 27, "#f4c7a1") + T_("M51 58c-5 36 13 54 29 54s34-18 29-54c-6 10-14 12-29 12s-23-2-29-12z", "#fff") + T_("M80 72c-6-7-19-5-22 4 9 4 18 2 22-2 4 4 13 6 22 2-3-9-16-11-22-4z", "#ebe5dc") +
+      C_(80, 66, 5, "#e39a78") + C_(69, 57, 2.8, "#1d1a2b") + C_(91, 57, 2.8, "#1d1a2b") + T_("M50 46C52 16 84 2 104 14c11 7 17 19 17 32-6-5-11-7-15-6l2 8z", "#d3303c") + '<rect x="46" y="41" width="68" height="13" rx="6.5" fill="#fff"/>' + C_(121, 48, 8, "#fff");
+  }
+  function pino(x, y, e, c) { return G_("translate(" + x + " " + y + ") scale(" + e + ")", T_("M-5-10h10v14H-5z", "#5b3a24") + T_("M0-96l24 36H13l19 28H19l19 28h-76l19-28h-13l19-28h-11z", c || "#1f5c43") + T_("M0-96l12 18q-6 6-12 0-6 6-12 0z", "#eef4fb")); }
+  function nubes(c) { var h = "", p = [[40, 300, 60], [350, 250, 80], [90, 520, 90], [330, 560, 60], [210, 400, 110], [30, 700, 70], [370, 720, 90]]; p.forEach(function (q) { h += C_(q[0], q[1], q[2], c, ' opacity=".09"'); }); return h; }
+  function copa(b) {
+    return T_("M-19-78h38l-5 66q-3 16-14 16t-14-16z", "#fff", ' opacity=".28"') + T_("M-17-54h34l-3 42q-3 13-14 13t-14-13z", "#f6c84f") + C_(-6, -20, 2.4, "#fff3c0") + C_(5, -32, 3, "#fff3c0") + C_(-3, -43, 2, "#fff3c0") + C_(6, -10, 2, "#fff3c0") +
+      L_("M0 4v54M-17 60h34", "#f4efe2", 4) + L_("M-12-70l3 42", "#fff", 2.5, ' opacity=".7"');
+  }
+  function uvas() { var h = ""; [[62, 98], [87, 98], [113, 98], [138, 98], [74, 78], [100, 78], [126, 78], [87, 58], [113, 58], [100, 39], [50, 80], [150, 80]].forEach(function (q) { h += C_(q[0], q[1], 14.5, "#8dbb4b") + C_(q[0] - 4, q[1] - 5, 4, "#cfe79a"); }); return h; }
+  function bola() {
+    var h = "", c = ["#e9e4ff", "#b9a8f5", "#8f7be0", "#f7b7e3", "#8fd3ff", "#fff"], r, k, y, a, w, x;
+    for (r = -4; r <= 4; r++) { y = 104 + r * 15; a = Math.sqrt(68 * 68 - r * 15 * r * 15); for (k = -4; k < 4; k++) { x = 100 + a * Math.sin(k * .3927); w = 100 + a * Math.sin((k + 1) * .3927); h += '<rect x="' + x.toFixed(1) + '" y="' + (y - 6.5) + '" width="' + Math.max(1, w - x - 1.6).toFixed(1) + '" height="13" fill="' + c[Math.abs(k * 7 + r * 5 + k * r) % 6] + '"/>'; } }
+    return h;
+  }
+  var cuantas = 0, CIUDAD = '<svg class="art ciudad" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true">' + edificios() + "</svg>";
+  var NOEL = {
+    trineo: { n: "Trineo y luna", f: "#0a1533,#1f3a6b 75%,#33548a", tn: "#a51f2b", suelo: 1 },
+    cohete: { n: "Santa en cohete", f: "#070b2a,#2a1a5e 65%,#6a2f6e", tn: "#a51f2b",
+      esc: function () { return C_(318, 330, 46, "#f2d9a8") + C_(302, 316, 9, "#dcbd85") + C_(332, 344, 13, "#dcbd85") + '<g transform="rotate(-18 74 500)">' + C_(74, 500, 30, "#7fb7d9") + '<ellipse cx="74" cy="500" rx="52" ry="10" fill="none" stroke="#d6ecf7" stroke-width="5"/></g>' + '<g fill="#fff" opacity=".12"><ellipse cx="60" cy="790" rx="130" ry="60"/><ellipse cx="220" cy="806" rx="150" ry="66"/><ellipse cx="370" cy="786" rx="110" ry="60"/></g>'; },
+      fig: function () {
+        return '<g class="vuela"><g class="estela">' + C_(-30, 140, 13, "#fff", ' opacity=".35"') + C_(-56, 146, 18, "#fff", ' opacity=".22"') + C_(-90, 152, 24, "#fff", ' opacity=".12"') + '</g><g class="llama">' + T_("M30 104C2 104-16 122-34 128c18 6 36 24 64 24z", "#f08a2c") + T_("M30 112C12 112 2 122-10 128c12 6 22 16 40 16z", "#ffd65c") + "</g>" +
+          G_("translate(48 -8) scale(.74)", santa()) + T_("M46 104L18 82v36zM46 152l-28 22v-36z", "#2f8f57") + T_("M28 128q0-28 26-28h70q46 2 70 28-24 26-70 28H54q-26 0-26-28z", "#f7f3ea") + T_("M146 103q30 6 48 25-18 19-48 25z", "#d3303c") + T_("M28 128q0-28 26-28h6v56h-6q-26 0-26-28z", "#d3303c") + T_("M60 146q50 6 92-1l-6 8q-10 3-22 3H60z", "#000", ' opacity=".1"') +
+          C_(132, 124, 9, "#8fd3ff") + '<circle cx="132" cy="124" r="9" fill="none" stroke="#c9a24a" stroke-width="3.500"/>' + T_("M92 98h22v36q12 2 12 12H92z", "#d3303c") + T_("M90 128h26v8H90z", "#fff") + T_("M92 135h22q13 1 13 13H92z", "#1d1a2b") + T_("M66 116h16v24H66z", "#2f8f57") + T_("M72 116h4v24h-4zM66 126h16v4H66z", "#f3cf73") + "</g>";
+      } },
+    chimenea: { n: "Chimenea", f: "#4a231c,#1f0e0c", tn: "#a51f2b",
+      esc: function () { return T_("M0 690h400v110H0z", "#2b1410") + L_("M0 690h400", "#6b3a26", 6) + '<ellipse cx="200" cy="752" rx="190" ry="34" fill="#8f1f2b"/><ellipse cx="200" cy="752" rx="160" ry="25" fill="none" stroke="#f3cf73" stroke-width="3"/>'; },
+      fig: function () {
+        var id = "ch" + ++cuantas, l = "", y; for (y = 58; y < 184; y += 14) l += "M22 " + y + "h156" + ((y / 14 | 0) % 2 ? "M40 " + y + "v14M160 " + y + "v14M70 " + y + "v14M130 " + y + "v14" : "M30 " + y + "v14M172 " + y + "v14M56 " + y + "v14M145 " + y + "v14M100 " + y + "v14");
+        function media(x, c) { return T_("M" + x + " 46h16v26q12 4 12 12 0 8-10 8h-10q-8 0-8-9z", c) + '<rect x="' + (x - 2) + '" y="42" width="20" height="9" rx="4" fill="#fff"/>'; }
+        return T_("M22 40h156v146H22z", "#9a4438") + L_(l, "#7a3229", 1.6) + '<clipPath id="' + id + '"><path d="M50 186V112q0-34 50-34t50 34v74z"/></clipPath>' + T_("M50 186V112q0-34 50-34t50 34v74z", "#180b09") +
+          '<g clip-path="url(#' + id + ')">' + G_("translate(100 184)", '<g class="fuego">' + T_("M-26 0c-10-24 10-30 8-50 16 10 14 22 18 26 4-10 2-18 8-26 4 18 22 26 16 50z", "#f08a2c") + T_("M-14 0c-6-14 8-20 8-32 10 8 8 14 12 18 6-2 6-8 6-12 6 10 6 18 0 26z", "#ffd65c") + "</g>") + '<g class="baja">' + G_("translate(55 85) scale(.565)", santa()) + "</g></g>" +
+          L_("M66 186h68", "#5b3a24", 9) + T_("M8 28h184v16H8z", "#6b4226") + T_("M8 28h184v5H8z", "#8a5a35") + L_("M14 40q30 18 58 2t56 0 58-2", "#2f7a4c", 9) + C_(42, 48, 4.5, "#e23b45") + C_(100, 47, 4.5, "#f3cf73") + C_(158, 48, 4.5, "#e23b45") + media(24, "#d3303c") + media(154, "#2f8f57") +
+          '<g>' + T_("M30 12h10v16H30zM160 8h10v20h-10z", "#fff6e2") + T_("M35 0q6 8 0 12-6-4 0-12zM165-4q6 8 0 12-6-4 0-12z", "#ffc94d") + "</g>";
+      } },
+    casita: { n: "Casita del Polo Norte", f: "#08182f,#154a5e 70%,#2b7a78", tn: "#1d5c63", suelo: 1,
+      esc: function () { return L_("M-20 330Q90 220 200 320T420 260", "#5fe0b0", 60, ' opacity=".16"') + L_("M-20 270Q120 200 230 260T420 190", "#8fd3ff", 40, ' opacity=".14"') + pino(40, 700, 1.7, "#17493f") + pino(365, 705, 2, "#17493f") + pino(110, 690, 1, "#1d5a4a") + pino(312, 692, 1.05, "#1d5a4a"); },
+      fig: function () {
+        return T_("M150 30h20v40h-20z", "#8d3b32") + T_("M146 24h28v10h-28z", "#eef4fb") + T_("M30 90h140v96H30z", "#8a5a35") + L_("M30 106h140M30 122h140M30 138h140M30 154h140M30 170h140", "#6b4226", 2.5) + T_("M100 24L8 98h22l70-54 70 54h22z", "#eef4fb") + T_("M100 44L30 98h140z", "#7a4c2b") + C_(100, 78, 11, "#ffd87a") +
+          '<rect x="42" y="116" width="24" height="26" rx="2" fill="#ffd87a"/><rect x="134" y="116" width="24" height="26" rx="2" fill="#ffd87a"/>' + L_("M54 116v26M42 129h24M146 116v26M134 129h24", "#5f361d", 2.5) +
+          T_("M77 186v-60q0-20 23-20t23 20v60z", "#ffdf94") + '<g class="aparece">' + G_("translate(66 107) scale(.43)", santa()) + "</g>" + G_("", T_("M77 186v-60q0-20 23-20t23 20v60z", "#b3262f") + G_("translate(100 134)", '<circle r="10" fill="none" stroke="#2f7a4c" stroke-width="6"/>' + C_(0, 10, 3.5, "#f3cf73")) + C_(116, 156, 2.6, "#f3cf73"), "puerta") + T_("M4 190q30-14 66-6h60q40-8 66 6z", "#eef4fb");
+      } },
+    bola: { n: "Bola de nieve", f: "#5a1838,#1f0818", tn: "#8f1f4b", esc: function () { return nubes("#ffc2d6"); },
+      fig: function () {
+        var h = ""; [[52, 60], [70, 36], [140, 44], [152, 82], [46, 96], [128, 24], [100, 18], [156, 108], [62, 118], [88, 46]].forEach(function (q) { h += C_(q[0], q[1], 2.6, "#fff"); });
+        return C_(100, 80, 76, "#24406f") + T_("M29 108a76 76 0 0 0 142 0q-36-14-71-14t-71 14z", "#eef4fb") + pino(52, 112, .5, "#2f7a5c") + pino(150, 114, .56, "#2f7a5c") + G_("translate(56 24) scale(.56)", santa()) + '<g class="copos">' + h + "</g>" + C_(100, 80, 76, "#fff", ' opacity=".09"') + L_("M42 58q12-28 38-36", "#fff", 6, ' opacity=".6"') +
+          T_("M46 144h108l12 40H34z", "#8a5a35") + T_("M46 144h108l3 10H43z", "#6b4226") + '<rect x="70" y="160" width="60" height="15" rx="3" fill="#f3cf73"/>';
+      } },
+    buzon: { n: "Buzón de Santa", f: "#0f3a2b,#0a2018", tn: "#1f6b45", suelo: 1,
+      esc: function () { return pino(56, 705, 2.1, "#134a37") + pino(352, 700, 1.7, "#134a37") + pino(290, 690, 1, "#1a5b44"); },
+      fig: function () {
+        return T_("M92 128h18v60H92z", "#6b4226") + G_("", T_("M62 58h64v42H62z", "#fffaf0") + L_("M62 58l32 24 32-24", "#d9c9a8", 2.5) + C_(94, 82, 7, "#b3262f"), "sube") + T_("M34 132V84q0-34 34-34h66q34 0 34 34v48z", "#d3303c") + T_("M34 132V84q0-34 34-34t34 34v48z", "#a51f2b") + T_("M46 96h44v7H46z", "#4a0d13") + T_("M54 114h28", "none") + L_("M56 116h24", "#f3cf73", 3) +
+          T_("M30 86q0-42 38-42h66q38 0 38 42-12-20-24-18-10 2-16 10-10-14-22-8-10-12-24-6-12-10-24 2-18-6-32 20z", "#fff") + L_("M150 108V74", "#f3cf73", 5) + T_("M150 66h24v15h-24z", "#f3cf73") + C_(128, 112, 9, "#2f7a4c") + C_(120, 118, 4, "#ffd0d4") + T_("M66 190q34-12 70 0z", "#eef4fb");
+      } },
+    sello: { n: "Carta con sello", f: "#7a1a26,#360a11", tn: "#a51f2b", esc: function () { return nubes("#ffd9a0"); },
+      fig: function () {
+        var b = "", x; for (x = 12; x < 188; x += 22) b += "M" + x + " 166h11l-5 10h-11z";
+        return T_("M6 44h188v132H6z", "#e8d3a6") + T_("M6 176V52l94 66 94-66v124z", "#f8ecd0") + T_("M6 176l78-60q16-10 32 0l78 60z", "#f1e0ba") + T_(b, "#c4303c") + G_("rotate(6 164 140)", T_("M146 124h34v36h-34z", "#fff") + T_("M149 127h28v30h-28z", "#24508c") + G_("translate(149 128) scale(.175)", santa())) + L_("M22 134q8-6 16 0t16 0M22 142q8-6 16 0t16 0", "#a5743f", 2) +
+          '<g class="solapa2">' + T_("M6 44h188l-82 70q-12 9-24 0z", "#ecd9ae") + "</g>" + G_("", C_(100, 106, 21, "#b3262f") + C_(100, 106, 15, "#8f1f2b") + T_("M100 94l3.500 8 8.500 1-6.500 5.500 2 8.500-7.500-4.500-7.500 4.500 2-8.500-6.500-5.500 8.500-1z", "#f3cf73"), "lacre");
+      } },
+    taller: { n: "Taller de juguetes", f: "#23506b,#0e2431", tn: "#a51f2b", suelo: 1,
+      esc: function () { return T_("M30 470h340v12H30z", "#7a4c2b") + '<rect x="50" y="430" width="40" height="40" rx="4" fill="#e8415f"/><rect x="66" y="430" width="8" height="40" fill="#f3cf73"/>' + C_(330, 448, 22, "#2f8f57") + L_("M310 442q20 12 40 0", "#f3cf73", 5) + pino(20, 712, 1.2, "#17465a") + pino(384, 712, 1.3, "#17465a"); },
+      fig: function () {
+        function oso(x, y, e) { return G_("translate(" + x + " " + y + ") scale(" + e + ")", C_(-13, -44, 7, "#a5743f") + C_(13, -44, 7, "#a5743f") + C_(0, -32, 17, "#b98a5a") + '<ellipse cx="0" cy="-9" rx="17" ry="15" fill="#b98a5a"/>' + C_(-6, -35, 2, "#1d1a2b") + C_(6, -35, 2, "#1d1a2b") + '<ellipse cx="0" cy="-27" rx="7" ry="5" fill="#ecd3b0"/>' + C_(0, -29, 2, "#1d1a2b") + T_("M-9-17l9 5 9-5v9l-9-4-9 4z", "#d3303c")); }
+        return G_("translate(44 -6) scale(.7)", santa()) + G_("", oso(38, 118, 1) + G_("translate(166 118)", T_("M-9-10h18l-4-34h-10z", "#e8415f") + T_("M-9-10h18v6H-9z", "#fff") + T_("M-16 0q16-12 32 0z", "#8fd3ff") + T_("M-7-44L0-62 7-44z", "#f3cf73")), "salta") + T_("M4 114h192v16H4z", "#8a5a35") + T_("M4 114h192v5H4z", "#a5743f") + T_("M16 130h16v56H16zM168 130h16v56h-16z", "#6b4226") + T_("M36 134h128v38H36z", "#7a4c2b") + L_("M36 153h128", "#5f361d", 2.5) + C_(100, 144, 3.5, "#f3cf73") + C_(100, 163, 3.5, "#f3cf73") + G_("translate(84 112) rotate(-28)", T_("M0-4h34v5H0z", "#c99a69") + T_("M28-11h11v18H28z", "#7d8794"));
+      } }
+  };
+  var NUEVO = {
+    reloj: { n: "Reloj y ciudad", f: "#0b0a24,#231a52 70%,#4a2c6d", tn: "#4a2c86", ciudad: 1 },
+    brindis: { n: "Brindis", f: "#3a0f2c,#150611", tn: "#8a5a12", esc: function () { return nubes("#ffd65c"); },
+      fig: function () { return G_("translate(64 108)", '<g class="izq">' + G_("rotate(13) scale(1.15)", copa()) + "</g>") + G_("translate(136 108)", '<g class="der">' + G_("rotate(-13) scale(1.15)", copa()) + "</g>") + L_("M100 6v-18M82 8L72-6M118 8l10-14", "#ffe08a", 4.5, ' class="chispa"'); } },
+    champan: { n: "Champán", f: "#0f3b34,#061a17", tn: "#1d5c50", esc: function () { return nubes("#ffe08a"); },
+      fig: function () {
+        return L_("M100 10q-26-22-34-6M100 8q0-28 6-34M102 10q20-24 34-10", "#ffe9a8", 5, ' class="chorro"') + G_("rotate(9 100 180)", G_("", T_("M91-8q9-7 18 0l-2 24H93z", "#c99a69"), "corcho") + T_("M88 14h24v40q22 16 22 44v84H66V98q0-28 22-44z", "#1f6b45") + T_("M86 12h28v36l-6 8H92l-6-8z", "#f3cf73") + T_("M66 92h68v40H66z", "#fff6df") + L_("M66 97h68M66 127h68", "#d9a93f", 2) + '<text x="100" y="119" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="21" fill="#8a5a12">' + anoNuevo() + "</text>") +
+          T_("M44 144h112l-9 44H53z", "#cfd8e3") + T_("M38 138h124v11H38z", "#eef3f8") + T_("M124 149h28l-8 39h-22z", "#9fb0c2", ' opacity=".6"') + T_("M48 126h18l4 14H44zM138 124l20 4-2 12h-22z", "#e6f4ff");
+      } },
+    disco: { n: "Bola de disco", f: "#2a0f55,#0d0522", tn: "#5a2aa0", esc: function () { return '<g opacity=".13">' + T_("M200 380L-60 60h110zM200 380L130 0h90zM200 380L330 20h110zM200 380L-60 640v-120zM200 380l260 260V520zM200 380L120 820h120z", "#ff9be8") + "</g>" + nubes("#8fd3ff"); },
+      fig: function () { return L_("M100 36V-24", "#cfc6f2", 3) + T_("M90 26h20v12H90z", "#cfc6f2") + C_(100, 104, 71, "#5b46b0") + bola() + '<g class="brillo">' + T_("M66 62l5 14 14 5-14 5-5 14-5-14-14-5 14-5zM142 118l4 10 10 4-10 4-4 10-4-10-10-4 10-4z", "#fff") + "</g>"; } },
+    globos: { n: "Globos con el año", f: "#14204f,#090e26 70%,#2b1c46", tn: "#8a5a12", ciudad: 1,
+      fig: function () {
+        var id = "gl" + ++cuantas, h = '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b0"/><stop offset=".45" stop-color="#f0b93a"/><stop offset="1" stop-color="#b97a14"/></linearGradient>' +
+          L_("M34 60q10 60 60 128M166 60q-10 60-60 128M100 40v148M66 126l32 62M134 126l-32 62", "#cfd6ee", 1.5);
+        [[34, 34, "#e8415f"], [100, 14, "#8fd3ff"], [166, 34, "#e8415f"]].forEach(function (q) { h += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="22" ry="27" fill="' + q[2] + '"/><ellipse cx="' + (q[0] - 7) + '" cy="' + (q[1] - 9) + '" rx="5" ry="8" fill="#fff" opacity=".5"/>'; });
+        anoNuevo().split("").forEach(function (d, i) { h += '<text x="' + (25 + i * 50) + '" y="' + (i % 2 ? 122 : 130) + '" text-anchor="middle" transform="rotate(' + [-6, 3, -3, 6][i] + " " + (25 + i * 50) + ' 110)" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="70" fill="url(#' + id + ')" stroke="#fff3c4" stroke-width="2.500" paint-order="stroke">' + d + "</text>"; });
+        return '<g class="flota">' + h + "</g>";
+      } },
+    uvas: { n: "Las 12 uvas", f: "#46204f,#190a20", tn: "#5d7d25", esc: function () { return nubes("#cfe79a"); },
+      fig: function () { return L_("M100 26q2-16 16-20", "#6b4226", 5) + T_("M114 10q22-14 34 4-20 14-34-4z", "#5f8f3a") + uvas() + T_("M28 104h144q-6 50-52 54h-40q-46-4-52-54z", "#fff", ' opacity=".9"') + T_("M28 104h144l-2 10H30z", "#f3cf73") + T_("M128 114h42q-8 40-50 44 22-14 8-44z", "#cfc3dc", ' opacity=".6"') + T_("M92 156h16v18H92z", "#e9e2ef") + '<ellipse cx="100" cy="178" rx="42" ry="8" fill="#fff"/><text x="100" y="146" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="25" fill="#5a2a66">12</text>'; } },
+    bengala: { n: "Luces de bengala", f: "#1a1147,#070418", tn: "#8a5a12", ciudad: 1,
+      fig: function () {
+        function b(x, y, r, e) { var h = "", i, a; for (i = 0; i < 16; i++) { a = i * .3927; h += "M" + (Math.cos(a) * 8).toFixed(1) + " " + (Math.sin(a) * 8).toFixed(1) + "L" + (Math.cos(a) * (i % 2 ? 26 : 40)).toFixed(1) + " " + (Math.sin(a) * (i % 2 ? 26 : 40)).toFixed(1); } return G_("translate(" + x + " " + y + ") scale(" + e + ")", L_("M0 0L" + r + " 130", "#b9a27a", 4) + '<g class="brillo">' + L_(h, "#ffe08a", 3) + "</g>" + C_(0, 0, 9, "#fff8d8")); }
+        return b(48, 62, 34, 1) + b(152, 62, -34, 1) + b(100, 34, 0, 1.15) + T_("M84 176h32v12H84z", "#4a2c86");
+      } },
+    fiesta: { n: "Gorro y serpentinas", f: "#0f5561,#062229", tn: "#0f5561", esc: function () { return nubes("#ffd65c"); },
+      fig: function () {
+        return T_("M100 12l52 150q-52 24-104 0z", "#e8415f") + T_("M88 47l-9 26 50 22-10-29zM72 93l-10 28 84 26-9-27z", "#ffd65c") + '<ellipse cx="100" cy="164" rx="54" ry="14" fill="#c22f4b"/>' + C_(100, 12, 15, "#fff") + C_(93, 6, 6, "#8fd3ff") + C_(108, 16, 6, "#ffd65c") + L_("M20 40q18 10 4 24t6 24-8 26 8 24", "#8fd3ff", 6) + L_("M182 30q-18 12-4 26t-6 24 8 26-8 24", "#b9ff9e", 6) +
+          G_("translate(22 184) rotate(-24)", T_("M0-7h34v14H0z", "#6a3fd0") + '<g class="soplo">' + T_("M34-6h30v12H34z", "#ffd65c") + C_(66, 0, 9, "#ffb52e") + "</g>") + '<g class="brillo">' + T_("M40 10l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM160 150l4 10 10 4-10 4-4 10-4-10-10-4 10-4z", "#fff") + "</g>";
+      } }
+  };
+  function cora(x, y, e, c, k) { return G_("translate(" + x + " " + y + ") scale(" + e + ")", '<g class="' + (k || "q") + '">' + T_("M0 30C-44 2-36-28-15-28-5-28 0-17 0-17S5-28 15-28C36-28 44 2 0 30z", c) + "</g>"); }
+  function rosa(x, y, e, c, d) { return G_("translate(" + x + " " + y + ") scale(" + e + ")", C_(0, 0, 17, c) + T_("M-17 0q4-16 17-17 13 1 17 17-8-8-17-7-9-1-17 7z", d) + L_("M-9 3q2 9 10 9t9-10-9-8-6 7 6 5", d, 3)); }
+  function hoja(x, y, g, c) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="17" ry="7" fill="' + c + '" transform="rotate(' + g + " " + x + " " + y + ')"/>'; }
+  function tulipan(x, y, c, d) { return G_("translate(" + x + " " + y + ")", '<g class="flor">' + T_("M-17-16l9 9 8-15 8 15 9-9q6 38-17 38t-17-38z", c) + T_("M-8-7L0-22 8-7Q8 14 0 22-8 14-8-7z", d) + "</g>"); }
+  function girasol(x, y, e) { var h = "", i; for (i = 0; i < 14; i++) h += '<ellipse cx="0" cy="-23" rx="6" ry="14" fill="' + (i % 2 ? "#f6b52e" : "#ffcf4a") + '" transform="rotate(' + i * 25.7 + ')"/>'; return G_("translate(" + x + " " + y + ") scale(" + e + ")", '<g class="flor">' + h + C_(0, 0, 15, "#6b4226") + C_(0, 0, 9, "#8a5a35") + "</g>"); }
+  function vapor(x, c) { return L_("M" + x + " 40q-9-10 0-20t0-20", c, 5, ' class="vapor"'); }
+  var AMOR = {
+    sobre: { n: "Sobre sellado", f: "#a32450,#6c1238", tn: "#a32450" },
+    corazon: { n: "Gran corazón", f: "#d8456b,#7d1539", tn: "#b3264d", esc: function () { return nubes("#fff"); }, fig: function () { return cora(100, 92, 2.6, "#ff5f7e", "late") + cora(100, 92, 1.75, "#ff8aa1", "late") + cora(100, 92, .9, "#fff", "late") + '<g class="brillo">' + T_("M34 14l4 11 11 4-11 4-4 11-4-11-11-4 11-4zM172 132l4 11 11 4-11 4-4 11-4-11-11-4 11-4z", "#fff") + "</g>"; } },
+    rosas: { n: "Ramo de rosas", f: "#3d1430,#19060f", tn: "#a32450",
+      fig: function () { return L_("M100 186L62 84M100 186L100 60M100 186l38-102", "#3f7a4c", 5) + hoja(56, 106, 40, "#4f9160") + hoja(144, 106, -40, "#4f9160") + '<g class="crece">' + rosa(50, 72, 1.15, "#d8323c", "#a51f2b") + rosa(150, 72, 1.15, "#d8323c", "#a51f2b") + rosa(76, 44, 1.2, "#e8415f", "#b3264d") + rosa(124, 44, 1.2, "#e8415f", "#b3264d") + rosa(100, 78, 1.35, "#c4202e", "#8f1420") + "</g>" + T_("M44 98q56 24 112 0l-46 90H90z", "#fbe3dc") + T_("M44 98q30 14 56 12v78H90z", "#f0c4bd") + T_("M78 148h44l-4 12H82z", "#c4202e") + T_("M100 154l-22 22 6 6 18-22 18 22 6-6z", "#e8415f"); } },
+    candado: { n: "Candado del amor", f: "#5b2a7a,#23103a", tn: "#6a2f8c", esc: function () { return L_("M-10 700L90 600 190 700 290 600 410 720M-10 600L90 700 190 600 290 700 410 590", "#fff", 5, ' opacity=".14"'); },
+      fig: function () { return G_("", L_("M66 92V58q0-34 34-34t34 34v34", "#d5d9e6", 15), "arco") + '<rect x="42" y="84" width="116" height="98" rx="20" fill="#f0b93a"/>' + T_("M42 150h116v12q0 20-20 20H62q-20 0-20-20z", "#c98f1c") + cora(100, 130, 1.05, "#c4202e", "late") + T_("M100 122a7 7 0 0 1 4 13l3 13H93l3-13a7 7 0 0 1 4-13z", "#5a0d18"); } },
+    globo: { n: "Globo de amor", f: "#2f74a6,#e58fa6", tn: "#a32450", esc: function () { return '<g fill="#fff" opacity=".6"><ellipse cx="70" cy="330" rx="60" ry="20"/><ellipse cx="96" cy="316" rx="34" ry="20"/><ellipse cx="330" cy="560" rx="70" ry="22"/><ellipse cx="300" cy="544" rx="36" ry="22"/><ellipse cx="60" cy="690" rx="80" ry="24"/></g>'; },
+      fig: function () { return '<g class="flota">' + L_("M70 116l14 40M130 116l-14 40M100 128v28", "#6b4226", 2.5) + cora(100, 66, 2.3, "#e8415f") + '<g opacity=".28">' + cora(88, 62, 1.4, "#fff") + "</g>" + T_("M80 154h40l-5 30H85z", "#a5743f") + T_("M78 152h44v7H78z", "#6b4226") + L_("M83 168h34M85 177h30", "#7a4c2b", 2) + cora(100, 170, .32, "#fff") + "</g>"; } },
+    bombones: { n: "Caja de bombones", f: "#6e2a1c,#2b0d08", tn: "#8a3a22",
+      fig: function () { var h = "", p = [[66, 74], [134, 74], [100, 86], [72, 106], [128, 106], [100, 122], [100, 152]]; p.forEach(function (q, i) { h += C_(q[0], q[1], 14, "#5a2a1a") + (i % 2 ? L_("M" + (q[0] - 8) + " " + (q[1] - 2) + "q8-8 16 0", "#fbe3dc", 3) : cora(q[0], q[1], .24, "#ff8aa1")); }); return cora(100, 100, 2.75, "#a51f2b") + cora(100, 100, 2.4, "#f7d9cf") + h + '<g class="tapa3">' + cora(100, 96, 2.8, "#d8323c") + T_("M92 48h16v128l-8 6-8-6z", "#f3cf73") + T_("M100 86C80 60 54 64 58 82c3 12 28 10 42 4 14 6 39 8 42-4 4-18-22-22-42 4z", "#f8dc92") + C_(100, 86, 8, "#d9a93f") + "</g>"; } },
+    osito: { n: "Osito enamorado", f: "#c94f6f,#8a2f50", tn: "#a32450",
+      fig: function () { return C_(58, 30, 18, "#a5743f") + C_(142, 30, 18, "#a5743f") + C_(58, 30, 9, "#ecc9a0") + C_(142, 30, 9, "#ecc9a0") + '<ellipse cx="100" cy="142" rx="54" ry="46" fill="#b98a5a"/><ellipse cx="62" cy="180" rx="22" ry="13" fill="#a5743f"/><ellipse cx="138" cy="180" rx="22" ry="13" fill="#a5743f"/>' + C_(100, 60, 47, "#c59a69") + '<ellipse cx="100" cy="74" rx="21" ry="16" fill="#f1dcbc"/><ellipse cx="100" cy="66" rx="7" ry="5" fill="#3a2420"/>' + L_("M100 71v6q-7 7-12 2M100 77q7 7 12 2", "#3a2420", 2.5) + C_(80, 52, 4.5, "#3a2420") + C_(120, 52, 4.5, "#3a2420") + C_(66, 70, 7, "#f3a9a0") + C_(134, 70, 7, "#f3a9a0") + cora(100, 136, 1.25, "#d8323c", "late") + '<ellipse cx="56" cy="136" rx="15" ry="12" fill="#a5743f"/><ellipse cx="144" cy="136" rx="15" ry="12" fill="#a5743f"/>'; } },
+    botella: { n: "Mensaje en la botella", f: "#b8524a,#d9788a 55%,#235a7a 56%,#123a55", tn: "#235a7a", esc: function () { return C_(200, 448, 54, "#ffe3b0") + T_("M-10 448h420v360H-10z", "#235a7a") + L_("M30 520h70M250 500h90M90 600h110M280 640h80M20 700h90", "#8fc6dd", 5, ' opacity=".5"'); },
+      fig: function () { return '<g class="flota">' + G_("rotate(-18 100 110)", T_("M20 74h108q18 0 26 12h24v42h-24q-8 12-26 12H20q-14 0-14-14V88q0-14 14-14z", "#cfeef0", ' opacity=".55"') + T_("M34 86h76v42H34z", "#fff3d6") + L_("M44 98h54M44 108h48M44 118h30", "#c9a77a", 3) + '<g class="late">' + cora(110, 108, .62, "#d8323c") + "</g>" + T_("M172 84h16v46h-16z", "#a5743f") + L_("M26 84h70", "#fff", 5, ' opacity=".8"')) + "</g>" + T_("M-318 150q18-14 38 0t38 0 38 0 38 0 38 0 38 0 38 0 38 0 38 0 38 0 38 0 38 0 38 0 38 0 38 0 38 0 38 0 38 0 38 0 38 0 38 0 38 0v90H-318z", "#2f7a9a"); } }
+  };
+  var MADRE = {
+    ramo: { n: "Ramo que florece", f: "#fdeee6,#f6cfc4", tn: "#a63a55" },
+    tulipanes: { n: "Tulipanes", f: "#eaf6ee,#bfe0cc", tn: "#2f7a57", fig: function () { return L_("M100 120V50M62 124Q58 90 50 66M138 124q4-34 12-58M82 122Q78 60 76 40M118 122q4-62 6-82", "#5f9a5a", 5) + T_("M60 128Q30 110 34 78q24 14 30 50zM140 128q30-18 26-50-24 14-30 50z", "#7ab56f") + tulipan(48, 56, "#f08aa0", "#f7b1c0") + tulipan(152, 56, "#f08aa0", "#f7b1c0") + tulipan(76, 32, "#f4b13e", "#ffd27a") + tulipan(124, 32, "#f4b13e", "#ffd27a") + tulipan(100, 48, "#d9466f", "#ee7f9b") + T_("M50 120h100l-12 66H62z", "#c9694a") + T_("M44 116h112v18H44z", "#dd8260") + cora(100, 158, .5, "#fbe3dc"); } },
+    te: { n: "Té con cariño", f: "#f5ecfb,#d9c3ea", tn: "#7a4a9a", fig: function () { return vapor(70, "#b99ad0") + vapor(96, "#b99ad0") + vapor(122, "#b99ad0") + L_("M146 82q40-8 36 24t-46 32", "#fff", 13) + T_("M34 62h124q2 96-46 108H80Q32 158 34 62z", "#fff") + T_("M124 62h34q2 96-46 108h-14q30-26 26-108z", "#e9dcf2") + '<ellipse cx="96" cy="62" rx="62" ry="12" fill="#b9743f"/>' + flor(82, 116, 1.05, "#c77fb5", "#e3b0d6") + hoja(52, 132, -30, "#8fbf83") + hoja(112, 132, 30, "#8fbf83") + '<ellipse cx="96" cy="178" rx="86" ry="11" fill="#fff"/><ellipse cx="96" cy="176" rx="52" ry="5" fill="#dccbe8"/>'; } },
+    pastel: { n: "Pastel para mamá", f: "#fff1dc,#f8c9a6", tn: "#b3563a", fig: function () {
+        return '<g class="late">' + cora(100, 22, .75, "#d9466f") + "</g>" + T_("M52 60h96v50H52z", "#f7a8b8") + T_("M52 60h96v14q-8 14-16 0-8 16-16 0-8 14-16 0-8 16-16 0-8 14-16 0-8 16-16 0-8 10-16 0z", "#fff") + T_("M26 110h148v60H26z", "#fbe0c4") + T_("M26 110h148v16q-9 16-18.500 0-9 18-18.500 0-9 16-18.500 0-9 18-18.500 0-9 16-18.500 0-9 18-18.500 0-9 16-18.500 0-9 14-18.500 0z", "#d9466f") + flor(60, 156, .5, "#f08aa0", "#f7b1c0") + flor(100, 156, .5, "#f4b13e", "#ffd27a") + flor(140, 156, .5, "#f08aa0", "#f7b1c0") + flor(76, 56, .55, "#f4b13e", "#ffd27a") + flor(124, 56, .55, "#f4b13e", "#ffd27a") + T_("M10 170h180l-10 10H20z", "#fff") + T_("M84 180h32v8H84z", "#e6d6cc"); } },
+    mariposa: { n: "Mariposas", f: "#e4f3fb,#c3d3f3", tn: "#4a5fae", fig: function () {
+        function m(x, y, e, a, b) { return G_("translate(" + x + " " + y + ") scale(" + e + ")", '<g class="alas">' + T_("M0 0C-14-46-62-46-56-12-54 8-22 10 0 4zM0 0C14-46 62-46 56-12 54 8 22 10 0 4z", a) + T_("M0 4C-30 4-46 22-34 40-20 52-4 30 0 8zM0 4C30 4 46 22 34 40 20 52 4 30 0 8z", b) + C_(-36, -18, 7, "#fff", ' opacity=".75"') + C_(36, -18, 7, "#fff", ' opacity=".75"') + "</g>" + '<ellipse cx="0" cy="6" rx="4" ry="20" fill="#3d3560"/>' + L_("M0-12q-4-14-12-18M0-12q4-14 12-18", "#3d3560", 2.5)); }
+        return m(100, 76, 1.45, "#7a6be0", "#f08ab8") + m(36, 150, .6, "#f4a13e", "#ffd27a") + m(166, 150, .68, "#e8608a", "#f7b1c0") + m(160, 18, .42, "#4fa8c9", "#a9dcea"); } },
+    corona: { n: "Corona de flores", f: "#f1f5e4,#d3dfb4", tn: "#5a7a2f", fig: function () { var h = "", i, a, x, y; for (i = 0; i < 20; i++) { a = i * .314; x = 100 + Math.cos(a) * 70; y = 94 + Math.sin(a) * 70; h += hoja(x.toFixed(1), y.toFixed(1), i * 18 + (i % 2 ? 50 : 130), i % 2 ? "#7da05a" : "#9dbb74"); } [[0, 1], [1.05, .8], [2.1, 1], [3.14, .8], [4.2, 1], [5.24, .8]].forEach(function (q, k) { h += flor(+(100 + Math.cos(q[0]) * 70).toFixed(1), +(94 + Math.sin(q[0]) * 70).toFixed(1), q[1] * .85, k % 2 ? "#f4b13e" : "#e8708f", k % 2 ? "#ffd27a" : "#f7a8b8"); }); return h + cora(100, 94, 1.05, "#d9466f", "late"); } },
+    regadera: { n: "Regadera con flores", f: "#e1f4f3,#a9d8d6", tn: "#1f7370", fig: function () { return L_("M70 84V46M100 84V30M130 84V48", "#5f9a5a", 5) + hoja(58, 72, 30, "#7ab56f") + hoja(142, 74, -30, "#7ab56f") + flor(66, 42, 1.05, "#f08aa0", "#f7b1c0") + flor(134, 44, 1.05, "#f4b13e", "#ffd27a") + flor(100, 24, 1.2, "#d9466f", "#ee7f9b") + L_("M146 100q48 0 40 40t-46 30", "#2b8f8b", 10) + T_("M56 150L14 100l-8 6 44 66z", "#2b8f8b") + T_("M0 106l22-20 7 9L7 114z", "#1f7370") + T_("M50 84h100l8 100H42z", "#3fb0ab") + T_("M124 84h26l8 100h-28z", "#2b8f8b") + T_("M46 80h108v11H46z", "#d5f0ee") + cora(92, 138, .75, "#fff"); } },
+    girasoles: { n: "Girasoles", f: "#fff6d8,#fbd98a", tn: "#9a6410", fig: function () { return L_("M100 130V50M84 130Q70 96 56 78M116 130q14-34 28-52", "#5f8f3a", 6) + hoja(74, 116, 40, "#7aa84f") + hoja(126, 116, -40, "#7aa84f") + girasol(50, 66, 1.05) + girasol(150, 66, 1.05) + girasol(100, 38, 1.25) + T_("M62 112h76l8 60q0 14-14 14H68q-14 0-14-14z", "#6fa8cf") + T_("M114 112h24l8 60q0 14-14 14h-16q8-30-2-74z", "#4f86b0") + T_("M58 106h84v12H58z", "#a9d0ea") + T_("M64 134h72v5H64zM60 160h80v5H60z", "#fff", ' opacity=".7"'); } }
+  };
+  var PADRE = {
+    album: { n: "Álbum de recuerdos", f: "#35505c,#1e313a", tn: "#7b4a2c", mini: function () { return T_("M34 8h132q8 0 8 8v160q0 8-8 8H34z", "#7b4a2c") + T_("M26 8h20v176H26z", "#5f361d") + '<rect x="58" y="22" width="102" height="148" rx="6" fill="none" stroke="#d8b47c" stroke-width="3"/>' + T_("M76 60h66v56H76z", "#f3dcb2") + T_("M82 66h54v40H82z", "#6f97a6") + T_("M82 106l18-22 14 14 8-8 14 16z", "#35505c") + L_("M80 138h58", "#d8b47c", 4); } },
+    camisa: { n: "Camisa y corbata", f: "#2b4a7a,#12213d", tn: "#24508c", fig: function () { return T_("M28 34l44-22h56l44 22 6 150H22z", "#e6eef8") + T_("M28 34l20-10v160H22zM172 34l-20-10v160h26z", "#c6d6ea") + L_("M100 60v124", "#c6d6ea", 2) + T_("M128 88h34v38l-17 9-17-9z", "#d3e0f0") + L_("M128 97h34", "#9fb8d6", 2.5) + G_("", T_("M134 66h22v30h-22z", "#fff6df") + cora(145, 80, .22, "#c4303c"), "sube") + T_("M128 96h34v30l-17 9-17-9z", "#d3e0f0") + T_("M72 12l28 34-22 24-22-46zM128 12l-28 34 22 24 22-46z", "#fff") + '<g class="pendulo">' + T_("M90 44h20l6 14-8 12H92l-8-12z", "#8f1f2b") + T_("M92 70h16l12 78-20 24-20-24z", "#b3262f") + T_("M88 92l22-14 2 12-26 17zM85 116l30-19 2 12-34 22zM82 141l37-24 2 13-31 20z", "#f3cf73", ' opacity=".85"') + "</g>"; } },
+    taller: { n: "Caja de herramientas", f: "#4a4f5c,#1d2028", tn: "#a8322a", fig: function () { return G_("", G_("rotate(-12 60 100)", T_("M54 40h12v90H54z", "#c99a69") + T_("M38 24h40l6 10-6 10H38z", "#8c95a3")) + G_("rotate(6 104 100)", T_("M98 60h13v70H98z", "#8c95a3") + T_("M92 62q-12-24 4-38v20h16V24q16 14 4 38z", "#aab3c0")) + G_("rotate(14 146 100)", T_("M141 30h8v50h-8z", "#cfd6df") + T_("M136 76h18v50h-18z", "#f0a92e")), "saca") + T_("M18 100h164v84q0 4-4 4H22q-4 0-4-4z", "#d8392f") + T_("M18 130h164v8H18z", "#a8241c") + T_("M84 122h32v24H84z", "#f3cf73") + T_("M95 130h10v9H95z", "#6b4226") + G_("", T_("M12 78h176v24H12z", "#e85248") + L_("M70 78V60h60v18", "#2b2f38", 10), "tapa3"); } },
+    parrilla: { n: "Parrillada", f: "#6b2f14,#22100a", tn: "#a8421a", esc: function () { return L_("M-10 210Q110 270 200 220T410 230", "#3a1a0c", 3) + [40, 110, 180, 250, 320, 380].map(function (x, i) { return C_(x, 236 + (i % 2) * 10, 9, "#ffd65c", ' opacity=".9"'); }).join(""); },
+      fig: function () { return vapor(62, "#e8d3c4") + vapor(140, "#e8d3c4") + L_("M66 140L44 188M134 140l22 48M100 144v40", "#2b2f38", 7) + '<g class="fuego">' + T_("M56 92q-8-22 8-38 4 14 14 18 2-18 16-28 2 20 14 26 4-12 14-16 14 18 6 38z", "#f08a2c") + T_("M74 92q-4-12 6-20 4 8 10 8 2-10 10-16 4 14 12 16 6 4 4 12z", "#ffd65c") + "</g>" + T_("M20 92h160q-4 52-52 56H72q-48-4-52-56z", "#d8392f") + T_("M130 92h50q-4 52-52 56h-18q26-18 20-56z", "#a8241c") + T_("M14 86h172v9H14z", "#3a3f4a") + '<rect x="40" y="70" width="50" height="15" rx="7.500" fill="#a5502e"/><rect x="104" y="70" width="56" height="15" rx="7.500" fill="#a5502e"/>' + L_("M52 72l-4 10M66 72l-4 10M80 72l-4 10M118 72l-4 10M132 72l-4 10M146 72l-4 10", "#6b2f14", 2.5) + '<g class="tapa3">' + T_("M20 86q4-62 80-62t80 62z", "#e85248") + T_("M120 26q56 8 60 60h-34q-2-40-26-60z", "#c4342a") + L_("M84 22q0-12 16-12t16 12", "#2b2f38", 7) + "</g>"; } },
+    trofeo: { n: "Papá campeón", f: "#1f5a3a,#0b2417", tn: "#8a5a12", esc: function () { return nubes("#ffe08a"); }, fig: function () { return L_("M54 40H26q0 48 40 52M146 40h28q0 48-40 52", "#d99a1f", 11) + T_("M48 20h104q2 88-52 98-54-10-52-98z", "#f6c33c") + T_("M124 20h28q2 88-52 98 26-30 24-98z", "#d99a1f") + T_("M44 14h112v13H44z", "#ffdf7a") + T_("M100 40l8 18 20 2-15 13 5 20-18-10-18 10 5-20-15-13 20-2z", "#fff6df") + T_("M90 116h20v28H90z", "#d99a1f") + T_("M70 142h60v12H70z", "#f6c33c") + T_("M56 154h88v32H56z", "#5a3420") + '<rect x="74" y="161" width="52" height="17" rx="3" fill="#f3cf73"/>' + '<g class="brillo">' + T_("M34 2l4 11 11 4-11 4-4 11-4-11-11-4 11-4zM168 106l4 11 11 4-11 4-4 11-4-11-11-4 11-4z", "#fff") + "</g>"; } },
+    auto: { n: "Auto clásico", f: "#b8562a,#7a3350 60%,#2b2440", tn: "#1f6f78", esc: function () { return C_(290, 420, 50, "#ffe0a3") + T_("M-10 600l90-90 70 60 90-110 90 100 80-60v300H-10z", "#4a2a4c") + T_("M-10 640h420v170H-10z", "#2b2638") + L_("M10 730h60M120 730h60M230 730h60M340 730h60", "#f3cf73", 7); },
+      fig: function () { return '<g class="flota2">' + T_("M46 102l22-42q4-8 14-8h48q8 0 14 6l34 42z", "#1f6f78") + T_("M62 98l16-32q2-4 8-4h14v36zM108 62h20q6 0 10 5l24 31h-54z", "#d5f0f5") + T_("M4 112q0-14 16-14h152q22 4 24 26v26q0 6-6 6H12q-8 0-8-8z", "#2b9aa6") + T_("M4 130h192v7H4z", "#fff6df") + C_(188, 118, 7, "#ffe9a8") + T_("M4 112h10v14H4z", "#e8415f") + T_("M96 112h20v5H96z", "#d5f0f5") + T_("M0 146h30v9H0zM170 146h30v9h-30z", "#cfd6df") + "</g>" + [52, 148].map(function (x) { return C_(x, 158, 24, "#1d1a2b") + C_(x, 158, 12, "#e6ebf2") + G_("translate(" + x + " 158)", '<g class="rueda">' + L_("M-9 0H9M0-9V9", "#8c95a3", 3) + "</g>"); }).join(""); } },
+    cafe: { n: "Café de papá", f: "#5a3a26,#24140b", tn: "#7a4a24", esc: function () { return nubes("#f3dcb2"); }, fig: function () { return vapor(66, "#f3e6d6") + vapor(94, "#f3e6d6") + vapor(122, "#f3e6d6") + L_("M150 84h16q24 0 24 30t-24 30h-16", "#2f6f8f", 14) + T_("M32 56h124v112q0 20-20 20H52q-20 0-20-20z", "#3f8fb5") + T_("M126 56h30v112q0 20-20 20h-20q14-10 10-24z", "#2f6f8f") + '<ellipse cx="94" cy="57" rx="62" ry="11" fill="#d5ecf5"/><ellipse cx="94" cy="58" rx="54" ry="8" fill="#4a2a18"/>' + T_("M94 112c-10-14-30-10-34 2-3 8-12 8-16 4 2 18 38 22 50 6 12 16 48 12 50-6-4 4-13 4-16-4-4-12-24-16-34-2z", "#fff6df"); } },
+    pesca: { n: "Día de pesca", f: "#b8583f,#eeb07c 50%,#2f7a9a 51%,#164560", tn: "#235a7a", esc: function () { return C_(110, 390, 46, "#fff0c4") + T_("M-10 420l100-70 80 60 90-80 150 90v20H-10z", "#8a6a7a", ' opacity=".55"') + T_("M-10 432h420v380H-10z", "#2f7a9a") + L_("M20 490h80M260 476h90M60 590h90M290 620h80M30 700h100", "#9fd4e6", 5, ' opacity=".5"'); },
+      fig: function () { return L_("M84 112L150 6", "#6b4226", 5) + L_("M150 6q36 34 28 96", "#fff", 1.8) + '<g class="salta">' + T_("M160 114q18-20 34 0-16 20-34 0zM162 114l-14-11v22z", "#f0a92e") + C_(184, 111, 2.6, "#1d1a2b") + "</g>" + T_("M52 118V92q0-14 16-14t16 14v26z", "#c4303c") + C_(68, 62, 15, "#f4c7a1") + T_("M48 58q20-10 40 0l4 4H44zM54 57q2-18 14-18t14 18z", "#5f7a3a") + L_("M72 90l16 14", "#c4303c", 9) + '<g class="flota2">' + T_("M8 112h134q-6 42-38 44H46q-32-2-38-44z", "#8a5a35") + T_("M4 106h142v11H4z", "#b98a5a") + "</g>" + T_("M-292 150q16-12 34 0t34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0 34 0v90H-292z", "#3b8fb0"); } }
+  };
+  var PLANTILLAS = { regalo: CAJAS, noel: NOEL, nuevo: NUEVO, amor: AMOR, madre: MADRE, padre: PADRE };
+  function plantilla(e, k) { var l = PLANTILLAS[e]; return l ? l[k] || l[Object.keys(l)[0]] : null; }
+  function figura(t) { return '<svg class="art fig" viewBox="0 0 200 190" aria-hidden="true">' + t.fig() + "</svg>"; }
+  /** Dibujo de una plantilla para el selector. */
+  function mini(e, k) { var t = plantilla(e, k), h; if (e === "regalo") return caja(k); if (t.fig || t.mini) return figura({ fig: t.fig || t.mini }); h = SVG[e]; return h.slice(h.lastIndexOf("<svg")); }
   var DECO = {
     boda: '<svg class="deco" viewBox="0 0 320 128" aria-hidden="true">' + hojas() + hojas(true) + "</svg>",
     bautizo: '<svg class="deco" viewBox="0 0 320 170" fill="none" stroke="#2f6d99" stroke-width="2.4" aria-hidden="true"><path d="M160 42v62M138 62h44" stroke-width="5" stroke-linecap="round"/><ellipse cx="160" cy="134" rx="20" ry="6"/><ellipse cx="160" cy="134" rx="44" ry="13" opacity=".55"/><ellipse cx="160" cy="134" rx="70" ry="20" opacity=".25"/></svg>',
@@ -191,6 +352,7 @@
     if (cont._pz) cont._pz();
     var lg = o.idioma === "en" ? "en" : "es", T = TX[lg], fest = p.tipo !== "fiesta", relojes = [], fin = [];
     var esc = ESCENAS.indexOf(p.escena) >= 0 ? p.escena : "regalo", ev = EVENTOS.indexOf(p.evento) >= 0 ? p.evento : "boda";
+    var ple = plantilla(esc, p.caja), tx = ple && ple.fig && T.dia[esc] || T[esc];
     var nombre = String(p.nombre || "").trim(), msj = String(p.mensaje || "").trim();
     var s = el("div", "pz " + (fest ? "fes e-" + esc : "inv v-" + ev) + (o.abierto ? " ya" : ""));
     s.lang = lg; s.setAttribute("data-no-tr", "");
@@ -210,27 +372,31 @@
 
     var alAbrir;
     if (fest) {
-      if (esc === "noel") s.appendChild(el("div", "suelo"));
+      if (esc === "noel" && plantilla(esc, p.caja).suelo) { s.classList.add("con-suelo"); s.appendChild(el("div", "suelo")); }
       var inn = el("div", "in"); s.appendChild(inn);
-      var tit = el("div", esc === "padre" ? "tapa-al" : "tit"); tit.appendChild(el("h2", "", T[esc][0])); if (nombre) tit.appendChild(el("p", "", T.para + nombre)); inn.appendChild(tit);
-      inn.insertAdjacentHTML("beforeend", esc === "regalo" ? caja(p.caja) : SVG[esc]);
-      if (esc === "regalo") { var cj = CAJAS[p.caja] || CAJAS.clasico; s.style.background = "linear-gradient(" + cj.f + ")"; }
+      var tit = el("div", esc === "padre" && !plantilla(esc, p.caja).fig ? "tapa-al" : "tit"); tit.appendChild(el("h2", "", tx[0])); if (nombre) tit.appendChild(el("p", "", T.para + nombre)); inn.appendChild(tit);
+      var pl = plantilla(esc, p.caja);
+      if (pl) s.style.background = "linear-gradient(" + pl.f + ")";
+      if (pl && pl.fig) s.classList.add("fg", "f-" + (PLANTILLAS[esc][p.caja] ? p.caja : Object.keys(PLANTILLAS[esc])[0]));
+      if (pl && pl.esc) cv.insertAdjacentHTML("beforebegin", '<svg class="paisaje" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + pl.esc() + "</svg>");
+      if (pl && pl.ciudad) inn.insertAdjacentHTML("beforebegin", CIUDAD);
+      inn.insertAdjacentHTML("beforeend", esc === "regalo" ? caja(p.caja) : pl && pl.fig ? figura(pl) : SVG[esc]);
       if (esc === "nuevo") ["3", "2", "1"].forEach(function (n) { inn.appendChild(el("p", "num", n)); });
-      var k = el("div", "tarj"); k.tabIndex = -1; if (cj) k.style.setProperty("--tn", cj.tn); inn.appendChild(k);
+      var k = el("div", "tarj"); k.tabIndex = -1; if (pl) k.style.setProperty("--tn", pl.tn); inn.appendChild(k);
       if (esc === "noel") {
         var mano = el("div", "mano"); k.appendChild(mano); fotos(k);
         var carta = (nombre ? nombre + ":\n\n" : "") + msj + (p.de ? "\n\n" + p.de : "");
         alAbrir = function () {
           var x = Array.from(carta), i = 0;
           if (o.abierto || quieto) { mano.textContent = carta; return; }
-          relojes.push(setTimeout(function w() { mano.textContent = x.slice(0, ++i).join(""); if (i < x.length) { k.scrollTop = mano.offsetHeight - k.clientHeight + 40; relojes.push(setTimeout(w, 42)); } }, 3700));
+          relojes.push(setTimeout(function w() { mano.textContent = x.slice(0, ++i).join(""); if (i < x.length) { k.scrollTop = mano.offsetHeight - k.clientHeight + 40; relojes.push(setTimeout(w, 42)); } }, p.caja === "cohete" ? 3300 : pl.fig ? 2300 : 3700));
         };
       } else {
         if (nombre) k.appendChild(el("h2", "", nombre));
         if (msj) k.appendChild(el("p", "msj", msj));
         if (p.de) k.appendChild(el("p", "fir", p.de));
         fotos(k);
-        if (esc === "regalo" && !o.abierto) alAbrir = function () {
+        if ((esc === "regalo" || esc === "padre" && pl.fig) && !o.abierto) alAbrir = function () {
           relojes.push(setTimeout(function () { var cf = el("canvas"); cf.style.zIndex = 4; s.appendChild(cf); fin.push(particulas(cf, "confeti")); }, 900));
         };
         if (esc === "nuevo") alAbrir = function () { relojes.push(setTimeout(function () { fin.push(particulas(cv, "fuegos")); }, o.abierto || quieto ? 0 : 2700)); };
@@ -248,7 +414,7 @@
     son.addEventListener("click", function () { var m = son.getAttribute("aria-pressed") !== "true"; son.setAttribute("aria-pressed", m); if (audio) audio.muted = m; });
     if (MUSICAS[p.musica] && !o.abierto) s.appendChild(son);
 
-    var b = el("button", "toca"); b.type = "button"; b.appendChild(el("span", "", fest ? T[esc][1] : T.abrirInv)); s.appendChild(b);
+    var b = el("button", "toca"); b.type = "button"; b.appendChild(el("span", "", fest ? tx[1] : T.abrirInv)); s.appendChild(b);
     function abrir() { s.classList.add("on"); if (!o.abierto) sonar(p.musica, o.base); if (alAbrir) alAbrir(); }
     b.addEventListener("click", abrir);
     if (o.abierto) abrir();
@@ -337,5 +503,5 @@
     return Array.from(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
   }
 
-  window.Presenta = { montar: montar, sonar: sonar, parar: parar, sonando: function () { return audio && !audio.paused ? pista : ""; }, ESCENAS: ESCENAS, EVENTOS: EVENTOS, MUSICAS: MUSICAS, MUS_DE: MUS_DE, CAJAS: CAJAS, caja: caja };
+  window.Presenta = { montar: montar, sonar: sonar, parar: parar, sonando: function () { return audio && !audio.paused ? pista : ""; }, ESCENAS: ESCENAS, EVENTOS: EVENTOS, MUSICAS: MUSICAS, MUS_DE: MUS_DE, PLANTILLAS: PLANTILLAS, mini: mini };
 })();
