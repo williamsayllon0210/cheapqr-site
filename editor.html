@@ -64,9 +64,7 @@
 html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 .qr-vista.bloq::after{content:"VISTA PREVIA";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);background:rgba(23,21,31,.85);color:#fff;font-weight:800;font-size:13px;letter-spacing:.1em;padding:6px 12px;border-radius:8px;white-space:nowrap}
 .qr-vista.bloq:has(svg svg)::after{top:80%}
-.envio{margin:14px 0;padding:14px;border:1px solid var(--ln);border-radius:14px;text-align:left}.envio .ayuda{margin:2px 0 10px}
-.btn-wa{background:#12813f;color:#fff}.btn-wa:hover{background:#0e6b34}
-.envio-2{display:flex;gap:8px;margin-top:8px}.envio-2 .btn{flex:1}
+#compartir{margin-top:12px}#compartir .btn,#mp-envio .btn{gap:8px}#mp-envio{margin-top:8px}
 .qr-op{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .qr-op label{font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--ln);border-radius:10px;padding:6px 6px 6px 10px}
 .qr-op input[type=color]{width:30px;height:30px;border:0;padding:0;background:none;cursor:pointer}
@@ -192,6 +190,7 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
           <button class="btn btn-s btn-sm" type="button" id="dl-svg">Descargar SVG</button>
         </div>
         <p class="ayuda" style="text-align:center">PNG para redes y WhatsApp · SVG para imprenta</p>
+        <div id="compartir" class="hidden" data-especial></div>
       </div>
 
       <div class="vista-movil card">

@@ -133,7 +133,7 @@
     var renueva = '<p class="ayuda" style="margin-top:-6px"><b>' + (g.cancela ? "Cancelado: funciona hasta el " : "Se renueva el ") + V.fecha(g.hasta) + "</b></p>";
     var gestion = '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-facturas">Facturas y tarjeta</button>' +
       (g.cancela ? "" : '<button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-cancelar">Cancelar pago</button>') + "</div>";
-    if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + envio() + renueva + numeros() +
+    if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + renueva + numeros() +
       '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>' + gestion;
     if (pagado) return cab("Apagado") + "<p>Este QR está pagado. Enciéndelo cuando quieras.</p>" + renueva +
       '<button class="btn btn-p btn-lg btn-block" type="button" id="encender">Encender este QR</button>' + gestion;
@@ -149,26 +149,22 @@
   function datosEnvio() { var p = qr.pagina; return window.ENVIO[p.tipo === "fiesta" ? p.evento : p.escena][p.idioma === "en" ? "en" : "es"]; }
   /** Enlace para mensajes: abre lo mismo que el QR, se entiende al leerlo y llega como la imagen de un QR con su botón. */
   function urlEnvio() { return qr.url.replace("/q/?id=", "/" + datosEnvio()[0] + "/?"); }
-  /** Enviar sin escanear: quien recibe el enlace lo toca y se abre lo mismo que con el QR. */
+  /** Compartir sin escanear: quien recibe el enlace lo toca y se abre lo mismo que con el QR. */
   function envio() {
-    var otra = navigator.share || navigator.maxTouchPoints > 0;
-    return '<div class="envio"><b>Envíalo por mensaje</b><p class="ayuda">Llega como la imagen de un QR: la tocan y se abre, sin escanear. Para imprimirlo, usa «Descargar PNG».</p>' +
-      '<a class="btn btn-wa btn-block" data-enviar="wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(urlEnvio()) + '">Enviar por WhatsApp</a>' +
-      '<div class="envio-2">' + (otra ? '<button class="btn btn-s btn-sm" type="button" data-enviar="otra">Mensaje u otra app</button>' : "") +
-      '<button class="btn btn-s btn-sm" type="button" data-enviar="copiar">Copiar enlace</button></div></div>';
+    return '<button class="btn btn-p btn-block" type="button" data-enviar><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="5.500" r="2.500"/><circle cx="18" cy="18.500" r="2.500"/><path d="M8.300 10.800l7.400-4M8.300 13.200l7.400 4"/></svg> Compartir</button>';
   }
-  function copiarEnlace(u) {
-    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { V.aviso("Enlace copiado.", "ok"); })
+  function pintarEnvio() { if (qr.pagina.tipo) $("compartir").innerHTML = envio(); }
+  function copiarEnlace(u, dicho) {
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { V.aviso(dicho, "ok"); })
       .catch(function () { V.aviso(u); });
   }
+  /** Abre el menú de compartir del propio equipo (cada quien elige su app). Si no lo tiene, copia el link. */
   function enviar(e) {
-    var b = e.target.closest("[data-enviar]");
-    if (!b) return;
-    // El nombre o el idioma pueden haber cambiado desde que se dibujó el botón.
-    if (b.dataset.enviar === "wa") b.href = "https://wa.me/?text=" + encodeURIComponent(urlEnvio());
-    else if (b.dataset.enviar === "copiar") copiarEnlace(urlEnvio());
-    else if (navigator.share) navigator.share({ url: urlEnvio() }).catch(function () {});
-    else location.href = "sms:?&body=" + encodeURIComponent(urlEnvio());
+    if (!e.target.closest("[data-enviar]")) return;
+    if (!vivo()) { avisarPago(); return; }
+    var u = urlEnvio(), copiar = function () { copiarEnlace(u, "Link copiado. Pégalo en el chat que quieras."); };
+    if (!navigator.share) return copiar();
+    navigator.share({ url: u }).catch(function (x) { if (x.name !== "AbortError") copiar(); });
   }
   function numeros() {
     return '<div class="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#faf9fd;border-radius:12px;padding:10px;text-align:center;margin-bottom:12px">' +
@@ -179,7 +175,7 @@
 
   function pintarEstado() {
     var e = $("estado"), c = cuenta || {}, libres = (c.capacidad || 0) - (c.usados || 0), h;
-    if (qr.pagina.tipo) { e.innerHTML = estadoEspecial(); return; }
+    if (qr.pagina.tipo) { e.innerHTML = estadoEspecial(); pintarEnvio(); return; }
     if (vivo()) {
       h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-ok">● Activo</span></div>' +
         '<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>' +
@@ -317,11 +313,14 @@
     var n = (qr.pagina.nombre || "mi-qr").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
     return "qr-" + (n || "negocio") + "." + ext;
   }
+  function avisarPago() {
+    V.aviso(!qr.pagina.tipo ? "Primero enciende tu QR (prueba gratis o plan) para descargarlo." :
+      V.pagado(qr) ? "Primero enciende tu QR para descargarlo y compartirlo." : "Primero paga tu QR para descargarlo y compartirlo.", "bad");
+    $("estado").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
   function descargar(tipo) {
     if (!vivo()) {
-      V.aviso(!qr.pagina.tipo ? "Primero enciende tu QR (prueba gratis o plan) para descargarlo." :
-        V.pagado(qr) ? "Primero enciende tu QR para descargarlo." : "Primero paga tu QR para descargarlo y enviarlo.", "bad");
-      $("estado").scrollIntoView({ behavior: "smooth", block: "center" });
+      avisarPago();
       return;
     }
     opcionesQR().then(function (op) {
@@ -449,7 +448,7 @@
       if (e.target.id === "encender" && nombreListo()) accionPlan("activar", e.target);
       if (e.target.id === "apagar") accionPlan("desactivar", e.target);
       if (e.target.id === "copiar") {
-        copiarEnlace(qr.url);
+        copiarEnlace(qr.url, "Enlace copiado.");
       }
     });
     $("mp-ok").addEventListener("click", function () { pagar(this); });
