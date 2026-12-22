@@ -153,16 +153,15 @@
   }
   /** Enlace para mensajes: abre lo mismo que el QR, se entiende al leerlo y llega como la imagen de un QR con su botón. */
   function urlEnvio() { return qr.url.replace("/q/?id=", "/" + datosEnvio()[0] + "/?"); }
-  function descargarTarjeta(b) {
-    var p = qr.pagina, en = p.idioma === "en", enlace = navigator.clipboard ? navigator.clipboard.writeText(urlEnvio()).then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
+  function descargarHoja(b) {
+    var en = qr.pagina.idioma === "en", d = datosEnvio();
     b.disabled = true;
     opcionesQR().then(function (op) {
-      return V.tarjetaQR(qr.url, op, en ? "Scan me with your phone camera" : "Escanéame con la cámara del celular");
-    }).then(function (im) {
-      V.descargar(im, nombreArchivo("png").replace(/\.png$/, "-link.png"));
-      return enlace;
-    }).then(function (ok) { V.aviso(ok ? "Imagen descargada y link copiado. Envíalos juntos en el mensaje." : "Imagen descargada. Copia también el link y envíalos juntos.", "ok"); })
-      .catch(function (e) { V.aviso(e.message, "bad"); }).then(function () { b.disabled = false; });
+      return V.hojaQR(qr.url, op, { boton: d[1], enlace: urlEnvio(), pie: en ? "Tap the button or scan the code" : "Toca el botón o escanea el código" });
+    }).then(function (pdf) {
+      V.descargar(pdf, nombreArchivo("png").replace(/\.png$/, ".pdf"));
+      V.aviso("Listo. Envía el archivo por mensaje: el botón se puede tocar.", "ok");
+    }).catch(function (e) { V.aviso(e.message, "bad"); }).then(function () { b.disabled = false; });
   }
   /** Enviar sin escanear: quien recibe el enlace lo toca y se abre lo mismo que con el QR. */
   function envio() {
@@ -173,8 +172,8 @@
       '<button class="btn btn-s btn-sm" type="button" data-enviar="copiar">Copiar enlace</button></div>' +
       '<div class="envio-2"><button class="btn btn-s btn-sm" type="button" data-enviar="imagen">Descargar imagen con link</button>' +
       '<button class="btn btn-s btn-sm envio-i" type="button" data-enviar="info" aria-expanded="false" aria-label="Cómo funciona la imagen con link">!</button></div>' +
-      '<div class="envio-info hidden"><p><b>La imagen que se toca:</b> usa «Enviar por WhatsApp» o pega el link en un mensaje. Aparece la imagen de un QR y, al tocarla, se abre tu página.</p>' +
-      "<p><b>La imagen descargada:</b> se puede imprimir y escanear. Una foto sola no se puede tocar, por eso copiamos también el link: pégalo en el mismo mensaje.</p></div></div>";
+      '<div class="envio-info hidden"><p><b>La imagen con link:</b> descarga tu QR con un botón debajo. Envíala por mensaje como archivo: al abrirla, tocan el botón o el QR y ven tu página. No hace falta copiar nada.</p>' +
+      "<p><b>¿La vas a imprimir?</b> La misma hoja se escanea con la cámara. Se guarda como PDF porque en una foto los botones no funcionan.</p></div></div>";
   }
   function copiarEnlace(u) {
     (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { V.aviso("Enlace copiado.", "ok"); })
@@ -186,7 +185,7 @@
     // El nombre o el idioma pueden haber cambiado desde que se dibujó el botón.
     if (b.dataset.enviar === "wa") b.href = "https://wa.me/?text=" + encodeURIComponent(textoEnvio());
     else if (b.dataset.enviar === "copiar") copiarEnlace(urlEnvio());
-    else if (b.dataset.enviar === "imagen") descargarTarjeta(b);
+    else if (b.dataset.enviar === "imagen") descargarHoja(b);
     else if (b.dataset.enviar === "info") b.setAttribute("aria-expanded", b.closest(".envio").querySelector(".envio-info").classList.toggle("hidden") ? "false" : "true");
     else if (navigator.share) navigator.share({ text: textoEnvio() }).catch(function () {});
     else location.href = "sms:?&body=" + encodeURIComponent(textoEnvio());

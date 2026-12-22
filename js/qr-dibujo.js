@@ -115,26 +115,43 @@
     });
   };
 
-  /** Imagen para enviar o imprimir: el QR de verdad y una línea que dice qué hacer. */
-  V.tarjetaQR = function (texto, op, pie) {
-    var W = 1080, H = 1080;
-    return V.qrPNG(texto, op, 700).then(function (b) { return createImageBitmap(b); }).then(function (im) {
+  /** Hoja con el QR y un botón debajo. Es un PDF porque una foto no puede llevar un botón que funcione.
+   * t: { boton, pie, enlace }. El QR y el botón abren "enlace"; impresa, se escanea. */
+  V.hojaQR = function (texto, op, t) {
+    var W = 1080, H = 1350, F = '"Segoe UI",system-ui,-apple-system,Roboto,sans-serif', bw;
+    return V.qrPNG(texto, op, 760).then(function (b) { return createImageBitmap(b); }).then(function (im) {
       var cv = document.createElement("canvas"), x = cv.getContext("2d");
       cv.width = W; cv.height = H;
-      function linea(s, y, tam, peso, color) {
-        do { x.font = peso + " " + tam + 'px "Segoe UI",system-ui,-apple-system,Roboto,sans-serif'; tam -= 2; } while (x.measureText(s).width > W - 140 && tam > 22);
-        x.fillStyle = color; x.fillText(s, W / 2, y);
-      }
-      x.fillStyle = "#efecff"; x.fillRect(0, 0, W, H);
-      x.fillStyle = "#ffffff"; x.beginPath();
-      if (x.roundRect) x.roundRect(40, 40, W - 80, H - 80, 48); else x.rect(40, 40, W - 80, H - 80);
-      x.fill();
-      x.textAlign = "center";
-      x.fillStyle = op.fondo || "#ffffff"; x.fillRect(170, 90, 740, 740);
-      x.drawImage(im, 190, 110, 700, 700);
-      linea(pie, 900, 38, "600", "#1b1a24");
-      linea("CheapQR", 980, 30, "800", "#666377");
-      return new Promise(function (ok, mal) { cv.toBlob(function (b) { b ? ok(b) : mal(new Error("No se pudo crear la imagen.")); }, "image/png"); });
+      function caja(a, b, w, h, r, c) { x.fillStyle = c; x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h); x.fill(); }
+      caja(0, 0, W, H, 0, "#efecff"); caja(40, 40, W - 80, H - 80, 48, "#ffffff"); caja(140, 90, 800, 800, 0, op.fondo || "#ffffff");
+      x.drawImage(im, 160, 110, 760, 760);
+      x.textAlign = "center"; x.font = "800 60px " + F;
+      bw = Math.max(480, x.measureText(t.boton).width + 160);
+      caja((W - bw) / 2, 935, bw, 140, 70, "#5b3df5");
+      x.fillStyle = "#ffffff"; x.fillText(t.boton, W / 2, 1026);
+      x.fillStyle = "#1b1a24"; x.font = "600 36px " + F; x.fillText(t.pie, W / 2, 1150);
+      x.fillStyle = "#666377"; x.font = "800 30px " + F; x.fillText("CheapQR", W / 2, 1240);
+      return new Promise(function (ok, mal) { cv.toBlob(function (b) { b ? ok(b) : mal(new Error("No se pudo crear la imagen.")); }, "image/jpeg", 0.95); });
+    }).then(function (b) { return b.arrayBuffer(); }).then(function (jpg) {
+      // PDF mínimo de una página: la imagen de fondo y dos zonas que se tocan (QR y botón).
+      var k = 0.4, partes = [], largo = 0, pos = [], uri = encodeURI(t.enlace).replace(/[()\\]/g, "\\$&");
+      function pon(p) { partes.push(p); largo += p.length === undefined ? p.byteLength : p.length; }
+      function obj(n, c) { pos[n] = largo; pon(n + " 0 obj\n" + c + "\nendobj\n"); }
+      function zona(a, b, w, h) { return "<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [" + [a * k, (H - b - h) * k, (a + w) * k, (H - b) * k].map(function (v) { return v.toFixed(1); }).join(" ") + "] /A << /S /URI /URI (" + uri + ") >> >>"; }
+      pon("%PDF-1.4\n");
+      obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+      obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+      obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W * k + " " + H * k + "] /Resources << /XObject << /I 5 0 R >> >> /Contents 4 0 R /Annots [6 0 R 7 0 R] >>");
+      var c = "q " + W * k + " 0 0 " + H * k + " 0 0 cm /I Do Q";
+      obj(4, "<< /Length " + c.length + " >>\nstream\n" + c + "\nendstream");
+      pos[5] = largo;
+      pon("5 0 obj\n<< /Type /XObject /Subtype /Image /Width " + W + " /Height " + H + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpg.byteLength + " >>\nstream\n");
+      pon(jpg); pon("\nendstream\nendobj\n");
+      obj(6, zona((W - bw) / 2, 935, bw, 140)); obj(7, zona(160, 110, 760, 760));
+      var xref = largo;
+      pon("xref\n0 8\n0000000000 65535 f \n" + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return ("000000000" + pos[n]).slice(-10) + " 00000 n \n"; }).join("") +
+        "trailer\n<< /Size 8 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+      return new Blob(partes, { type: "application/pdf" });
     });
   };
 
