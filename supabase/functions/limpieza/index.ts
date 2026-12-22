@@ -14,11 +14,13 @@ Deno.serve(async (req) => {
       // Nunca queda una suscripción intentando cobrar un QR que ya no existe.
       if (q.sub) await stripe.subscriptions.cancel(q.sub);
       const carpeta = `${q.dueno}/${q.id}`;
-      const f = await admin.storage.from("fotos").list(carpeta, { limit: 100 });
-      if (f.error) throw f.error;
-      if (f.data.length) {
-        const r = await admin.storage.from("fotos").remove(f.data.map((x) => `${carpeta}/${x.name}`));
-        if (r.error) throw r.error;
+      for (const cubo of ["fotos", "voces"]) {
+        const f = await admin.storage.from(cubo).list(carpeta, { limit: 100 });
+        if (f.error) throw f.error;
+        if (f.data.length) {
+          const r = await admin.storage.from(cubo).remove(f.data.map((x) => `${carpeta}/${x.name}`));
+          if (r.error) throw r.error;
+        }
       }
       const b = await admin.rpc("borrar_especial", { p_id: q.id });
       if (b.error) throw b.error;

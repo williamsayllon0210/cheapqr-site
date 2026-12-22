@@ -1,0 +1,2 @@
+lame.js  @breezystack/lamejs 1.2.7 — LGPL 3.0 — https://github.com/shijinyu/lamejs
+         Copia sin modificar de dist/lamejs.iife.js. Se carga aparte y puede sustituirse por otra versión.

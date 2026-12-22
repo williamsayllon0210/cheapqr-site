@@ -64,7 +64,8 @@
     o = o || {};
     var id = "fm" + (++sec) + "-", raiz = el("div", "especial"), base = o.base || "";
     p.contacto = p.contacto || {}; p.programa = p.programa || [];
-    function cambio() { if (o.cambio) o.cambio(p); }
+    var alLeer = null;
+    function cambio(voz) { if (o.cambio) o.cambio(p); if (alLeer) alLeer(voz === true); }
     function grupo(t) { var f = el("fieldset", "grupo"); f.appendChild(el("legend", "", t)); raiz.appendChild(f); return f; }
     function leer(k) { return k.indexOf("contacto.") === 0 ? p.contacto[k.slice(9)] : p[k]; }
     function poner(k, v) { if (k.indexOf("contacto.") === 0) p.contacto[k.slice(9)] = v; else p[k] = v; }
@@ -110,6 +111,27 @@
     }
     function ocasion(k) { if (p.musica && P.MUS_DE[k].indexOf(p.musica) < 0) p.musica = P.MUS_DE[k][0]; P.parar(); musica(k); }
 
+    /* Leer la carta: al activarlo salen las voces; cada una se escucha al tocarla. */
+    function leerCarta() {
+      var g = grupo("Leer la carta"), si = el("button", "op lee"), d = el("div", "ops mus voces"), n = el("p", "ayuda", "Corregimos las faltas solo al leer. Tu carta se ve tal como la escribas. La voz está creada con inteligencia artificial."), est = el("div", "lectura"), abierto = !!P.LECTORES[p.lector], au = null;
+      si.type = "button"; si.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>';
+      si.appendChild(el("span", "", "Que una voz lea la carta"));
+      function calla() { if (au) { au.pause(); au = null; } }
+      function marcas() { si.setAttribute("aria-pressed", abierto); d.hidden = n.hidden = !abierto; d.querySelectorAll(".op").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.v === p.lector); x.classList.toggle("suena", !!au && au._k === x.dataset.v); }); }
+      Object.keys(P.LECTORES).forEach(function (k) {
+        var b = el("button", "op"), t = el("span", "", P.LECTORES[k][0]); b.type = "button"; b.dataset.v = k; t.appendChild(el("small", "", P.LECTORES[k][1])); b.appendChild(el("span", "tri")); b.appendChild(t); d.appendChild(b);
+      });
+      si.addEventListener("click", function () { abierto = !abierto; calla(); if (!abierto && p.lector) { p.lector = ""; cambio(true); } marcas(); });
+      d.addEventListener("click", function (e) {
+        var b = e.target.closest(".op"); if (!b) return; var k = b.dataset.v, sonaba = au && au._k === k, nueva = p.lector !== k; calla(); P.parar();
+        if (!sonaba) { au = new Audio(base + "voces/" + k + "-" + (p.idioma === "en" ? "en" : "es") + ".mp3"); au._k = k; au.onended = function () { au = null; marcas(); }; au.play().catch(function () {}); }
+        p.lector = k; marcas(); if (nueva) cambio(true);
+      });
+      raiz.addEventListener("play", calla, true); raiz.addEventListener("click", function (e) { if (!d.contains(e.target) && au) { calla(); marcas(); } });
+      g.appendChild(si); g.appendChild(d); g.appendChild(n); g.appendChild(est); marcas();
+      if (o.lectura) alLeer = o.lectura(est);
+    }
+
     if (p.tipo === "festivo") {
       if (P.ESCENAS.indexOf(p.escena) < 0) p.escena = "regalo";
       opciones(grupo("Presentación"), P.ESCENAS, p.escena, function (v) { p.escena = v; cajas(); ocasion(v); if (o.ocasion) o.ocasion(v); cambio(); });
@@ -132,6 +154,7 @@
       var g = grupo("Tu mensaje"), f = el("div", "fila"); g.appendChild(f);
       campo(f, "nombre", "Para", { max: 80, ph: "Ej.: Mi familia" }); campo(f, "de", "De parte de", { max: 60, ph: "Ej.: Andrés" });
       campo(g, "mensaje", "Mensaje", { area: true, max: 1500, ph: "Escribe lo que quieres decirle…" });
+      leerCarta();
     } else {
       if (P.EVENTOS.indexOf(p.evento) < 0) p.evento = "boda";
       var gd;

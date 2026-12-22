@@ -163,3 +163,13 @@ body[data-tipo] .btn-p:hover{background:var(--ac-tx)}
 .cajas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:480px){.cajas{grid-template-columns:repeat(2,1fr)}}
 .cajas button{display:flex;flex-direction:column;align-items:center;border:1px solid var(--ln);border-radius:12px;background:#fff;padding:5px 5px 8px;cursor:pointer;font:inherit;font-size:13px;font-weight:600;line-height:1.25;color:inherit}
 .cajas button[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac);background:var(--ac-bg)}.cajas button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}.cajas svg{display:block;width:100%;height:96px;padding:12px 8px 6px;border-radius:9px;margin-bottom:7px}.cajas .luz{display:none}
+/* Leer la carta */
+.op.lee{width:100%}
+.voces{margin-top:10px}.ops[hidden]{display:none}
+.lectura{margin-top:14px}.lectura:empty{display:none}
+.lectura audio{display:block;width:100%}
+.voz-ok,.voz-lim{font-weight:600;margin:0 0 8px}
+.voz-mal{color:#b3261e;font-size:14px;margin:0 0 10px}
+.voz-barra{display:block;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--ln) 30%,var(--ac) 50%,var(--ln) 70%) 0/300% 100%;animation:vozba 1.6s linear infinite}
+@keyframes vozba{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.voz-barra{animation-duration:6s}}

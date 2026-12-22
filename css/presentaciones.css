@@ -223,5 +223,22 @@
 .pz .conf button:focus-visible{outline-color:var(--bt)}
 
 /* Ya abierta (vista previa del editor) y menos movimiento */
+/* Fotos a pantalla completa, con la voz */
+.pz .cine{position:absolute;inset:0;z-index:8;background:#0d0b14;overflow:hidden;opacity:0;transition:opacity .7s}
+.pz .cine[hidden]{display:none}
+.pz .cine.ve{opacity:1}
+.pz .lam{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1.1s,visibility 0s 1.1s}
+.pz .lam.ve{opacity:1;visibility:visible;transition:opacity 1.1s}
+.pz .lam img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pz .lam .fdo{object-fit:cover;filter:blur(26px) brightness(.62);transform:scale(1.2)}
+.pz .lam .fto{object-fit:contain}
+.pz .lam.ve .fto{animation:pzcine 9s ease-out both}
+.pz .lam p{position:absolute;left:7cqw;right:7cqw;bottom:max(17cqh,104px);margin:0;color:#fff;font-size:clamp(20px,6cqw,30px);font-weight:600;line-height:1.3;text-align:center;overflow-wrap:anywhere;text-shadow:0 1px 3px #000,0 0 14px #000c}
+.pz .cine .sal{position:absolute;left:50%;bottom:max(5cqh,26px);transform:translateX(-50%);min-height:44px;padding:10px 20px;border:1px solid #fff8;border-radius:99px;background:rgba(0,0,0,.45);color:#fff;font:600 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
+.pz .rep{display:block;margin:18px auto 0;min-height:44px;padding:10px 20px;border:1.5px solid currentColor;border-radius:99px;background:none;color:inherit;font:600 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.pz .ia{margin:6px 0 0;text-align:center;font:400 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;opacity:.75}
+.pz .tarj .rep:focus-visible{outline-color:currentColor}
+.pz.en-cine .tarj{display:none}
+@keyframes pzcine{from{transform:scale(1)}to{transform:scale(1.06)}}
 .pz.ya *,.pz.ya{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}
 @media (prefers-reduced-motion:reduce){.pz *{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}}

@@ -18,6 +18,8 @@
   V.img = function (_qr, ruta) {
     return ruta ? sb.storage.from("fotos").getPublicUrl(ruta).data.publicUrl : "";
   };
+  /** Dirección pública de un mensaje de voz guardado. */
+  V.voz = function (ruta) { return ruta ? sb.storage.from("voces").getPublicUrl(ruta).data.publicUrl : ""; };
   /** Dirección base del sitio. En la web publicada siempre es la oficial (cheapqr.online),
    *  aunque se entre por cheapqr.onrender.com; en pruebas locales, la del equipo. */
   V.base = function () {
@@ -62,6 +64,7 @@
   V.videoUrl = videoUrl;
   function telefono(v) { return texto(v, 30).replace(/[^0-9+()\-\s]/g, ""); }
   function ruta(v) { return typeof v === "string" && /^[0-9a-f-]{36}\/[a-z0-9]{4,16}\/[a-z0-9]{20}\.(jpg|png|webp|gif)$/.test(v) ? v : ""; }
+  function rutaVoz(v) { return typeof v === "string" && /^[0-9a-f-]{36}\/[a-z0-9]{4,16}\/[a-z0-9]{20}\.mp3$/.test(v) ? v : ""; }
   V.limpiarPagina = function (p) {
     p = p || {};
     var c = p.contacto || {}, r = p.redes || {}, out = {
@@ -92,7 +95,7 @@
   function especial(out, p) {
     function clave(v) { return /^[a-z]{1,12}$/.test(v || "") ? v : ""; }
     function hora(v) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(v || "") ? v : ""; }
-    out.tipo = p.tipo; out.musica = clave(p.musica); out.mensaje = texto(p.mensaje, 1500);
+    out.tipo = p.tipo; out.musica = clave(p.musica); out.mensaje = texto(p.mensaje, 1500); out.lector = clave(p.lector); out.voz = rutaVoz(p.voz); out.leida = /^[0-9a-f]{1,8}$/.test(p.leida || "") ? p.leida : "";
     if (p.tipo === "festivo") { out.escena = clave(p.escena) || "regalo"; out.caja = clave(p.caja); out.de = texto(p.de, 60); return; }
     var e = parseInt(p.edad, 10);
     out.evento = clave(p.evento) || "boda"; out.edad = e > 0 && e <= 120 ? String(e) : "";
@@ -110,6 +113,7 @@
 
   /* ---------------- Errores en lenguaje humano ---------------- */
   function humano(e) {
+    if (e && e.dicho) return e.message; // ya está en lenguaje humano
     var m = (e && (e.message || e.error_description || e.msg)) || String(e || "");
     var mapa = [
       [/Invalid login credentials/i, "El correo o la contraseña no coinciden."],
@@ -131,6 +135,9 @@
       [/ya_suscrito/, "Ya tienes un plan activo. Cámbialo desde esta misma página."],
       [/sin_extras/, "No tienes QR extra para quitar."],
       [/tarjeta/, "Tu tarjeta fue rechazada. Actualízala en «Facturas, tarjeta o cancelar» e inténtalo de nuevo."],
+      [/lectura_max/, "Hoy ya preparaste la voz muchas veces. Inténtalo mañana."],
+      [/lectura_pago/, "Ya probaste la voz varias veces. Paga este QR para seguir cambiándola."],
+      [/lectura_error/, "No pudimos preparar la voz. Inténtalo de nuevo en un momento."],
       [/servidor/, "No pudimos completar el pago. No se cobró nada; inténtalo en un momento."],
       [/enlace_vencido|otp_expired|expired/i, "Ese enlace ya venció o ya se usó. Pide uno nuevo en «¿Olvidaste tu contraseña?»."],
       [/same_password|should be different/i, "La contraseña nueva debe ser distinta de la anterior."],
@@ -145,7 +152,8 @@
     console.error(e);
     return "Algo salió mal. Inténtalo de nuevo en un momento.";
   }
-  function falla(e, status) { var x = new Error(humano(e)); x.status = status; throw x; }
+  V.humano = humano;
+  function falla(e, status) { var x = new Error(humano(e)); x.dicho = true; x.status = status; throw x; }
   function ok(res) { if (res.error) falla(res.error, res.status); return res.data; }
 
   /* ---------------- Forma de un QR para las pantallas ---------------- */
@@ -270,11 +278,14 @@
       return usuario().then(function (x) { u = x; return cargarQR(d.id); }).then(function (q) {
         // Si se sigue cobrando, primero se cancela el cobro; si eso falla, no se borra nada.
         return q.pago && q.pago.sub ? cobro("soltar_especial", { qr: d.id }).catch(function () { falla("pago_vivo"); }) : null;
-      }).then(function () { return sb.storage.from("fotos").list(u.id + "/" + d.id, { limit: 100 }); })
-        .then(function (r) {
-          var arch = (r.data || []).map(function (f) { return u.id + "/" + d.id + "/" + f.name; });
-          return arch.length ? sb.storage.from("fotos").remove(arch) : null;
-        })
+      }).then(function () {
+        return Promise.all(["fotos", "voces"].map(function (c) {
+          return sb.storage.from(c).list(u.id + "/" + d.id, { limit: 100 }).then(function (r) {
+            var arch = (r.data || []).map(function (f) { return u.id + "/" + d.id + "/" + f.name; });
+            return arch.length ? sb.storage.from(c).remove(arch) : null;
+          });
+        }));
+      })
         .then(function () { return sb.from("qrs").delete().eq("id", d.id).then(ok); }).then(base);
     },
     subir: function (d) {
@@ -295,6 +306,19 @@
           return r;
         });
       });
+    },
+    /** Guarda la lectura de la carta (d.archivo) y de qué texto y voz es (d.leida). */
+    voz: function (d) {
+      var u, q, ruta = "", vieja;
+      if (d.archivo.size > 3 * 1024 * 1024) falla("Payload too large");
+      return usuario().then(function (x) { u = x; return cargarQR(d.id); }).then(function (x) {
+        q = x; if (!q.pagina.tipo) falla("no_encontrado", 404);
+        ruta = u.id + "/" + d.id + "/" + nombreArchivo("mp3");
+        return sb.storage.from("voces").upload(ruta, d.archivo, { contentType: "audio/mpeg", cacheControl: "31536000", upsert: false }).then(ok);
+      }).then(function () {
+        vieja = q.pagina.voz; q.pagina.voz = ruta; q.pagina.leida = d.leida;
+        return ACC.qr_guardar({ id: d.id, pagina: q.pagina });
+      }).then(function (r) { if (vieja) sb.storage.from("voces").remove([vieja]); return r; });
     },
     borrar_img: function (d) {
       return usuario().then(function () { return cargarQR(d.id); }).then(function (q) {
@@ -343,6 +367,16 @@
       falla("servidor");
     });
   }
+
+  /** Pide al servidor el audio (WAV) de la carta ya guardada de un QR. */
+  V.leerCarta = function (id) {
+    return usuario().then(function () { return sb.functions.invoke("leer-carta", { body: { qr: id } }); }).then(function (r) {
+      if (!r.error) { if (r.data instanceof Blob) return r.data; falla("lectura_error"); }
+      var resp = r.error.context;
+      if (resp && typeof resp.json === "function") return resp.json().catch(function () { return {}; }).then(function (j) { falla((j && j.error) || "lectura_error"); });
+      falla("lectura_error");
+    });
+  };
 
   /* Aviso de abajo según el modo de cobro. */
   V.COBROS = C.cobros || (C.modoDemo ? "demo" : "real");

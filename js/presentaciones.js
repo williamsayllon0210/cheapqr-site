@@ -26,15 +26,24 @@
       anos: ["cumple 1 año", "cumple # años"], dias: "días", horas: "horas", min: "min", hoy: "¡Es hoy!", confirmar: "Confirmar asistencia", cambiar: "Cambiar mi respuesta", llegar: "Cómo llegar",
       regalos: "Mesa de regalos", programa: "Programa", tuNombre: "Tu nombre", cuantos: "¿Cuántas personas van, contigo?", si: "Sí, voy a ir", no: "No podré ir", cerrar: "Cerrar", menos: "Una persona menos", mas: "Una persona más",
       falta: "Escribe tu nombre.", error: "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.", listoSi: "¡Gracias, #! Tu asistencia está confirmada.", listoNo: "Gracias por avisar, #.",
-      lugares: ["1 persona", "# personas"], previa: "Es una vista previa: esta respuesta no se guardó.", previa2: "Vista previa. Solo tú la ves hasta que enciendas el QR.", creada: "Creado con", sonido: "Silenciar la música", tuNom: "Nombre", fecha: "Fecha por confirmar" },
+      lugares: ["1 persona", "# personas"], previa: "Es una vista previa: esta respuesta no se guardó.", previa2: "Vista previa. Solo tú la ves hasta que enciendas el QR.", creada: "Creado con", saltar: "Ver el mensaje", otra: "Escuchar otra vez", oir: "Escuchar la carta", callar: "Detener la voz", ia: "Voz creada con IA", grande: "Ver las fotos en grande", sonido: "Silenciar la música", tuNom: "Nombre", fecha: "Fecha por confirmar" },
     en: { dia: { madre: ["Happy Mother's Day", "Tap to open"], padre: ["Happy Father's Day", "Tap to open"] }, regalo: ["You have a gift", "Tap to open it"], noel: ["You have a letter from Santa", "Tap to receive it"], nuevo: ["Midnight is almost here", "Tap to celebrate"],
       amor: ["You have a love letter", "Tap to open it"], madre: ["A bouquet for you", "Tap to make it bloom"], padre: ["Our album", "Tap to open it"],
       para: "For ", boda: "We're getting married", bautizo: "You're invited to the baptism of", cumple: "You're on the list!", inv: "You have an invitation", abrirInv: "Tap to open it",
       anos: ["turns 1", "turns #"], dias: "days", horas: "hours", min: "min", hoy: "It's today!", confirmar: "RSVP", cambiar: "Change my answer", llegar: "Get directions",
       regalos: "Gift registry", programa: "Schedule", tuNombre: "Your name", cuantos: "How many people are coming, including you?", si: "Yes, I'll be there", no: "I can't make it", cerrar: "Close", menos: "One person less", mas: "One person more",
       falta: "Please enter your name.", error: "Couldn't send it. Check your connection and try again.", listoSi: "Thank you, #! You're on the list.", listoNo: "Thanks for letting us know, #.",
-      lugares: ["1 person", "# people"], previa: "This is a preview: this answer was not saved.", previa2: "Preview. Only you can see it until you turn the QR code on.", creada: "Created with", sonido: "Mute the music", tuNom: "Name", fecha: "Date to be announced" }
+      lugares: ["1 person", "# people"], previa: "This is a preview: this answer was not saved.", previa2: "Preview. Only you can see it until you turn the QR code on.", creada: "Created with", saltar: "See the message", otra: "Listen again", oir: "Listen to the letter", callar: "Stop the voice", ia: "AI-generated voice", grande: "See the photos full screen", sonido: "Mute the music", tuNom: "Name", fecha: "Date to be announced" }
   };
+
+  /* Voces que leen la carta (las crea la función leer-carta; las claves deben coincidir). */
+  var LECTORES = { mateo: ["Mateo", "Hombre joven"], andres: ["Andrés", "Hombre de unos 40"], lucia: ["Lucía", "Mujer joven"], elena: ["Elena", "Mujer de unos 40"] };
+  /** Marca del texto y la voz: si la carta cambia, una lectura vieja deja de sonar. */
+  function huella(p) {
+    var x = [p.lector, p.nombre, p.mensaje, p.de].map(function (v) { return String(v || "").trim(); }).join("\n"), h = 5381;
+    for (var i = 0; i < x.length; i++) h = (h * 33 ^ x.charCodeAt(i)) >>> 0;
+    return h.toString(16);
+  }
 
   /* ---------------- Utilidades ---------------- */
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
@@ -46,19 +55,30 @@
   }
 
   /* ---------------- Música (archivos: así suena también con el iPhone en silencio) ---------------- */
-  var audio = null, pista = "";
-  function parar() { if (audio) { audio.pause(); audio = null; pista = ""; } }
-  function sonar(k, base, bucle) {
+  var audio = null, pista = "", habla = null, tv = 0;
+  function parar() { clearInterval(tv); if (audio) { audio.pause(); audio = null; pista = ""; } if (habla) { habla.pause(); habla = null; } }
+  // El iPhone no deja bajar el volumen desde la página: ahí se usa una versión suave de cada música.
+  var fijo = (function () { try { var a = new Audio(); a.volume = .5; return a.volume !== .5; } catch (e) { return false; } })();
+  /** Baja o sube la música poco a poco (para que la voz se oiga por encima). */
+  function volumen(v) {
+    clearInterval(tv); if (!audio || fijo) return;
+    var a = audio, i = 0, de = a.volume; tv = setInterval(function () { a.volume = de + (v - de) * Math.min(1, ++i / 12); if (i >= 12) clearInterval(tv); }, 50);
+  }
+  function sonar(k, base, bucle, suave) {
     parar();
     if (!MUSICAS[k]) return null;
-    audio = new Audio((base || "") + "musica/" + k + ".mp3"); pista = k;
+    audio = new Audio((base || "") + "musica/" + (suave && fijo ? "suave/" : "") + k + ".mp3"); pista = k;
     audio.loop = bucle !== false; audio.volume = .8;
     var p = audio.play(); if (p && p.catch) p.catch(function () {});
     return audio;
   }
+  /** Música baja, para oír la voz encima; sube() la devuelve a su volumen. */
+  function fondo(k, base) { if (sonar(k, base, true, true) && !fijo) audio.volume = .11; }
   document.addEventListener("visibilitychange", function () {
-    if (!audio) return;
-    if (document.hidden) audio.pause(); else { var p = audio.play(); if (p && p.catch) p.catch(function () {}); }
+    [audio, habla].forEach(function (a) {
+      if (!a) return;
+      if (document.hidden) { a._iba = !a.paused; a.pause(); } else if (a._iba) { var p = a.play(); if (p && p.catch) p.catch(function () {}); }
+    });
   });
 
   /* ---------------- Dibujos ---------------- */
@@ -370,6 +390,56 @@
       padre.appendChild(d); return d;
     }
 
+    /* ---- Voz y fotos a pantalla completa ---- */
+    var voz = p.lector && p.voz && o.voz && p.leida === huella(p) ? o.voz(p.voz) : "", mudo = false, cine = null, bv = null;
+    var gran = fest && o.img ? (p.galeria || []).map(function (f) { return { u: f && o.img(f.img), t: f && f.titulo || "" }; }).filter(function (f) { return f.u; }) : [];
+    if (voz) { habla = new Audio(voz); habla.preload = "auto"; }
+    if (gran.length) {
+      cine = el("div", "cine"); cine.hidden = true;
+      gran.forEach(function (f) {
+        var x = el("div", "lam"), a = el("img", "fdo"), i = el("img", "fto"); a.alt = ""; a.src = i.src = f.u; i.alt = f.t; x.appendChild(a); x.appendChild(i);
+        if (f.t) x.appendChild(el("p", "", f.t)); cine.appendChild(x);
+      });
+      s.appendChild(cine);
+    }
+    /** Dice la voz con la música baja; avisa al terminar (también si no se pudo oír). */
+    function decir(fin2) {
+      var h = habla, ya = false; if (!h) { if (fin2) fin2(); return; }
+      function acabar() { if (ya) return; ya = true; h.onended = h.onerror = null; volumen(.8); if (bv && !cine) bv.textContent = T.oir; if (fin2) fin2(); }
+      h.onended = h.onerror = acabar; h._fin = acabar;
+      try { h.currentTime = 0; } catch (e) {}
+      h.muted = mudo; volumen(.11); if (bv && !cine) bv.textContent = T.callar;
+      var q = h.play(); if (q && q.catch) q.catch(function (e) { if (e && e.name !== "AbortError") acabar(); });
+    }
+    function callar() { if (habla) { habla.pause(); if (habla._fin) habla._fin(); } }
+    /** Fotos a pantalla completa, una tras otra, mientras suena la voz. Al terminar aparece el mensaje. */
+    function pasarFotos(alFin) {
+      var l = cine.querySelectorAll(".lam"), n = l.length, i = -1, hablo = !habla, t = 0, cerrado = false, d = habla && isFinite(habla.duration) ? habla.duration : 0;
+      var cada = d ? Math.max(3500, Math.min(7000, d * 1000 / n)) : 4500, sal = el("button", "sal", T.saltar); sal.type = "button";
+      function cerrar() {
+        if (cerrado) return; cerrado = true; clearTimeout(t); callar(); cine.classList.remove("ve"); s.classList.remove("en-cine"); sal.remove();
+        relojes.push(setTimeout(function () { cine.hidden = true; }, quieto ? 0 : 700));
+        var k = s.querySelector(".tarj"); if (k) k.focus({ preventScroll: true }); if (alFin) alFin();
+      }
+      function otra() {
+        if (cerrado) return; i++;
+        if (i >= n && hablo) { cerrar(); return; }
+        l.forEach(function (x, j) { x.classList.toggle("ve", j === i % n); });
+        t = setTimeout(otra, cada); relojes.push(t);
+      }
+      l.forEach(function (x) { x.classList.remove("ve"); });
+      cine.hidden = false; void cine.offsetWidth; cine.classList.add("ve"); s.classList.add("en-cine"); sal.addEventListener("click", cerrar); cine.appendChild(sal); sal.focus({ preventScroll: true });
+      if (habla) decir(function () { hablo = true; if (!cerrado && i >= n - 1) { clearTimeout(t); t = setTimeout(cerrar, 1200); relojes.push(t); } });
+      otra();
+    }
+    /** Botón de la tarjeta para volver a verlo y oírlo. */
+    function repetir(padre) {
+      if (!cine && !habla) return null;
+      bv = el("button", "rep", cine ? (habla ? T.otra : T.grande) : T.oir); bv.type = "button";
+      bv.addEventListener("click", function () { if (cine) pasarFotos(function () { bv.focus({ preventScroll: true }); }); else if (habla.paused) decir(); else callar(); });
+      if (padre) { padre.appendChild(bv); if (habla) padre.appendChild(el("p", "ia", T.ia)); } return bv;
+    }
+
     var alAbrir;
     if (fest) {
       if (esc === "noel" && plantilla(esc, p.caja).suelo) { s.classList.add("con-suelo"); s.appendChild(el("div", "suelo")); }
@@ -384,18 +454,18 @@
       if (esc === "nuevo") ["3", "2", "1"].forEach(function (n) { inn.appendChild(el("p", "num", n)); });
       var k = el("div", "tarj"); k.tabIndex = -1; if (pl) k.style.setProperty("--tn", pl.tn); inn.appendChild(k);
       if (esc === "noel") {
-        var mano = el("div", "mano"); k.appendChild(mano); fotos(k);
+        var mano = el("div", "mano"); k.appendChild(mano); repetir(k); fotos(k);
         var carta = (nombre ? nombre + ":\n\n" : "") + msj + (p.de ? "\n\n" + p.de : "");
-        alAbrir = function () {
+        alAbrir = function (visto) {
           var x = Array.from(carta), i = 0;
           if (o.abierto || quieto) { mano.textContent = carta; return; }
-          relojes.push(setTimeout(function w() { mano.textContent = x.slice(0, ++i).join(""); if (i < x.length) { k.scrollTop = mano.offsetHeight - k.clientHeight + 40; relojes.push(setTimeout(w, 42)); } }, p.caja === "cohete" ? 3300 : pl.fig ? 2300 : 3700));
+          relojes.push(setTimeout(function w() { mano.textContent = x.slice(0, ++i).join(""); if (i < x.length) { k.scrollTop = mano.offsetHeight - k.clientHeight + 40; relojes.push(setTimeout(w, 42)); } }, visto ? 500 : p.caja === "cohete" ? 3300 : pl.fig ? 2300 : 3700));
         };
       } else {
         if (nombre) k.appendChild(el("h2", "", nombre));
         if (msj) k.appendChild(el("p", "msj", msj));
         if (p.de) k.appendChild(el("p", "fir", p.de));
-        fotos(k);
+        repetir(k); fotos(k);
         if ((esc === "regalo" || esc === "padre" && pl.fig) && !o.abierto) alAbrir = function () {
           relojes.push(setTimeout(function () { var cf = el("canvas"); cf.style.zIndex = 4; s.appendChild(cf); fin.push(particulas(cf, "confeti")); }, 900));
         };
@@ -411,11 +481,19 @@
     if (o.previa) { var pv = el("div", "previa"); pv.appendChild(el("span", "", T.previa2)); s.appendChild(pv); }
     var son = el("button", "son"); son.type = "button"; son.setAttribute("aria-label", T.sonido); son.setAttribute("aria-pressed", "false");
     son.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="si" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="no" d="M17 9.5l5 5M22 9.5l-5 5"/></svg>';
-    son.addEventListener("click", function () { var m = son.getAttribute("aria-pressed") !== "true"; son.setAttribute("aria-pressed", m); if (audio) audio.muted = m; });
-    if (MUSICAS[p.musica] && !o.abierto) s.appendChild(son);
+    son.addEventListener("click", function () { var m = son.getAttribute("aria-pressed") !== "true"; son.setAttribute("aria-pressed", m); mudo = m; if (audio) audio.muted = m; if (habla) habla.muted = m; });
+    if ((MUSICAS[p.musica] || habla) && !o.abierto) s.appendChild(son);
 
     var b = el("button", "toca"); b.type = "button"; b.appendChild(el("span", "", fest ? tx[1] : T.abrirInv)); s.appendChild(b);
-    function abrir() { s.classList.add("on"); if (!o.abierto) sonar(p.musica, o.base); if (alAbrir) alAbrir(); }
+    function abrir() { s.classList.add("on"); 
+      if (o.abierto) { if (alAbrir) alAbrir(); return; }
+      var m = habla; if (m) habla = null; sonar(p.musica, o.base, true, !!m); habla = m;
+      // El navegador solo deja sonar lo que arranca con el toque: la voz arranca ya, callada, y se oye en su momento.
+      if (m) { m.muted = true; var q = m.play(); if (q && q.catch) q.catch(function () {}); }
+      if (alAbrir && !(cine && esc === "noel")) alAbrir();
+      if (cine) relojes.push(setTimeout(function () { pasarFotos(function () { if (esc === "noel") alAbrir(true); }); }, quieto ? 300 : { regalo: 2000, noel: 2600, nuevo: 3000 }[esc] || 1700));
+      else if (m) relojes.push(setTimeout(function () { decir(); }, quieto ? 300 : fest && { nuevo: 3000, noel: 3000 }[esc] || 1800));
+    }
     b.addEventListener("click", abrir);
     if (o.abierto) abrir();
     cont._pz = function () { relojes.forEach(clearTimeout); relojes.forEach(clearInterval); fin.forEach(function (f) { f(); }); parar(); cont._pz = null; };
@@ -444,6 +522,7 @@
         if (pinta()) { ap(cu); relojes.push(setInterval(pinta, 20000)); }
       }
       if (msj) ap(el("p", "msj", msj));
+      if (habla) { ap(repetir()); ap(el("p", "ia", T.ia)); }
       var bts = el("div", "bts"), mapa = web(c.mapa) || (lug || dir ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([lug, dir].filter(Boolean).join(", ")) : "");
       function enlace(t, u) { var x = el("a", "bt", t); x.href = u; x.target = "_blank"; x.rel = "noopener"; bts.appendChild(x); }
       if (p.confirmar) bts.appendChild(confirmar());
@@ -503,5 +582,5 @@
     return Array.from(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
   }
 
-  window.Presenta = { montar: montar, sonar: sonar, parar: parar, sonando: function () { return audio && !audio.paused ? pista : ""; }, ESCENAS: ESCENAS, EVENTOS: EVENTOS, MUSICAS: MUSICAS, MUS_DE: MUS_DE, PLANTILLAS: PLANTILLAS, mini: mini };
+  window.Presenta = { LECTORES: LECTORES, huella: huella, fondo: fondo, sube: function () { volumen(.8); }, montar: montar, sonar: sonar, parar: parar, sonando: function () { return audio && !audio.paused ? pista : ""; }, ESCENAS: ESCENAS, EVENTOS: EVENTOS, MUSICAS: MUSICAS, MUS_DE: MUS_DE, PLANTILLAS: PLANTILLAS, mini: mini };
 })();

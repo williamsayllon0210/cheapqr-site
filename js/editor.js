@@ -260,7 +260,10 @@
     pintarCentros();
     $("esp-caja").classList.remove("hidden"); $("esp-fotos").classList.remove("hidden");
     if (qr.pagina.tipo === "fiesta") { $("ir-invitados").href = "invitados.html?id=" + encodeURIComponent(ID); $("ir-invitados").classList.remove("hidden"); }
-    F = window.Formulario($("especial"), qr.pagina, { editor: true, ocasion: function () { pintarCentros(); pintarDiseno(); }, cambio: function () { titulo(); programar(); } });
+    if (qr.pagina.tipo === "festivo") $("esp-cine").classList.remove("hidden");
+    F = window.Formulario($("especial"), qr.pagina, { editor: true, lectura: function (caja) {
+      return window.Voz.lectura(caja, { id: ID, pagina: qr.pagina, guardar: guardar, listo: function () { marca("✓ Guardado", true); refrescarVista(); } });
+    }, ocasion: function () { pintarCentros(); pintarDiseno(); }, cambio: function () { titulo(); programar(); } });
   }
 
   function pintarTodo() {

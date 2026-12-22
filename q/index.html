@@ -62,8 +62,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 <body>
 <div id="app" class="estado"><div class="spin" aria-label="Cargando"></div></div>
 
-<script src="../lib/supabase.js?v=20270105"></script>
-<script src="../js/config.js?v=20270105"></script>
+<script src="../lib/supabase.js?v=20270106"></script>
+<script src="../js/config.js?v=20270106"></script>
 <script>
 (function () {
   "use strict";
@@ -110,6 +110,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   function url(v) { try { var u = new URL(v); return u.protocol === "https:" || u.protocol === "http:" ? u.href : ""; } catch (e) { return ""; } }
   function ruta(v) { return typeof v === "string" && /^[0-9a-f-]{36}\/[a-z0-9]{4,16}\/[a-z0-9]{20}\.(jpg|png|webp|gif)$/.test(v) ? v : ""; }
   function img(r) { r = ruta(r); return r ? sb.storage.from("fotos").getPublicUrl(r).data.publicUrl : ""; }
+  function voz(r) { return typeof r === "string" && /^[0-9a-f-]{36}\/[a-z0-9]{4,16}\/[a-z0-9]{20}\.mp3$/.test(r) ? sb.storage.from("voces").getPublicUrl(r).data.publicUrl : ""; }
   function color(v) { return /^#[0-9a-fA-F]{6}$/.test(v || "") ? v : "#5b3df5"; }
 
   function mensaje(icono, titulo, texto) {
@@ -142,7 +143,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 
   /** Festivos y Fiestas: su presentación vive aparte y solo se carga cuando hace falta. */
   function especial(q) {
-    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270105";
+    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270106";
     T = TX[lg]; document.documentElement.lang = lg;
     function hoja(u) { return new Promise(function (si) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = si; document.head.appendChild(l); }); }
     hoja("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap");
@@ -150,7 +151,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
       document.title = p.nombre || "CheapQR";
       app.className = ""; app.style.cssText = "position:fixed;inset:0";
       var activo = q.estado === "activo";
-      window.Presenta.montar(app, p, { idioma: lg, img: img, base: "../", id: activo ? id : "", previa: !activo && !qs.has("abierto"), abierto: preview && qs.has("abierto"), credito: !q.plus,
+      window.Presenta.montar(app, p, { idioma: lg, img: img, voz: voz, base: "../", id: activo ? id : "", previa: !activo && !qs.has("abierto"), abierto: preview && qs.has("abierto"), credito: !q.plus,
         confirmar: activo && !preview ? function (d) {
           return sb.rpc("confirmar_asistencia", { p_qr: id, p_clave: d.clave, p_nombre: d.nombre, p_personas: d.personas, p_asiste: d.asiste }).then(function (r) { if (r.error) throw r.error; });
         } : null });
