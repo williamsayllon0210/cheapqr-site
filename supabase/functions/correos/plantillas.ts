@@ -1,0 +1,141 @@
+// CheapQR — textos de los correos automáticos, en español e inglés.
+export type Tipo = "bienvenida" | "enciende" | "prueba_fin" | "prueba_vencio" | "recupera" | "gracias";
+export type Idioma = "es" | "en";
+type Texto = { asunto: string; previo: string; titulo: string; parrafos: string[]; pasos?: string[]; boton: string; ruta: string; pie?: string };
+
+export const SITIO = "https://cheapqr.online/";
+export const SOPORTE = "customservice@cheapqr.online";
+/** Estos llevan enlace de baja y dirección postal, y no salen a quien se dio de baja. */
+export const PROMO: Tipo[] = ["enciende", "prueba_fin", "prueba_vencio", "recupera"];
+export const TIPOS: Tipo[] = ["bienvenida", ...PROMO, "gracias"];
+
+const T: Record<Idioma, Record<Tipo, Texto>> = {
+  es: {
+    bienvenida: {
+      asunto: "Bienvenido a CheapQR: crea tu primer QR",
+      previo: "Tu cuenta está lista. Tu QR se hace en unos minutos.",
+      titulo: "Tu cuenta está lista",
+      parrafos: ["Gracias por registrarte. Con CheapQR, tus clientes escanean un código y ven todo tu negocio: fotos, redes, horario, mapa y un botón para llamarte.", "Para empezar:"],
+      pasos: ["Crea la página de tu negocio.", "Pon tu logo y tus colores en el QR.", "Enciéndelo: tienes 3 días gratis, sin tarjeta."],
+      boton: "Crear mi QR", ruta: "panel.html",
+      pie: "Los 3 días empiezan cuando enciendes tu QR, no antes. Si tú no creaste esta cuenta, responde a este correo y la borramos.",
+    },
+    enciende: {
+      asunto: "Tu prueba gratis todavía no empieza",
+      previo: "Los 3 días empiezan cuando enciendes tu QR.",
+      titulo: "Tus 3 días gratis te esperan",
+      parrafos: ["Creaste tu cuenta, pero todavía no enciendes tu QR. La prueba no ha empezado, así que no has perdido ningún día.", "Pon el nombre de tu negocio, tu teléfono y una foto. Con eso ya puedes encenderlo, y lo demás lo agregas después."],
+      boton: "Encender mi QR", ruta: "panel.html", pie: "No te pedimos tarjeta para la prueba.",
+    },
+    prueba_fin: {
+      asunto: "Tu prueba gratis termina en menos de 24 horas",
+      previo: "Elige un plan para que tu QR siga funcionando.",
+      titulo: "Tu prueba está por terminar",
+      parrafos: ["En menos de 24 horas termina tu prueba y tu QR se apaga. Quien lo escanee ya no verá tu página.", "Para que siga encendido, elige un plan. Empiezan en $9 al mes, y el anual cuesta $60."],
+      boton: "Elegir mi plan", ruta: "planes.html", pie: "No tenemos tu tarjeta, así que no se te cobrará nada si no eliges un plan.",
+    },
+    prueba_vencio: {
+      asunto: "Tu QR está apagado",
+      previo: "Tu página sigue guardada. Actívala cuando quieras.",
+      titulo: "Tu prueba terminó y tu QR se apagó",
+      parrafos: ["Tu página, tus fotos y tu diseño siguen guardados. Al elegir un plan, el mismo código vuelve a funcionar y no tienes que imprimir nada otra vez.", "Los planes empiezan en $9 al mes."],
+      boton: "Volver a encender mi QR", ruta: "planes.html", pie: "¿Algo no te funcionó? Responde a este correo y te ayudamos.",
+    },
+    recupera: {
+      asunto: "¿Seguimos con tu QR?",
+      previo: "Tu página sigue guardada tal como la dejaste.",
+      titulo: "Tu página sigue guardada",
+      parrafos: ["Hace unos días terminó tu prueba. Si quieres que tus clientes vuelvan a ver tu negocio al escanear, tu QR está listo para encenderse.", "Si no era lo que buscabas, cuéntanos por qué respondiendo a este correo. Leemos todas las respuestas."],
+      boton: "Ver los planes", ruta: "planes.html", pie: "Este es el último recordatorio sobre tu prueba.",
+    },
+    gracias: {
+      asunto: "Gracias por tu pago: tu plan está activo",
+      previo: "Ya puedes imprimir y pegar tu QR.",
+      titulo: "Gracias por confiar en CheapQR",
+      parrafos: ["Recibimos tu pago y tu plan ya está activo. El recibo te llega en otro correo.", "Ahora toca ponerlo donde tus clientes lo vean: tu troca, tus tarjetas o tu mostrador. Tenemos videos cortos que te enseñan cómo instalarlo."],
+      boton: "Ver los tutoriales", ruta: "tutoriales.html", pie: "Puedes cambiar tu página cuando quieras sin volver a imprimir el QR.",
+    },
+  },
+  en: {
+    bienvenida: {
+      asunto: "Welcome to CheapQR: create your first QR",
+      previo: "Your account is ready. Your QR takes a few minutes.",
+      titulo: "Your account is ready",
+      parrafos: ["Thanks for signing up. With CheapQR, customers scan one code and see your whole business: photos, social media, hours, map and a button to call you.", "To get started:"],
+      pasos: ["Create your business page.", "Add your logo and colors to the QR.", "Turn it on: you get 3 days free, no card needed."],
+      boton: "Create my QR", ruta: "panel.html",
+      pie: "Your 3 days start when you turn on your QR, not before. If you didn't create this account, reply to this email and we'll delete it.",
+    },
+    enciende: {
+      asunto: "Your free trial hasn't started yet",
+      previo: "Your 3 days start when you turn on your QR.",
+      titulo: "Your 3 free days are waiting",
+      parrafos: ["You created your account but haven't turned on your QR yet. The trial hasn't started, so you haven't lost any days.", "Add your business name, your phone and one photo. That's enough to turn it on, and you can add the rest later."],
+      boton: "Turn on my QR", ruta: "panel.html", pie: "We don't ask for a card for the trial.",
+    },
+    prueba_fin: {
+      asunto: "Your free trial ends in less than 24 hours",
+      previo: "Choose a plan to keep your QR working.",
+      titulo: "Your trial is almost over",
+      parrafos: ["Your trial ends in less than 24 hours and your QR will turn off. Anyone who scans it won't see your page.", "To keep it on, choose a plan. They start at $9 a month, and the yearly plan is $60."],
+      boton: "Choose my plan", ruta: "planes.html", pie: "We don't have your card, so you won't be charged unless you choose a plan.",
+    },
+    prueba_vencio: {
+      asunto: "Your QR is off",
+      previo: "Your page is saved. Turn it back on anytime.",
+      titulo: "Your trial ended and your QR turned off",
+      parrafos: ["Your page, photos and design are still saved. When you choose a plan, the same code works again, so you don't have to reprint anything.", "Plans start at $9 a month."],
+      boton: "Turn my QR back on", ruta: "planes.html", pie: "Did something not work for you? Reply to this email and we'll help.",
+    },
+    recupera: {
+      asunto: "Do you still want your QR?",
+      previo: "Your page is saved just as you left it.",
+      titulo: "Your page is still saved",
+      parrafos: ["Your trial ended a few days ago. If you want customers to see your business again when they scan, your QR is ready to turn on.", "If it wasn't what you were looking for, reply and tell us why. We read every answer."],
+      boton: "See the plans", ruta: "planes.html", pie: "This is the last reminder about your trial.",
+    },
+    gracias: {
+      asunto: "Thanks for your payment: your plan is active",
+      previo: "You can print and place your QR now.",
+      titulo: "Thank you for choosing CheapQR",
+      parrafos: ["We got your payment and your plan is active. Your receipt comes in a separate email.", "Now put it where customers will see it: your truck, your business cards or your counter. We have short videos that show you how to install it."],
+      boton: "Watch the tutorials", ruta: "tutoriales.html", pie: "You can change your page anytime without reprinting the QR.",
+    },
+  },
+};
+
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+
+/** El nombre lo escribe cualquiera al registrarse: solo se usa si de verdad parece un nombre. */
+export function nombreSeguro(n?: string | null): string {
+  const s = (n ?? "").trim().replace(/\s+/g, " ");
+  return s.length <= 30 && s.split(" ").length <= 4 && /^\p{L}[\p{L}\p{M} '’-]*$/u.test(s) ? s : "";
+}
+
+export function armar(tipo: Tipo, idioma: Idioma, d: { nombre?: string | null; baja?: string; direccion?: string | null }) {
+  const t = T[idioma][tipo], es = idioma === "es", promo = PROMO.includes(tipo);
+  const n = nombreSeguro(d.nombre), saludo = (es ? "Hola" : "Hi") + (n ? " " + n : "") + ",";
+  const url = SITIO + t.ruta;
+  const P = (x: string) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.55;color:#3c3a4a">${esc(x)}</p>`;
+  const bajaTxt = es ? "Dejar de recibir estos correos" : "Unsubscribe from these emails";
+  const motivo = es ? "Recibes este correo porque creaste una cuenta en CheapQR." : "You're getting this email because you created a CheapQR account.";
+  const html = `<!DOCTYPE html>
+<html lang="${idioma}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.asunto)}</title></head>
+<body style="margin:0;padding:0;background:#f4f3fa;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden">${esc(t.previo)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f3fa"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;background:#ffffff;border-radius:14px">
+<tr><td style="padding:26px 28px 0"><img src="${SITIO}img/logo.png" width="36" height="36" alt="" style="vertical-align:middle;border-radius:8px"><span style="font-size:19px;font-weight:700;color:#16142a;vertical-align:middle;padding-left:10px">CheapQR</span></td></tr>
+<tr><td style="padding:24px 28px 30px">
+<h1 style="margin:0 0 18px;font-size:25px;line-height:1.25;color:#16142a">${esc(t.titulo)}</h1>
+${P(saludo)}${t.parrafos.map(P).join("")}${t.pasos ? `<ol style="margin:0 0 20px;padding-left:22px;font-size:16px;line-height:1.7;color:#3c3a4a">${t.pasos.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px"><tr><td style="background:#5b3df5;border-radius:10px"><a href="${url}" style="display:inline-block;padding:14px 24px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${esc(t.boton)}</a></td></tr></table>
+${t.pie ? `<p style="margin:0;font-size:14px;line-height:1.5;color:#625f73">${esc(t.pie)}</p>` : ""}
+</td></tr></table>
+<p style="max-width:540px;margin:18px auto 0;font-size:12px;line-height:1.6;color:#6b6880">${motivo}<br>CheapQR · <a href="mailto:${SOPORTE}" style="color:#6b6880">${SOPORTE}</a>${promo && d.direccion ? `<br>${esc(d.direccion)}` : ""}${promo && d.baja ? `<br><a href="${esc(d.baja)}" style="color:#6b6880">${bajaTxt}</a>` : ""}</p>
+</td></tr></table></body></html>`;
+  const texto = [t.titulo, "", saludo, "", ...t.parrafos.flatMap((x) => [x, ""]), ...(t.pasos ?? []).map((x, i) => `${i + 1}. ${x}`), ...(t.pasos ? [""] : []),
+    `${t.boton}: ${url}`, "", ...(t.pie ? [t.pie, ""] : []), "--", motivo, `CheapQR · ${SOPORTE}`,
+    ...(promo && d.direccion ? [d.direccion] : []), ...(promo && d.baja ? [`${bajaTxt}: ${d.baja}`] : [])].join("\n");
+  return { asunto: t.asunto, html, texto };
+}

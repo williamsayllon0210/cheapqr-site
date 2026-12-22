@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Correos de CheapQR</title>
+<link rel="stylesheet" href="css/estilos.css?v=20270101">
+<style>.baja{max-width:520px;margin:0 auto;padding:64px 22px;text-align:center}.baja h1{font-size:28px;margin-bottom:12px}.baja p{color:#3c3a4a;margin-bottom:22px}</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="marca" href="index.html"><img src="img/logo.png" width="32" height="32" alt="" style="border-radius:8px">CheapQR</a></div></header>
+<main class="baja"><h1 id="t"></h1><p id="p" role="status"></p><button class="btn btn-p" id="b" type="button"></button></main>
+<script src="js/config.js?v=20270101"></script>
+<script>
+(function () {
+  var qs = new URLSearchParams(location.search), tk = qs.get("t") || "", l = qs.get("l") === "en" ? "en" : "es";
+  var X = {
+    es: { t: "¿Dejar de recibir recordatorios?", p: "Ya no te enviaremos recordatorios sobre tu prueba ni promociones. Los correos de tu cuenta y de tus pagos sí te seguirán llegando.", b: "Dejar de recibirlos", ok: "Listo", okp: "Ya no recibirás más recordatorios.", mal: "Este enlace no es válido", malp: "Escríbenos a customservice@cheapqr.online y lo hacemos por ti.", red: "No se pudo completar. Revisa tu conexión e inténtalo otra vez." },
+    en: { t: "Stop getting reminders?", p: "We won't send you any more trial reminders or promotions. You'll still get emails about your account and payments.", b: "Unsubscribe", ok: "Done", okp: "You won't get any more reminders.", mal: "This link isn't valid", malp: "Email customservice@cheapqr.online and we'll do it for you.", red: "Something went wrong. Check your connection and try again." }
+  }[l];
+  var $ = function (i) { return document.getElementById(i); }, b = $("b");
+  function fin(t, p) { $("t").textContent = t; $("p").textContent = p; b.style.display = "none"; }
+  document.documentElement.lang = l;
+  $("t").textContent = X.t; $("p").textContent = X.p; b.textContent = X.b;
+  if (!/^[0-9a-f-]{36}$/i.test(tk)) return fin(X.mal, X.malp);
+  b.addEventListener("click", function () {
+    b.disabled = true;
+    fetch(window.CHEAPQR_CONFIG.supabaseUrl + "/functions/v1/correos?t=" + encodeURIComponent(tk), { method: "POST" })
+      .then(function (r) { if (r.ok) fin(X.ok, X.okp); else if (r.status < 500) fin(X.mal, X.malp); else throw 0; })
+      .catch(function () { b.disabled = false; $("p").textContent = X.red; });
+  });
+})();
+</script>
+</body>
+</html>

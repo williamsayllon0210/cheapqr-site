@@ -219,6 +219,7 @@
     "Última actualización: 15 de diciembre de 2026. Responsable:": "Last updated: December 15, 2026. Data controller:",
     "[Tu nombre o empresa]": "[Your name or company]", "[país]": "[country]", ". Contacto:": ". Contact:",
     "Última actualización: 17 de diciembre de 2026.": "Last updated: December 17, 2026.",
+    "Última actualización: 21 de diciembre de 2026.": "Last updated: December 21, 2026.",
     "CheapQR (cheapqr.online) es un servicio operado por Williams Ayllon, persona física con domicilio en California, Estados Unidos.":
       "CheapQR (cheapqr.online) is a service operated by Williams Ayllon, an individual based in California, United States.",
     "Responsable de tus datos: Williams Ayllon, que opera CheapQR (cheapqr.online) desde California, Estados Unidos.":
@@ -256,6 +257,8 @@
     "Tus datos y fotos se guardan en Supabase, un proveedor de bases de datos en la nube, y la web se sirve desde Render.":
       "Your data and photos are stored with Supabase, a cloud database provider, and the website is served from Render.",
     "Para qué los usamos": "What we use it for",
+    "También usamos tu correo para enviarte avisos de tu cuenta y de tus pagos, y recordatorios sobre tu prueba gratis. Los envía Resend, nuestro proveedor de correo. Puedes dejar de recibir los recordatorios con el enlace que llevan al final.":
+      "We also use your email to send you notices about your account and payments, and reminders about your free trial. They are sent by Resend, our email provider. You can stop the reminders with the link at the bottom of them.",
     "Para darte el servicio: mostrar tu página, dejarte editarla y llevar el registro de tus pagos. No vendemos tus datos.":
       "To provide the service: showing your page, letting you edit it and keeping a record of your payments. We don't sell your data.",
     "Cuánto tiempo": "How long",
