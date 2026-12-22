@@ -113,7 +113,7 @@
 
     /* Leer la carta: al activarlo salen las voces; cada una se escucha al tocarla. */
     function leerCarta() {
-      var g = grupo("Leer la carta"), si = el("button", "op lee"), d = el("div", "ops mus voces"), n = el("p", "ayuda", "Corregimos las faltas solo al leer. Tu carta se ve tal como la escribas. La voz está creada con inteligencia artificial."), est = el("div", "lectura"), abierto = !!P.LECTORES[p.lector], au = null;
+      var g = grupo("Leer la carta"), si = el("button", "op lee"), d = el("div", "ops mus voces"), n = el("p", "ayuda", "La voz lee en el idioma de la presentación y corrige las faltas. Tu carta se ve tal como la escribas. La voz está creada con inteligencia artificial."), est = el("div", "lectura"), abierto = !!P.LECTORES[p.lector], au = null;
       si.type = "button"; si.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>';
       si.appendChild(el("span", "", "Que una voz lea la carta"));
       function calla() { if (au) { au.pause(); au = null; } }

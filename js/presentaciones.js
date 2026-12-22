@@ -37,10 +37,11 @@
   };
 
   /* Voces que leen la carta (las crea la función leer-carta; las claves deben coincidir). */
-  var LECTORES = { mateo: ["Mateo", "Hombre joven"], andres: ["Andrés", "Hombre de unos 40"], lucia: ["Lucía", "Mujer joven"], elena: ["Elena", "Mujer de unos 40"] };
-  /** Marca del texto y la voz: si la carta cambia, una lectura vieja deja de sonar. */
+  var LECTORES = { mateo: ["Mateo", "Hombre joven"], daniel: ["Daniel", "Hombre joven"], andres: ["Andrés", "Hombre de unos 40"], javier: ["Javier", "Hombre de unos 40"],
+    lucia: ["Lucía", "Mujer joven"], sofia: ["Sofía", "Mujer joven"], elena: ["Elena", "Mujer de unos 40"], carmen: ["Carmen", "Mujer de unos 40"] };
+  /** Marca del texto, la voz y el idioma: si algo cambia, una lectura vieja deja de sonar. */
   function huella(p) {
-    var x = [p.lector, p.nombre, p.mensaje, p.de].map(function (v) { return String(v || "").trim(); }).join("\n"), h = 5381;
+    var x = [p.lector, p.nombre, p.mensaje, p.de, p.idioma === "en" ? "en" : "es"].map(function (v) { return String(v || "").trim(); }).join("\n"), h = 5381;
     for (var i = 0; i < x.length; i++) h = (h * 33 ^ x.charCodeAt(i)) >>> 0;
     return h.toString(16);
   }
