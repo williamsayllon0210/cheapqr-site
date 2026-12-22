@@ -6,7 +6,7 @@
   var ID = new URLSearchParams(location.search).get("id") || "";
   var qr = null, cuenta = null;
   var tGuardar = null, guardando = null, pendiente = false, tVista = null;
-  var logoCache = {};
+  var logoCache = {}, F = null; // F: formulario de Festivos y Fiestas
 
   var PALETA = ["#5b3df5", "#0f766e", "#2563eb", "#db2777", "#dc2626", "#ea580c", "#ca8a04", "#16a34a", "#111827", "#7c3aed"];
   var REDES = [
@@ -22,6 +22,7 @@
 
   function recoger() {
     var p = JSON.parse(JSON.stringify(qr.pagina));
+    if (p.tipo) return p; // Festivos y Fiestas: el formulario ya escribió los cambios
     document.querySelectorAll("[data-k]").forEach(function (el) { ponerK(p, el.dataset.k, el.value); });
     p.enlaces = [];
     document.querySelectorAll("#enlaces .enl-fila").forEach(function (f) {
@@ -47,7 +48,8 @@
     guardando = V.api("qr_guardar", datos).then(function (r) {
       // Conservamos lo escrito en pantalla; tomamos del servidor imágenes y estado.
       qr.pagina.galeria = r.qr.pagina.galeria; qr.pagina.logo = r.qr.pagina.logo; qr.pagina.portada = r.qr.pagina.portada;
-      qr.pagina.nombre = r.qr.pagina.nombre; qr.pagina.color = r.qr.pagina.color; qr.diseno = r.qr.diseno;
+      if (!qr.pagina.tipo) qr.pagina.nombre = r.qr.pagina.nombre;
+      qr.pagina.color = r.qr.pagina.color; qr.diseno = r.qr.diseno;
       qr.estado = r.qr.estado; qr.escaneos = r.qr.escaneos;
       titulo(); marca("✓ Guardado", true); refrescarVista();
     }).catch(function (e) {
@@ -62,7 +64,7 @@
     tVista = setTimeout(function () {
       var f = $("vista");
       try { var y = f.contentWindow.scrollY; f.onload = function () { try { f.contentWindow.scrollTo(0, y); } catch (e) {} }; } catch (e) {}
-      f.src = "q/?id=" + encodeURIComponent(ID) + "&preview=1&t=" + Date.now();
+      f.src = "q/?id=" + encodeURIComponent(ID) + "&preview=1" + (qr.pagina.tipo ? "&abierto=1" : "") + "&t=" + Date.now();
     }, 400);
   }
 
@@ -196,7 +198,16 @@
   }
   function qr_url() { return qr.url; }
 
+  /** Festivos y Fiestas usan su propio formulario; el resto del editor es el mismo. */
+  function pintarEspecial() {
+    document.querySelectorAll("[data-negocio]").forEach(function (x) { x.classList.add("hidden"); });
+    $("esp-caja").classList.remove("hidden"); $("esp-fotos").classList.remove("hidden");
+    if (qr.pagina.tipo === "fiesta") { $("ir-invitados").href = "invitados.html?id=" + encodeURIComponent(ID); $("ir-invitados").classList.remove("hidden"); }
+    F = window.Formulario($("especial"), qr.pagina, { editor: true, cambio: function () { titulo(); programar(); } });
+  }
+
   function pintarTodo() {
+    if (qr.pagina.tipo) pintarEspecial();
     titulo();
     document.querySelectorAll("[data-k]").forEach(function (el) { el.value = leerK(qr.pagina, el.dataset.k); });
     pintarColores(); pintarZona("logo"); pintarZona("portada"); pintarGaleria();
@@ -257,6 +268,10 @@
     }).catch(function (e) { V.aviso(e.message, "bad"); });
   }
   function nombreListo() {
+    if (F) {
+      if (qr.pagina.nombre.trim()) return true;
+      V.aviso("Antes de activarlo, escribe el nombre.", "bad"); F.enfocar("nombre"); return false;
+    }
     if ($("f-nombre").value.trim()) return true;
     V.aviso("Antes de activarlo, escribe el nombre de tu negocio.", "bad");
     $("f-nombre").focus(); $("f-nombre").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -291,6 +306,7 @@
     var form = $("form");
     form.addEventListener("input", function (e) {
       var t = e.target;
+      if (t.closest("#especial")) return;
       if (t.dataset.gtit != null) { qr.pagina.galeria[+t.dataset.gtit].titulo = t.value; }
       if (t.id === "color-libre") { qr.pagina.color = t.value; ponerColor(t.value, false); }
       if (t.dataset.k === "nombre") { qr.pagina.nombre = t.value; titulo(); }

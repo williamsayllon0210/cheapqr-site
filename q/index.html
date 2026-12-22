@@ -59,8 +59,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 <body>
 <div id="app" class="estado"><div class="spin" aria-label="Cargando"></div></div>
 
-<script src="../lib/supabase.js?v=20270101"></script>
-<script src="../js/config.js?v=20270101"></script>
+<script src="../lib/supabase.js?v=20270102"></script>
+<script src="../js/config.js?v=20270102"></script>
 <script>
 (function () {
   "use strict";
@@ -137,7 +137,24 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   var NOMBRES = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", youtube: "YouTube", x: "X", linkedin: "LinkedIn", pinterest: "Pinterest", telegram: "Telegram" };
   var COLORES = { instagram: "#d62976", facebook: "#1877f2", tiktok: "#111111", youtube: "#ff0000", x: "#111111", linkedin: "#0a66c2", pinterest: "#e60023", telegram: "#229ed9" };
 
+  /** Festivos y Fiestas: su presentación vive aparte y solo se carga cuando hace falta. */
+  function especial(q) {
+    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270102";
+    T = TX[lg]; document.documentElement.lang = lg;
+    function hoja(u) { return new Promise(function (si) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = si; document.head.appendChild(l); }); }
+    hoja("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap");
+    Promise.all([hoja("../css/presentaciones.css" + v), new Promise(function (si, no) { var s = document.createElement("script"); s.src = "../js/presentaciones.js" + v; s.onload = si; s.onerror = no; document.head.appendChild(s); })]).then(function () {
+      document.title = p.nombre || "CheapQR";
+      app.className = ""; app.style.cssText = "position:fixed;inset:0";
+      var activo = q.estado === "activo";
+      window.Presenta.montar(app, p, { idioma: lg, img: img, base: "../", id: activo ? id : "", previa: !activo && !qs.has("abierto"), abierto: preview && qs.has("abierto"), credito: !q.plus,
+        confirmar: activo && !preview ? function (d) {
+          return sb.rpc("confirmar_asistencia", { p_qr: id, p_clave: d.clave, p_nombre: d.nombre, p_personas: d.personas, p_asiste: d.asiste }).then(function (r) { if (r.error) throw r.error; });
+        } : null });
+    }).catch(function () { mensaje("📶", T.sinRed[0], T.sinRed[1]); });
+  }
   function pintar(q) {
+    if (q.pagina && (q.pagina.tipo === "festivo" || q.pagina.tipo === "fiesta")) return especial(q);
     var p = q.pagina || {}, c = p.contacto || {}, redes = p.redes || {};
     var lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es"; T = TX[lg]; document.documentElement.lang = lg;
     var nombre = (p.nombre || "").trim() || T.minegocio;

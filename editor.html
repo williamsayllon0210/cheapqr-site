@@ -6,8 +6,8 @@
 <title>Editar QR — CheapQR</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h2v2h-2zM22 22h2v2h-2zM18 22h2v2h-2zM22 18h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/estilos.css?v=20270101">
-<script defer src="js/i18n.js?v=20270101"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270102">
+<script defer src="js/i18n.js?v=20270102"></script>
 <style>
 .barra-ed{display:flex;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
 .barra-ed h1{font-size:24px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -96,8 +96,9 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 
   <div class="rejilla">
     <form id="form" autocomplete="off" onsubmit="return false">
+      <section class="bloque card hidden" id="esp-caja"><div id="especial"></div></section>
 
-      <section class="bloque card">
+      <section class="bloque card" data-negocio>
         <h2><span class="n">1</span>Tu negocio</h2>
         <p class="d">Lo primero que verá quien escanee tu QR.</p>
         <div class="fotos-cab">
@@ -122,7 +123,7 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
         </div>
       </section>
 
-      <section class="bloque card">
+      <section class="bloque card" data-negocio>
         <h2><span class="n">2</span>Contacto</h2>
         <p class="d">Rellena solo lo que quieras mostrar. Los campos vacíos no aparecen.</p>
         <div class="fila">
@@ -138,7 +139,7 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
         <div class="campo"><label class="f" for="f-hor">Horario</label><textarea class="inp" id="f-hor" data-k="contacto.horario" maxlength="300" style="min-height:80px" placeholder="Lunes a viernes: 9:00 – 19:00&#10;Sábados: 9:00 – 14:00"></textarea></div>
       </section>
 
-      <section class="bloque card">
+      <section class="bloque card" data-negocio>
         <h2><span class="n">3</span>Redes sociales</h2>
         <p class="d">Pega el <strong>enlace directo</strong> a tu página (copiado desde la app, con «Compartir perfil» → «Copiar enlace») o solo tu usuario (por ejemplo @minegocio). Al escanear tu QR, cada botón abrirá directamente esa app.</p>
         <p class="ayuda" style="margin-top:-6px">💬 Tu <strong>WhatsApp</strong> va en la sección 2 «Contacto». ¿Usas otra app que no está aquí (Calendly, Linktree, tu tienda, Google Reseñas…)? Agrégala en la sección 5 «Botones extra».</p>
@@ -146,14 +147,15 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
       </section>
 
       <section class="bloque card">
-        <h2><span class="n">4</span>Fotos de tus trabajos</h2>
+        <h2 class="hidden" id="esp-fotos">Fotos</h2>
+        <h2 data-negocio><span class="n">4</span>Fotos de tus trabajos</h2>
         <p class="d">Hasta 12 fotos (30 con el plan Plus). Puedes ponerle un título a cada una y cambiar el orden.</p>
         <div class="gal-lista" id="galeria"></div>
         <label class="zona gal" data-tipo="galeria" id="zona-gal"><input type="file" accept="image/*" multiple><span class="ph"><b>+ Añadir fotos</b>Arrástralas aquí o haz clic · máx. 5 MB cada una</span></label>
-        <div class="campo" style="margin-top:18px"><label class="f" for="f-video">Video <small>(plan Plus)</small></label><input class="inp" id="f-video" data-k="video" placeholder="https://youtube.com/…"><p class="ayuda">Pega el enlace de un video de YouTube, TikTok o Vimeo. Se muestra en tu página con el plan Plus.</p></div>
+        <div class="campo" data-negocio style="margin-top:18px"><label class="f" for="f-video">Video <small>(plan Plus)</small></label><input class="inp" id="f-video" data-k="video" placeholder="https://youtube.com/…"><p class="ayuda">Pega el enlace de un video de YouTube, TikTok o Vimeo. Se muestra en tu página con el plan Plus.</p></div>
       </section>
 
-      <section class="bloque card">
+      <section class="bloque card" data-negocio>
         <h2><span class="n">5</span>Botones extra <small style="font-weight:400;color:var(--mu);font-size:14px">(opcional)</small></h2>
         <p class="d">Enlaces a tu menú, catálogo, reservas, tienda online…</p>
         <div id="enlaces"></div>
@@ -163,6 +165,7 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 
     <aside class="lateral">
       <div class="estado card" id="estado"></div>
+      <a class="btn btn-s btn-block hidden" id="ir-invitados" href="#">Ver lista de invitados</a>
 
       <div class="qr-caja card">
         <h2 style="font-size:16px;margin-bottom:14px">Diseño de tu QR</h2>
@@ -176,7 +179,7 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
           <button type="button" data-e="redondo">Redondo</button>
           <button type="button" data-e="puntos">Puntos</button>
         </div>
-        <label class="chk"><input type="checkbox" id="d-logo"> Poner mi logo en el centro</label>
+        <label class="chk" data-negocio><input type="checkbox" id="d-logo"> Poner mi logo en el centro</label>
         <div class="aviso-contraste hidden" id="aviso-contraste">⚠️ Poco contraste: algunos celulares podrían no leerlo. Usa un color oscuro sobre fondo claro.</div>
         <div class="descargas">
           <button class="btn btn-s btn-sm" type="button" id="dl-png">Descargar PNG</button>
@@ -214,11 +217,13 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 
 <div class="demo-badge">⚠️ MODO DEMO — los pagos son simulados, no se cobra nada</div>
 
-<script defer src="lib/qrcode.js?v=20270101"></script>
-<script defer src="lib/supabase.js?v=20270101"></script>
-<script defer src="js/config.js?v=20270101"></script>
-<script defer src="js/comun.js?v=20270101"></script>
-<script defer src="js/qr-dibujo.js?v=20270101"></script>
-<script defer src="js/editor.js?v=20270101"></script>
+<script defer src="lib/qrcode.js?v=20270102"></script>
+<script defer src="lib/supabase.js?v=20270102"></script>
+<script defer src="js/config.js?v=20270102"></script>
+<script defer src="js/comun.js?v=20270102"></script>
+<script defer src="js/qr-dibujo.js?v=20270102"></script>
+<script defer src="js/presentaciones.js?v=20270102"></script>
+<script defer src="js/formulario.js?v=20270102"></script>
+<script defer src="js/editor.js?v=20270102"></script>
 </body>
 </html>

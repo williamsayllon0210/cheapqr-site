@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lista de invitados — CheapQR</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h2v2h-2zM22 22h2v2h-2zM18 22h2v2h-2zM22 18h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/estilos.css?v=20270102">
+<script defer src="js/i18n.js?v=20270102"></script>
+<style>
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:34px 0 22px}
+.cab h1{font-size:30px}.cab p{margin:6px 0 0;color:var(--mu);overflow-wrap:anywhere}
+.cab .bt{display:flex;gap:8px;flex-wrap:wrap}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:18px;padding:20px 8px}
+.tot div{text-align:center;padding:0 6px}.tot b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}.tot span{font-size:14px;color:var(--mu)}
+.lis{padding:8px 20px 14px;overflow-x:auto}
+.lis table{width:100%;border-collapse:collapse;font-size:15px}
+.lis td,.lis th{padding:12px 8px;border-bottom:1px solid var(--ln);text-align:left}
+.lis th{color:var(--mu);font-weight:600;font-size:13px}
+.lis .nm{font-weight:600;overflow-wrap:anywhere;min-width:110px}.lis .nu{font-variant-numeric:tabular-nums}.lis .tag{white-space:nowrap}.lis .fe{white-space:nowrap;color:var(--mu)}
+.vac{text-align:center;padding:46px 20px;color:var(--mu)}.vac h2{font-size:21px;color:var(--tx);margin-bottom:8px}.vac p{margin:0}
+@media (max-width:560px){.lis{padding:4px 10px 10px}.lis .fe,.lis th:nth-child(4){display:none}.lis td,.lis th{padding:11px 4px}.lis .btn{padding:6px 4px}.lis .nm{min-width:90px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="marca" href="index.html"><span class="m"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 18h3v3h-3zM18 14h3v3h-3z"/></svg></span>CheapQR</a>
+  <nav class="menu-u"><a class="l" href="panel.html">← Mis QR</a><a class="l opc" href="tutoriales.html">Tutoriales</a><a class="btn btn-s btn-sm" href="planes.html">Planes</a><a class="btn btn-g btn-sm" href="#" data-salir>Salir</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="cargando" id="carga"><span class="spin"></span></div>
+  <div class="hidden" id="cuerpo">
+    <div class="cab">
+      <div><h1>Lista de invitados</h1><p id="fiesta" data-no-tr></p></div>
+      <div class="bt"><a class="btn btn-s btn-sm" id="editar" href="#">Editar invitación</a><button class="btn btn-p btn-sm" type="button" id="csv">Descargar lista</button></div>
+    </div>
+    <div class="tot card"><div><b id="n-per">0</b><span>personas van</span></div><div><b id="n-si">0</b><span>dijeron que sí</span></div><div><b id="n-no">0</b><span>dijeron que no</span></div></div>
+    <div class="lis card">
+      <div class="vac" id="vacio"><h2>Todavía no ha respondido nadie</h2><p>Cuando un invitado confirme desde tu QR, aparecerá aquí.</p></div>
+      <table class="hidden" id="tabla"><thead><tr><th>Nombre</th><th>Respuesta</th><th>Personas</th><th>Fecha</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</main>
+
+<div class="modal" id="m-quitar" role="dialog" aria-modal="true" aria-labelledby="mq-t">
+  <div class="box">
+    <h3 id="mq-t">¿Quitar de la lista?</h3>
+    <p style="color:var(--mu)"><b id="mq-nom" data-no-tr></b></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px"><button class="btn btn-s" type="button" data-cerrar>Cancelar</button><button class="btn btn-d" type="button" id="mq-ok">Sí, quitar</button></div>
+  </div>
+</div>
+
+<script defer src="lib/supabase.js?v=20270102"></script>
+<script defer src="js/config.js?v=20270102"></script>
+<script defer src="js/comun.js?v=20270102"></script>
+<script defer src="js/qr-dibujo.js?v=20270102"></script>
+<script defer src="js/invitados.js?v=20270102"></script>
+</body>
+</html>

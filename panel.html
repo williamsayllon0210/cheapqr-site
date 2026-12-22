@@ -6,8 +6,8 @@
 <title>Mis QR — CheapQR</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h2v2h-2zM22 22h2v2h-2zM18 22h2v2h-2zM22 18h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/estilos.css?v=20270101">
-<script defer src="js/i18n.js?v=20270101"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270102">
+<script defer src="js/i18n.js?v=20270102"></script>
 <style>
 .cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:36px 0 24px}
 .cab h1{font-size:30px}
@@ -42,6 +42,8 @@
 .grafico-pie{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:4px}
 .menu-u{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:14px}
 @media (max-width:560px){.menu-u [data-usuario]{display:none}}
+.tipos{display:grid;gap:10px;margin-top:16px}
+.item .clase{font-size:13px;color:var(--mu);margin:0 0 6px}
 </style>
 </head>
 <body>
@@ -52,13 +54,25 @@
 
 <main class="wrap">
   <div class="cab">
-    <div><h1>Mis QR</h1><p>Crea, edita y descarga los QR de tus negocios.</p></div>
+    <div><h1>Mis QR</h1><p>Crea, edita y descarga los QR de tus negocios, festivos y fiestas.</p></div>
     <button class="btn btn-p" id="crear" type="button">+ Crear nuevo QR</button>
   </div>
   <div id="cuenta-banner"></div>
   <div id="contenido"><div class="cargando"><span class="spin"></span></div></div>
   <div class="pagos card hidden" id="pagos"><h2>Historial de pagos</h2><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Importe</th><th>Referencia</th></tr></thead><tbody></tbody></table></div>
 </main>
+
+<div class="modal" id="m-tipo" role="dialog" aria-modal="true" aria-labelledby="mt-t">
+  <div class="box">
+    <h3 id="mt-t">¿Qué QR quieres crear?</h3>
+    <div class="tipos">
+      <button class="op" type="button" data-nuevo="negocio"><span>Negocio<small>Tu página con fotos, redes y contacto</small></span></button>
+      <button class="op" type="button" data-nuevo="festivo"><span>Festivo<small>Un mensaje con música que se abre al escanear</small></span></button>
+      <button class="op" type="button" data-nuevo="fiesta"><span>Fiesta<small>Una invitación con lista de invitados</small></span></button>
+    </div>
+    <button class="btn btn-g btn-block" type="button" data-cerrar style="margin-top:10px">Cancelar</button>
+  </div>
+</div>
 
 <div class="modal" id="m-borrar" role="dialog" aria-modal="true" aria-labelledby="mb-t">
   <div class="box">
@@ -74,11 +88,11 @@
 <footer class="pie"><div class="wrap"><span>© 2026 CheapQR</span><a href="terminos.html">Términos</a><a href="privacidad.html">Privacidad</a></div></footer>
 <div class="demo-badge">⚠️ MODO DEMO — los pagos son simulados, no se cobra nada</div>
 
-<script defer src="lib/qrcode.js?v=20270101"></script>
-<script defer src="lib/supabase.js?v=20270101"></script>
-<script defer src="js/config.js?v=20270101"></script>
-<script defer src="js/comun.js?v=20270101"></script>
-<script defer src="js/qr-dibujo.js?v=20270101"></script>
-<script defer src="js/panel.js?v=20270101"></script>
+<script defer src="lib/qrcode.js?v=20270102"></script>
+<script defer src="lib/supabase.js?v=20270102"></script>
+<script defer src="js/config.js?v=20270102"></script>
+<script defer src="js/comun.js?v=20270102"></script>
+<script defer src="js/qr-dibujo.js?v=20270102"></script>
+<script defer src="js/panel.js?v=20270102"></script>
 </body>
 </html>

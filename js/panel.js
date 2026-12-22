@@ -40,7 +40,7 @@
     var nombre = p.nombre || "QR sin nombre";
     return '<article class="item card" data-id="' + esc(q.id) + '">' +
       '<div class="arr"><div class="qr' + (vivo ? "" : " borr") + '" data-qr="' + esc(q.id) + '"></div><div style="min-width:0">' +
-      "<h3>" + esc(nombre) + "</h3>" +
+      (p.tipo ? '<p class="clase">' + (p.tipo === "fiesta" ? "Fiesta" : "Festivo") + "</p>" : "") + '<h3 data-no-tr>' + esc(nombre) + "</h3>" +
       (vivo ? '<span class="tag tag-ok">● Activo</span>' : encendido ? '<span class="tag tag-warn">Pausado</span>' : '<span class="tag tag-warn">Apagado</span>') +
       '<div class="url">' + esc(q.url.replace(/^https?:\/\//, "")) + "</div></div></div>" +
       (vivo || q.escaneos.total ? '<div class="stats"><div><b>' + q.escaneos.total + '</b><span>escaneos</span></div><div><b>' + q.escaneos.ultimos7 + '</b><span>últimos 7 días</span></div><div><b>' + q.escaneos.hoy + "</b><span>hoy</span></div></div>" +
@@ -49,6 +49,7 @@
                   cuenta && cuenta.estado === "activa" ? "Ábrelo en el editor para encenderlo con tu plan." : "Elige un plan para encenderlo.") + "</p>") +
       '<div class="bt"><a class="btn btn-p btn-sm" href="editor.html?id=' + encodeURIComponent(q.id) + '">' + (vivo ? "Editar" : "Continuar") + "</a>" +
       '<a class="btn btn-s btn-sm" href="q/?id=' + encodeURIComponent(q.id) + '" target="_blank" rel="noopener">' + (vivo ? "Ver página" : "Vista previa") + "</a>" +
+      (p.tipo === "fiesta" ? '<a class="btn btn-s btn-sm" href="invitados.html?id=' + encodeURIComponent(q.id) + '"><span>Invitados</span> <b data-inv="' + esc(q.id) + '"></b></a>' : "") +
       '<button class="btn btn-g btn-sm" type="button" data-borrar="' + esc(q.id) + '" data-nombre="' + esc(nombre) + '" data-activo="' + (vivo ? 1 : 0) + '">Eliminar</button></div>' +
       "</article>";
   }
@@ -63,6 +64,10 @@
         return;
       }
       c.innerHTML = '<div class="lista">' + r.qrs.map(function (q) { return tarjeta(q); }).join("") + "</div>";
+      var fiestas = r.qrs.filter(function (q) { return q.pagina.tipo === "fiesta"; }).map(function (q) { return q.id; });
+      if (fiestas.length) V.api("invitados_total", { ids: fiestas }).then(function (t) {
+        c.querySelectorAll("[data-inv]").forEach(function (b) { b.textContent = t[b.dataset.inv]; });
+      }).catch(function () {});
       r.qrs.forEach(function (q) {
         var el = c.querySelector('[data-qr="' + q.id + '"]');
         V.safe(function () { el.innerHTML = V.qrSVG(q.url, { color: q.diseno.color, fondo: q.diseno.fondo, estilo: q.diseno.estilo }); });
@@ -83,16 +88,27 @@
 
   function crear(btn) {
     btn.disabled = true;
-    V.api("qr_crear").then(function (r) { location.href = "editor.html?id=" + encodeURIComponent(r.id); })
+    var t = btn.dataset.nuevo, id = (window.CheapQR && window.CheapQR.lang) || "en";
+    (t === "festivo" ? V.crearEspecial({ tipo: t, idioma: id, escena: "regalo", musica: "jingle" }) :
+      t === "fiesta" ? V.crearEspecial({ tipo: t, idioma: id, evento: "boda", musica: "novia", confirmar: true }) :
+      V.api("qr_crear").then(function (r) { return r.id; })).then(function (r) { location.href = "editor.html?id=" + encodeURIComponent(r); })
       .catch(function (e) { V.aviso(e.message, "bad"); btn.disabled = false; });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    V.exigirSesion().then(function (yo) { cuenta = yo.cuenta; banner(); cargar(); pagos(yo); }).catch(function () {});
-    document.getElementById("crear").addEventListener("click", function () { crear(this); });
+    V.exigirSesion().then(function (yo) { cuenta = yo.cuenta; banner(); pagos(yo);
+      // Lo que armó en Festivos o Fiestas antes de tener cuenta se crea ahora.
+      var b = V.sacarBorrador();
+      if (!b) return cargar();
+      return V.crearEspecial(b).then(function (id) { location.href = "editor.html?id=" + encodeURIComponent(id); })
+        .catch(function (e) { V.guardarBorrador(b); V.aviso(e.message, "bad"); return cargar(); });
+    }).catch(function () {});
+    document.getElementById("crear").addEventListener("click", function () { V.abrir("m-tipo"); });
     document.addEventListener("click", function (e) {
       var c = e.target.closest("[data-crear]");
-      if (c) return crear(c);
+      if (c) return V.abrir("m-tipo");
+      var n = e.target.closest("[data-nuevo]");
+      if (n) return crear(n);
       var b = e.target.closest("[data-borrar]");
       if (!b) return;
       aBorrar = b.dataset.borrar;

@@ -76,6 +76,7 @@
       },
       redes: {}, galeria: [], enlaces: [], video: videoUrl(p.video)
     };
+    if (p.tipo === "festivo" || p.tipo === "fiesta") especial(out, p);
     V.REDES.forEach(function (k) { out.redes[k] = urlRed(k, r[k]); });
     (Array.isArray(p.galeria) ? p.galeria : []).forEach(function (g) {
       if (g && ruta(g.img) && out.galeria.length < 30) out.galeria.push({ img: g.img, titulo: texto(g.titulo, 100) });
@@ -87,6 +88,19 @@
     });
     return out;
   };
+  /** Campos propios de los QR de Festivos y Fiestas (los de negocios no los llevan). */
+  function especial(out, p) {
+    function clave(v) { return /^[a-z]{1,12}$/.test(v || "") ? v : ""; }
+    function hora(v) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(v || "") ? v : ""; }
+    out.tipo = p.tipo; out.musica = clave(p.musica); out.mensaje = texto(p.mensaje, 1500);
+    if (p.tipo === "festivo") { out.escena = clave(p.escena) || "regalo"; out.de = texto(p.de, 60); return; }
+    var e = parseInt(p.edad, 10);
+    out.evento = clave(p.evento) || "boda"; out.edad = e > 0 && e <= 120 ? String(e) : "";
+    out.dia = /^\d{4}-\d\d-\d\d$/.test(p.dia || "") ? p.dia : ""; out.hora = hora(p.hora);
+    out.lugar = texto(p.lugar, 100); out.regalos = urlSegura(p.regalos); out.confirmar = p.confirmar === true;
+    out.programa = (Array.isArray(p.programa) ? p.programa : []).slice(0, 12).map(function (x) { return { hora: hora(x && x.hora), texto: texto(x && x.texto, 120) }; })
+      .filter(function (x) { return x.texto; });
+  }
   V.limpiarDiseno = function (d) {
     d = d || {};
     return { color: colorHex(d.color, "#111111"), fondo: colorHex(d.fondo, "#ffffff"),
@@ -116,7 +130,7 @@
       [/servidor/, "No pudimos completar el pago. No se cobró nada; inténtalo en un momento."],
       [/enlace_vencido|otp_expired|expired/i, "Ese enlace ya venció o ya se usó. Pide uno nuevo en «¿Olvidaste tu contraseña?»."],
       [/same_password|should be different/i, "La contraseña nueva debe ser distinta de la anterior."],
-      [/sin_nombre/, "Antes de activarlo, ponle al menos el nombre del negocio."],
+      [/sin_nombre/, "Antes de activarlo, escribe el nombre."],
       [/no_encontrado/, "No encontramos ese QR en tu cuenta."],
       [/sesion|JWT|not authenticated/i, "Tu sesión ha caducado. Vuelve a entrar."],
       [/exceeded the maximum allowed size|Payload too large/i, "La foto pesa demasiado. Máximo 5 MB."],
@@ -208,6 +222,22 @@
         });
     },
     qr_crear: function () { return usuario().then(function () { return sb.rpc("crear_qr").then(ok); }).then(function (id) { return { ok: true, id: id }; }); },
+    /* Festivos y Fiestas: se crea el QR y enseguida se le pone su contenido. */
+    qr_crear_especial: function (d) {
+      var id;
+      return ACC.qr_crear().then(function (r) { id = r.id; return ACC.qr_guardar({ id: id, pagina: d.pagina }); }).then(function () { return { ok: true, id: id }; });
+    },
+    invitados: function (d) {
+      return usuario().then(function () { return sb.from("asistentes").select("id,nombre,personas,asiste,editado").eq("qr", d.id).order("editado", { ascending: false }).limit(1000).then(ok); })
+        .then(function (r) { return { ok: true, invitados: r }; });
+    },
+    /* Total de personas confirmadas por fiesta, para el panel. */
+    invitados_total: function (d) {
+      return usuario().then(function () { return Promise.all(d.ids.map(function (id) { return ACC.invitados({ id: id }); })); }).then(function (rs) {
+        var t = {}; rs.forEach(function (r, i) { t[d.ids[i]] = r.invitados.reduce(function (s, a) { return s + (a.asiste ? a.personas : 0); }, 0); }); return t;
+      });
+    },
+    invitado_borrar: function (d) { return usuario().then(function () { return sb.from("asistentes").delete().eq("id", d.id).then(ok); }).then(base); },
     qr_get: function (d) { return usuario().then(function () { return cargarQR(d.id); }).then(function (q) { return con({ qr: q }); }); },
     qr_guardar: function (d) {
       var cambios = { editado: new Date().toISOString() };
@@ -333,6 +363,16 @@
       }
       throw e;
     });
+  };
+  /* Festivos y Fiestas: lo que se arma sin cuenta espera aquí hasta que la persona entra. */
+  var BORRADOR = "cheapqr-borrador";
+  V.crearEspecial = function (p) { return V.api("qr_crear_especial", { pagina: p }).then(function (r) { return r.id; }); };
+  V.guardarBorrador = function (p) { try { localStorage.setItem(BORRADOR, JSON.stringify({ t: Date.now(), p: p })); } catch (e) {} };
+  V.sacarBorrador = function () {
+    try {
+      var b = JSON.parse(localStorage.getItem(BORRADOR)); localStorage.removeItem(BORRADOR);
+      return b && Date.now() - b.t < 7 * 864e5 && b.p && /^(festivo|fiesta)$/.test(b.p.tipo) ? b.p : null;
+    } catch (e) { return null; }
   };
   V.subir = function (id, tipo, archivo) { return V.api("subir", { id: id, tipo: tipo, archivo: archivo }); };
 
