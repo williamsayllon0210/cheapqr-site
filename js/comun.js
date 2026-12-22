@@ -165,6 +165,7 @@
       escaneos: { total: q.escaneos || 0, hoy: hoy, ultimos7: u7, serie: serie } };
   }
   /** ¿El pago de este QR está al día? Festivos y Fiestas pagan cada uno lo suyo; los demás usan el plan. */
+  V.FOTOS_ESPECIAL = 5;   // Igual que en supabase/10-fotos-especial.sql
   V.pagado = function (q, cuenta) {
     if (q.pagina.tipo) return !!(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date());
     return !!cuenta && cuenta.capacidad > 0;
@@ -282,7 +283,7 @@
       if (d.archivo.size > 5 * 1024 * 1024) falla("Payload too large");
       return usuario().then(function (x) { u = x; return Promise.all([cargarQR(d.id), sb.rpc("mi_cuenta").then(ok)]); }).then(function (x) {
         q = x[0];
-        if (d.tipo === "galeria" && q.pagina.galeria.length >= (q.pagina.tipo ? 12 : x[1].fotos)) falla("galeria_max");
+        if (d.tipo === "galeria" && q.pagina.galeria.length >= (q.pagina.tipo ? V.FOTOS_ESPECIAL : x[1].fotos)) falla("galeria_max");
         ruta = u.id + "/" + d.id + "/" + nombreArchivo(ext);
         return sb.storage.from("fotos").upload(ruta, d.archivo, { contentType: d.archivo.type, cacheControl: "31536000", upsert: false }).then(ok);
       }).then(function () {

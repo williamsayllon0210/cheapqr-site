@@ -119,7 +119,7 @@
     return d;
   }
 
-  function maxFotos() { return (!qr.pagina.tipo && cuenta && cuenta.fotos) || 12; }
+  function maxFotos() { return qr.pagina.tipo ? V.FOTOS_ESPECIAL : (cuenta && cuenta.fotos) || 12; }
   /** ¿Funciona este QR al escanearlo ahora mismo? */
   function vivo() { return qr.estado === "activo" && V.pagado(qr, cuenta); }
   function fechaHora(iso) {
