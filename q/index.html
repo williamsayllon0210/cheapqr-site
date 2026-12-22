@@ -71,7 +71,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   var sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey);
   var app = document.getElementById("app");
   var qs = new URLSearchParams(location.search);
-  var id = (qs.get("id") || "").toLowerCase();
+  var id = (qs.get("id") || (/^\?([a-z0-9]{4,16})(?=[=&]|$)/i.exec(location.search) || [])[1] || "").toLowerCase();
   var preview = qs.has("preview");
 
   var NAV_EN = !/^es\b/i.test(navigator.language || "");

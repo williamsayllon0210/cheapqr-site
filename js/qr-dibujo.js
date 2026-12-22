@@ -115,9 +115,9 @@
     });
   };
 
-  /** Imagen vertical para enviar o imprimir: título, nombre, el QR de verdad y el enlace escrito. */
-  V.tarjetaQR = function (texto, op, t) {
-    var W = 1080, H = 1350;
+  /** Imagen para enviar o imprimir: el QR de verdad y una línea que dice qué hacer. */
+  V.tarjetaQR = function (texto, op, pie) {
+    var W = 1080, H = 1080;
     return V.qrPNG(texto, op, 700).then(function (b) { return createImageBitmap(b); }).then(function (im) {
       var cv = document.createElement("canvas"), x = cv.getContext("2d");
       cv.width = W; cv.height = H;
@@ -130,13 +130,10 @@
       if (x.roundRect) x.roundRect(40, 40, W - 80, H - 80, 48); else x.rect(40, 40, W - 80, H - 80);
       x.fill();
       x.textAlign = "center";
-      linea(t.titulo, 150, 58, "800", "#1b1a24");
-      if (t.nombre) linea(t.nombre, 230, 46, "600", "#5b3df5");
-      x.fillStyle = op.fondo || "#ffffff"; x.fillRect(170, 280, 740, 740);
-      x.drawImage(im, 190, 300, 700, 700);
-      linea(t.pie, 1105, 38, "600", "#1b1a24");
-      linea(t.enlace, 1170, 32, "600", "#5b3df5");
-      linea("CheapQR", 1255, 30, "800", "#666377");
+      x.fillStyle = op.fondo || "#ffffff"; x.fillRect(170, 90, 740, 740);
+      x.drawImage(im, 190, 110, 700, 700);
+      linea(pie, 900, 38, "600", "#1b1a24");
+      linea("CheapQR", 980, 30, "800", "#666377");
       return new Promise(function (ok, mal) { cv.toBlob(function (b) { b ? ok(b) : mal(new Error("No se pudo crear la imagen.")); }, "image/png"); });
     });
   };

@@ -146,24 +146,18 @@
       '<p class="ayuda" style="margin-top:10px">' + precio + " al mes por este QR. Se renueva cada mes y puedes cancelar cuando quieras. A los 3 meses del último pago se borran sus datos.</p>";
   }
   /** Texto que acompaña al enlace, en el idioma de la presentación. */
+  function datosEnvio() { var p = qr.pagina; return window.ENVIO[p.tipo === "fiesta" ? p.evento : p.escena][p.idioma === "en" ? "en" : "es"]; }
   function textoEnvio() {
-    var p = qr.pagina, en = p.idioma === "en", n = p.tipo === "fiesta" && p.nombre ? p.nombre.trim() : "";
-    var t = p.tipo !== "fiesta" ? (en ? "I have a surprise for you 🎁 Tap to open it:" : "Tengo una sorpresa para ti 🎁 Toca para abrirla:") :
-      n ? (en ? "You're invited 🎉 " + n + ". Tap to open your invitation:" : "Tienes una invitación 🎉 " + n + ". Toca para abrirla:") :
-      (en ? "You're invited 🎉 Tap to open your invitation:" : "Tienes una invitación 🎉 Toca para abrirla:");
-    return t + " " + urlEnvio();
+    var d = datosEnvio(), n = qr.pagina.tipo === "fiesta" ? (qr.pagina.nombre || "").trim() : "";
+    return d[2] + " " + d[3] + (n ? " " + n : "") + "\n" + d[1] + " 👉 " + urlEnvio();
   }
-  /** Enlace para mensajes: abre lo mismo que el QR, pero WhatsApp y otros lo muestran como la imagen de un QR (carpeta v/). */
-  function urlEnvio() {
-    var p = qr.pagina;
-    return qr.url.replace("/q/?id=", "/v/" + (p.tipo === "fiesta" ? p.evento : p.escena) + "-" + (p.idioma === "en" ? "en" : "es") + ".html?id=");
-  }
+  /** Enlace para mensajes: abre lo mismo que el QR, se entiende al leerlo y llega como la imagen de un QR con su botón. */
+  function urlEnvio() { return qr.url.replace("/q/?id=", "/" + datosEnvio()[0] + "/?"); }
   function descargarTarjeta(b) {
     var p = qr.pagina, en = p.idioma === "en", enlace = navigator.clipboard ? navigator.clipboard.writeText(urlEnvio()).then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
     b.disabled = true;
     opcionesQR().then(function (op) {
-      return V.tarjetaQR(qr.url, op, { titulo: p.tipo === "fiesta" ? (en ? "You have an invitation" : "Tienes una invitación") : (en ? "You have a surprise" : "Tienes una sorpresa"),
-        nombre: (p.nombre || "").trim(), pie: en ? "Scan me with your phone camera" : "Escanéame con la cámara del celular", enlace: qr.url.replace(/^https?:\/\//, "") });
+      return V.tarjetaQR(qr.url, op, en ? "Scan me with your phone camera" : "Escanéame con la cámara del celular");
     }).then(function (im) {
       V.descargar(im, nombreArchivo("png").replace(/\.png$/, "-link.png"));
       return enlace;
