@@ -151,26 +151,49 @@
     var t = p.tipo !== "fiesta" ? (en ? "I have a surprise for you 🎁 Tap to open it:" : "Tengo una sorpresa para ti 🎁 Toca para abrirla:") :
       n ? (en ? "You're invited 🎉 " + n + ". Tap to open your invitation:" : "Tienes una invitación 🎉 " + n + ". Toca para abrirla:") :
       (en ? "You're invited 🎉 Tap to open your invitation:" : "Tienes una invitación 🎉 Toca para abrirla:");
-    return t + " " + qr.url;
+    return t + " " + urlEnvio();
+  }
+  /** Enlace para mensajes: abre lo mismo que el QR, pero WhatsApp y otros lo muestran como la imagen de un QR (carpeta v/). */
+  function urlEnvio() {
+    var p = qr.pagina;
+    return qr.url.replace("/q/?id=", "/v/" + (p.tipo === "fiesta" ? p.evento : p.escena) + "-" + (p.idioma === "en" ? "en" : "es") + ".html?id=");
+  }
+  function descargarTarjeta(b) {
+    var p = qr.pagina, en = p.idioma === "en", enlace = navigator.clipboard ? navigator.clipboard.writeText(urlEnvio()).then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
+    b.disabled = true;
+    opcionesQR().then(function (op) {
+      return V.tarjetaQR(qr.url, op, { titulo: p.tipo === "fiesta" ? (en ? "You have an invitation" : "Tienes una invitación") : (en ? "You have a surprise" : "Tienes una sorpresa"),
+        nombre: (p.nombre || "").trim(), pie: en ? "Scan me with your phone camera" : "Escanéame con la cámara del celular", enlace: qr.url.replace(/^https?:\/\//, "") });
+    }).then(function (im) {
+      V.descargar(im, nombreArchivo("png").replace(/\.png$/, "-link.png"));
+      return enlace;
+    }).then(function (ok) { V.aviso(ok ? "Imagen descargada y link copiado. Envíalos juntos en el mensaje." : "Imagen descargada. Copia también el link y envíalos juntos.", "ok"); })
+      .catch(function (e) { V.aviso(e.message, "bad"); }).then(function () { b.disabled = false; });
   }
   /** Enviar sin escanear: quien recibe el enlace lo toca y se abre lo mismo que con el QR. */
   function envio() {
     var otra = navigator.share || navigator.maxTouchPoints > 0;
-    return '<div class="envio"><b>Envíalo sin escanear</b><p class="ayuda">Manda el enlace por mensaje: lo tocan y se abre igual que con el QR.</p>' +
+    return '<div class="envio"><b>Envíalo por mensaje</b><p class="ayuda">Llega como la imagen de un QR. La tocan y se abre, sin escanear.</p>' +
       '<a class="btn btn-wa btn-block" data-enviar="wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(textoEnvio()) + '">Enviar por WhatsApp</a>' +
       '<div class="envio-2">' + (otra ? '<button class="btn btn-s btn-sm" type="button" data-enviar="otra">Mensaje u otra app</button>' : "") +
-      '<button class="btn btn-s btn-sm" type="button" data-enviar="copiar">Copiar enlace</button></div></div>';
+      '<button class="btn btn-s btn-sm" type="button" data-enviar="copiar">Copiar enlace</button></div>' +
+      '<div class="envio-2"><button class="btn btn-s btn-sm" type="button" data-enviar="imagen">Descargar imagen con link</button>' +
+      '<button class="btn btn-s btn-sm envio-i" type="button" data-enviar="info" aria-expanded="false" aria-label="Cómo funciona la imagen con link">!</button></div>' +
+      '<div class="envio-info hidden"><p><b>La imagen que se toca:</b> usa «Enviar por WhatsApp» o pega el link en un mensaje. Aparece la imagen de un QR y, al tocarla, se abre tu página.</p>' +
+      "<p><b>La imagen descargada:</b> se puede imprimir y escanear. Una foto sola no se puede tocar, por eso copiamos también el link: pégalo en el mismo mensaje.</p></div></div>";
   }
-  function copiarEnlace() {
-    (navigator.clipboard ? navigator.clipboard.writeText(qr.url) : Promise.reject()).then(function () { V.aviso("Enlace copiado.", "ok"); })
-      .catch(function () { V.aviso(qr.url); });
+  function copiarEnlace(u) {
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { V.aviso("Enlace copiado.", "ok"); })
+      .catch(function () { V.aviso(u); });
   }
   function enviar(e) {
     var b = e.target.closest("[data-enviar]");
     if (!b) return;
     // El nombre o el idioma pueden haber cambiado desde que se dibujó el botón.
     if (b.dataset.enviar === "wa") b.href = "https://wa.me/?text=" + encodeURIComponent(textoEnvio());
-    else if (b.dataset.enviar === "copiar") copiarEnlace();
+    else if (b.dataset.enviar === "copiar") copiarEnlace(urlEnvio());
+    else if (b.dataset.enviar === "imagen") descargarTarjeta(b);
+    else if (b.dataset.enviar === "info") b.setAttribute("aria-expanded", b.closest(".envio").querySelector(".envio-info").classList.toggle("hidden") ? "false" : "true");
     else if (navigator.share) navigator.share({ text: textoEnvio() }).catch(function () {});
     else location.href = "sms:?&body=" + encodeURIComponent(textoEnvio());
   }
@@ -453,7 +476,7 @@
       if (e.target.id === "encender" && nombreListo()) accionPlan("activar", e.target);
       if (e.target.id === "apagar") accionPlan("desactivar", e.target);
       if (e.target.id === "copiar") {
-        copiarEnlace();
+        copiarEnlace(qr.url);
       }
     });
     $("mp-ok").addEventListener("click", function () { pagar(this); });

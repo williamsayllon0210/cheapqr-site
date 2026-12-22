@@ -115,6 +115,32 @@
     });
   };
 
+  /** Imagen vertical para enviar o imprimir: título, nombre, el QR de verdad y el enlace escrito. */
+  V.tarjetaQR = function (texto, op, t) {
+    var W = 1080, H = 1350;
+    return V.qrPNG(texto, op, 700).then(function (b) { return createImageBitmap(b); }).then(function (im) {
+      var cv = document.createElement("canvas"), x = cv.getContext("2d");
+      cv.width = W; cv.height = H;
+      function linea(s, y, tam, peso, color) {
+        do { x.font = peso + " " + tam + 'px "Segoe UI",system-ui,-apple-system,Roboto,sans-serif'; tam -= 2; } while (x.measureText(s).width > W - 140 && tam > 22);
+        x.fillStyle = color; x.fillText(s, W / 2, y);
+      }
+      x.fillStyle = "#efecff"; x.fillRect(0, 0, W, H);
+      x.fillStyle = "#ffffff"; x.beginPath();
+      if (x.roundRect) x.roundRect(40, 40, W - 80, H - 80, 48); else x.rect(40, 40, W - 80, H - 80);
+      x.fill();
+      x.textAlign = "center";
+      linea(t.titulo, 150, 58, "800", "#1b1a24");
+      if (t.nombre) linea(t.nombre, 230, 46, "600", "#5b3df5");
+      x.fillStyle = op.fondo || "#ffffff"; x.fillRect(170, 280, 740, 740);
+      x.drawImage(im, 190, 300, 700, 700);
+      linea(t.pie, 1105, 38, "600", "#1b1a24");
+      linea(t.enlace, 1170, 32, "600", "#5b3df5");
+      linea("CheapQR", 1255, 30, "800", "#666377");
+      return new Promise(function (ok, mal) { cv.toBlob(function (b) { b ? ok(b) : mal(new Error("No se pudo crear la imagen.")); }, "image/png"); });
+    });
+  };
+
   /** Lee una imagen del servidor como dataURL (para incrustar el logo en el QR descargado). */
   V.aDataURL = function (url) {
     return fetch(url, { credentials: "same-origin" }).then(function (r) { return r.blob(); }).then(function (b) {
