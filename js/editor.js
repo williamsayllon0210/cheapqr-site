@@ -119,23 +119,48 @@
     return d;
   }
 
-  function maxFotos() { return (cuenta && cuenta.fotos) || 12; }
+  function maxFotos() { return (!qr.pagina.tipo && cuenta && cuenta.fotos) || 12; }
   /** ¿Funciona este QR al escanearlo ahora mismo? */
-  function vivo() { return qr.estado === "activo" && cuenta && cuenta.capacidad > 0; }
+  function vivo() { return qr.estado === "activo" && V.pagado(qr, cuenta); }
   function fechaHora(iso) {
     return new Date(iso).toLocaleString(window.CheapQR && window.CheapQR.lang === "en" ? "en-US" : "es", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   }
 
+  /** Tarjeta de estado de Festivos y Fiestas: cada QR se paga aparte, sin prueba ni planes. */
+  function estadoEspecial() {
+    var g = qr.pago || {}, pagado = V.pagado(qr), precio = V.usd(V.PRECIO_ESPECIAL), borra = V.fechaBorrado(qr);
+    function cab(t, ok) { return '<div class="fila-e"><strong>Estado</strong><span class="tag tag-' + (ok ? "ok" : "warn") + '">' + t + "</span></div>"; }
+    var renueva = '<p class="ayuda" style="margin-top:-6px"><b>' + (g.cancela ? "Cancelado: funciona hasta el " : "Se renueva el ") + V.fecha(g.hasta) + "</b></p>";
+    var gestion = '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-facturas">Facturas y tarjeta</button>' +
+      (g.cancela ? "" : '<button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-cancelar">Cancelar pago</button>') + "</div>";
+    if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + renueva + numeros() +
+      '<button class="btn btn-s btn-sm btn-block" type="button" id="copiar">Copiar enlace de mi página</button>' +
+      '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>' + gestion;
+    if (pagado) return cab("Apagado") + "<p>Este QR está pagado. Enciéndelo cuando quieras.</p>" + renueva +
+      '<button class="btn btn-p btn-lg btn-block" type="button" id="encender">Encender este QR</button>' + gestion;
+    var aviso = borra ? '<p class="ayuda"><b>Si no vuelves a pagar, sus datos se borrarán el ' + borra + "</b></p>" : "";
+    if (g.sub) return cab("Pausado") + "<p>No pudimos cobrar la renovación. Actualiza tu tarjeta y el mismo QR volverá a funcionar.</p>" + aviso +
+      '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-facturas">Actualizar mi tarjeta</button>';
+    return cab(borra ? "Pausado" : "Borrador") +
+      "<p>" + (borra ? "El pago de este QR terminó. Vuelve a pagar y funcionará el mismo QR impreso." : "Ahora solo tú puedes ver tu página. Al pagar, tu QR se enciende y puedes descargarlo y enviarlo.") + "</p>" + aviso +
+      '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-pagar">Pagar ' + precio + " y activar</button>" +
+      '<p class="ayuda" style="margin-top:10px">' + precio + " al mes por este QR. Se renueva cada mes y puedes cancelar cuando quieras. A los 3 meses del último pago se borran sus datos.</p>";
+  }
+  function numeros() {
+    return '<div class="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#faf9fd;border-radius:12px;padding:10px;text-align:center;margin-bottom:12px">' +
+      [[qr.escaneos.total, "escaneos"], [qr.escaneos.ultimos7, "7 días"], [qr.escaneos.hoy, "hoy"]].map(function (x) {
+        return "<div><b>" + x[0] + '</b><br><span style="font-size:12px;color:var(--mu)">' + x[1] + "</span></div>";
+      }).join("") + "</div>";
+  }
+
   function pintarEstado() {
     var e = $("estado"), c = cuenta || {}, libres = (c.capacidad || 0) - (c.usados || 0), h;
+    if (qr.pagina.tipo) { e.innerHTML = estadoEspecial(); return; }
     if (vivo()) {
       h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-ok">● Activo</span></div>' +
         '<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>' +
         (c.estado === "prueba" ? '<p class="ayuda" style="margin-top:-6px"><b>Prueba gratis: termina el ' + fechaHora(c.prueba_hasta) + "</b></p>" : "") +
-        '<div class="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#faf9fd;border-radius:12px;padding:10px;text-align:center;margin-bottom:12px">' +
-        "<div><b>" + qr.escaneos.total + '</b><br><span style="font-size:12px;color:var(--mu)">escaneos</span></div>' +
-        "<div><b>" + qr.escaneos.ultimos7 + '</b><br><span style="font-size:12px;color:var(--mu)">7 días</span></div>' +
-        "<div><b>" + qr.escaneos.hoy + '</b><br><span style="font-size:12px;color:var(--mu)">hoy</span></div></div>' +
+        numeros() +
         '<button class="btn btn-s btn-sm btn-block" type="button" id="copiar">Copiar enlace de mi página</button>' +
         (c.estado === "prueba" ? '<a class="btn btn-p btn-sm btn-block" style="margin-top:8px" href="planes.html">Elegir un plan</a>' : "") +
         '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>';
@@ -200,6 +225,7 @@
 
   /** Festivos y Fiestas usan su propio formulario; el resto del editor es el mismo. */
   function pintarEspecial() {
+    document.querySelectorAll("[data-especial]").forEach(function (x) { x.classList.remove("hidden"); });
     document.querySelectorAll("[data-negocio]").forEach(function (x) { x.classList.add("hidden"); });
     $("esp-caja").classList.remove("hidden"); $("esp-fotos").classList.remove("hidden");
     if (qr.pagina.tipo === "fiesta") { $("ir-invitados").href = "invitados.html?id=" + encodeURIComponent(ID); $("ir-invitados").classList.remove("hidden"); }
@@ -258,7 +284,8 @@
   }
   function descargar(tipo) {
     if (!vivo()) {
-      V.aviso("Primero enciende tu QR (prueba gratis o plan) para descargarlo.", "bad");
+      V.aviso(!qr.pagina.tipo ? "Primero enciende tu QR (prueba gratis o plan) para descargarlo." :
+        V.pagado(qr) ? "Primero enciende tu QR para descargarlo." : "Primero paga tu QR para descargarlo y enviarlo.", "bad");
       $("estado").scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
@@ -294,6 +321,33 @@
       if (alTerminar) alTerminar();
     }).catch(function (e) { V.aviso(e.message, "bad"); })
       .finally(function () { if (btn) btn.disabled = false; });
+  }
+  /** Lleva a la página segura de Stripe (pagar, tarjeta o cancelar) y vuelve a este editor. */
+  function irAStripe(accion, datos, btn) {
+    var texto = btn.textContent;
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Procesando…';
+    guardar().then(function () {
+      if (pendiente) throw new Error("No se pudo guardar");
+      return V.api(accion, Object.assign({ id: ID }, datos));
+    }).then(function (r) { location.href = r.url; })
+      .catch(function (e) { V.aviso(e.message, "bad"); btn.disabled = false; btn.textContent = texto; });
+  }
+  function volverDeStripe(estado) {
+    if (!estado || !qr.pagina.tipo) return;
+    history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(ID));
+    if (estado === "cancelado") { V.aviso("No se hizo ningún cobro.", "ok"); return; }
+    if (estado === "ok") V.aviso("¡Pago recibido! Encendiendo tu QR…", "ok");
+    var intentos = 0;
+    (function mirar() {
+      V.api("revisar").catch(function () {}).then(function () { return V.api("qr_get", { id: ID }); }).then(function (r) {
+        qr.estado = r.qr.estado; qr.pago = r.qr.pago; qr.escaneos = r.qr.escaneos;
+        pintarEstado(); dibujarQR(); refrescarVista();
+        if (estado !== "ok") return;
+        if (vivo()) { $("mp-form").classList.add("hidden"); $("mp-hecho").classList.remove("hidden"); V.abrir("m-pago"); return; }
+        if (++intentos < 6) setTimeout(mirar, 2500);
+        else V.aviso("Tu pago se está procesando. Recarga la página en un minuto.", "ok");
+      }).catch(function (e) { V.aviso(e.message, "bad"); });
+    })();
   }
   function pagar(btn) {
     btn.innerHTML = '<span class="spin"></span> Procesando…';
@@ -353,6 +407,9 @@
     $("recargar").addEventListener("click", function () { guardar().then(refrescarVista); });
     $("estado").addEventListener("click", function (e) {
       if (e.target.id === "probar") abrirPrueba();
+      if (e.target.id === "esp-pagar" && nombreListo()) irAStripe("pagar_especial", {}, e.target);
+      if (e.target.id === "esp-facturas") irAStripe("portal", {}, e.target);
+      if (e.target.id === "esp-cancelar") irAStripe("portal", { cancelar: true }, e.target);
       if (e.target.id === "encender" && nombreListo()) accionPlan("activar", e.target);
       if (e.target.id === "apagar") accionPlan("desactivar", e.target);
       if (e.target.id === "copiar") {
@@ -373,6 +430,7 @@
       var sinIdioma = !qr.pagina.idioma;
       if (sinIdioma) qr.pagina.idioma = (window.CheapQR && window.CheapQR.lang) || "en";
       pintarTodo(); eventos();
+      volverDeStripe(new URLSearchParams(location.search).get("pago"));
       if (sinIdioma) programar();
     }).catch(function (e) {
       if (e.status === 404) { V.aviso(e.message, "bad"); setTimeout(function () { location.replace("panel.html"); }, 1500); }

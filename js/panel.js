@@ -3,7 +3,7 @@
   "use strict";
   var V = window.VQR, esc = V.esc, aBorrar = null;
 
-  var cuenta = null;
+  var cuenta = null, soloEspecial = false;
   function fechaHora(iso) {
     return new Date(iso).toLocaleString(window.CheapQR && window.CheapQR.lang === "en" ? "en-US" : "es", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   }
@@ -12,6 +12,8 @@
     var b = document.getElementById("cuenta-banner"), c = cuenta;
     if (!c) return;
     var h = "", tipo = "ok";
+    // Quien solo tiene Festivos o Fiestas no usa planes ni prueba gratis.
+    if (soloEspecial && c.estado === "nueva") { b.innerHTML = ""; return; }
     if (c.estado === "activa") {
       h = "<p><strong>" + V.NOMBRE_PLAN[c.plan] + "</strong> · <span>" + V.NOMBRE_PERIODO[c.periodo] + "</span> · <span>" + (c.se_cancela ? "Cancelado: funciona hasta el " : "Se renueva el ") + V.fecha(c.vigente_hasta) + "</span></p>" +
         '<p><span>QR encendidos</span> <b>' + c.usados + "</b> <span>de</span> <b>" + c.capacidad + '</b> · <a href="planes.html">Gestionar plan</a></p>';
@@ -35,28 +37,31 @@
   }
 
   function tarjeta(q) {
-    var p = q.pagina, encendido = q.estado === "activo", vivo = encendido && cuenta && cuenta.capacidad > 0;
+    var p = q.pagina, encendido = q.estado === "activo", vivo = encendido && V.pagado(q, cuenta), borra = p.tipo && !V.pagado(q, cuenta) ? V.fechaBorrado(q) : "";
     var plus = cuenta && cuenta.estado === "activa" && cuenta.plan === "plus";
     var nombre = p.nombre || "QR sin nombre";
     return '<article class="item card" data-id="' + esc(q.id) + '">' +
       '<div class="arr"><div class="qr' + (vivo ? "" : " borr") + '" data-qr="' + esc(q.id) + '"></div><div style="min-width:0">' +
       (p.tipo ? '<p class="clase">' + (p.tipo === "fiesta" ? "Fiesta" : "Festivo") + "</p>" : "") + '<h3 data-no-tr>' + esc(nombre) + "</h3>" +
-      (vivo ? '<span class="tag tag-ok">● Activo</span>' : encendido ? '<span class="tag tag-warn">Pausado</span>' : '<span class="tag tag-warn">Apagado</span>') +
+      (vivo ? '<span class="tag tag-ok">● Activo</span>' : encendido || borra ? '<span class="tag tag-warn">Pausado</span>' : '<span class="tag tag-warn">Apagado</span>') +
       '<div class="url">' + esc(q.url.replace(/^https?:\/\//, "")) + "</div></div></div>" +
       (vivo || q.escaneos.total ? '<div class="stats"><div><b>' + q.escaneos.total + '</b><span>escaneos</span></div><div><b>' + q.escaneos.ultimos7 + '</b><span>últimos 7 días</span></div><div><b>' + q.escaneos.hoy + "</b><span>hoy</span></div></div>" +
         (plus ? grafico(q.escaneos.serie) : "")
-              : '<p style="margin:0;color:var(--mu);font-size:14px">' + (cuenta && cuenta.estado === "nueva" ? "Ábrelo en el editor para probarlo gratis 3 días." :
+              : '<p style="margin:0;color:var(--mu);font-size:14px">' + (p.tipo ? (V.pagado(q, cuenta) ? "Ábrelo en el editor para encenderlo." : "Ábrelo en el editor para pagarlo y encenderlo.") : cuenta && cuenta.estado === "nueva" ? "Ábrelo en el editor para probarlo gratis 3 días." :
                   cuenta && cuenta.estado === "activa" ? "Ábrelo en el editor para encenderlo con tu plan." : "Elige un plan para encenderlo.") + "</p>") +
+      (borra ? '<p style="margin:0;font-size:14px"><b>Si no vuelves a pagar, sus datos se borrarán el ' + borra + "</b></p>" : "") +
       '<div class="bt"><a class="btn btn-p btn-sm" href="editor.html?id=' + encodeURIComponent(q.id) + '">' + (vivo ? "Editar" : "Continuar") + "</a>" +
       '<a class="btn btn-s btn-sm" href="q/?id=' + encodeURIComponent(q.id) + '" target="_blank" rel="noopener">' + (vivo ? "Ver página" : "Vista previa") + "</a>" +
       (p.tipo === "fiesta" ? '<a class="btn btn-s btn-sm" href="invitados.html?id=' + encodeURIComponent(q.id) + '"><span>Invitados</span> <b data-inv="' + esc(q.id) + '"></b></a>' : "") +
-      '<button class="btn btn-g btn-sm" type="button" data-borrar="' + esc(q.id) + '" data-nombre="' + esc(nombre) + '" data-activo="' + (vivo ? 1 : 0) + '">Eliminar</button></div>' +
+      '<button class="btn btn-g btn-sm" type="button" data-borrar="' + esc(q.id) + '" data-nombre="' + esc(nombre) + '" data-activo="' + (vivo ? 1 : 0) + '" data-cobra="' + (q.pago && q.pago.sub ? 1 : 0) + '">Eliminar</button></div>' +
       "</article>";
   }
 
   function cargar() {
     return V.api("qr_lista").then(function (r) {
       var c = document.getElementById("contenido");
+      soloEspecial = r.qrs.length > 0 && r.qrs.every(function (q) { return q.pagina.tipo; });
+      banner();
       if (!r.qrs.length) {
         c.innerHTML = '<div class="vacio card"><div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 18h3v3h-3zM18 14h3v3h-3z"/></svg></div>' +
           "<h2>Crea tu primer QR</h2><p>Arma la página de tu negocio con fotos, redes y contacto. Es gratis hasta que decidas activarla.</p>" +
@@ -112,7 +117,9 @@
       var b = e.target.closest("[data-borrar]");
       if (!b) return;
       aBorrar = b.dataset.borrar;
-      document.getElementById("mb-txt").textContent = b.dataset.activo === "1"
+      document.getElementById("mb-txt").textContent = b.dataset.cobra === "1"
+        ? "Se cancelará el pago mensual de «" + b.dataset.nombre + "» y se borrará todo. El QR impreso dejará de funcionar y no se puede deshacer."
+        : b.dataset.activo === "1"
         ? "«" + b.dataset.nombre + "» está activo. Si lo eliminas, el QR impreso dejará de funcionar y no se puede deshacer."
         : "Se borrará «" + b.dataset.nombre + "» y sus fotos. No se puede deshacer.";
       V.abrir("m-borrar");

@@ -119,6 +119,9 @@
       [/invalid.*email|Unable to validate email/i, "Escribe un correo válido."],
       [/maximo/, "Has llegado al máximo de 50 QR por cuenta."],
       [/ya_activo/, "Este QR ya está activo. No hace falta pagar otra vez."],
+      [/falta_pago/, "Primero paga este QR para encenderlo."],
+      [/tipo_fijo/, "Este QR no se puede cambiar de tipo. Crea uno nuevo."],
+      [/pago_vivo/, "No pudimos cancelar el pago de este QR. Inténtalo de nuevo en un momento."],
       [/prueba_usada/, "Ya usaste tu prueba gratis. Elige un plan para seguir."],
       [/sin_lugar/, "Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro."],
       [/sin_plan/, "Primero elige un plan."],
@@ -156,9 +159,22 @@
       if (i === 0) hoy = n;
     }
     return { id: q.id, estado: q.estado, creado: q.creado, pagado: q.pagado, url: V.urlQR(q.id),
+      pago: q.especial ? { hasta: q.esp_hasta, sub: !!q.esp_sub, cancela: q.esp_cancela, ultimo: q.esp_ultimo_pago } : null,
       pagina: V.limpiarPagina(q.pagina), diseno: V.limpiarDiseno(q.diseno),
       escaneos: { total: q.escaneos || 0, hoy: hoy, ultimos7: u7, serie: serie } };
   }
+  /** ¿El pago de este QR está al día? Festivos y Fiestas pagan cada uno lo suyo; los demás usan el plan. */
+  V.pagado = function (q, cuenta) {
+    if (q.pagina.tipo) return !!(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date());
+    return !!cuenta && cuenta.capacidad > 0;
+  };
+  /** Los datos de un QR de Festivos o Fiestas se borran a los 3 meses del último pago. */
+  V.fechaBorrado = function (q) {
+    if (!q.pago || !q.pago.ultimo) return "";
+    var u = new Date(q.pago.ultimo), dia = u.getDate(), d = new Date(u);
+    d.setMonth(d.getMonth() + 3); if (d.getDate() !== dia) d.setDate(0);
+    return V.fecha(d.toISOString());
+  };
   function diasDe(ids) {
     if (!ids.length) return Promise.resolve([]);
     var desde = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
@@ -249,7 +265,10 @@
     },
     qr_borrar: function (d) {
       var u;
-      return usuario().then(function (x) { u = x; return sb.storage.from("fotos").list(u.id + "/" + d.id, { limit: 100 }); })
+      return usuario().then(function (x) { u = x; return cargarQR(d.id); }).then(function (q) {
+        // Si se sigue cobrando, primero se cancela el cobro; si eso falla, no se borra nada.
+        return q.pago && q.pago.sub ? cobro("soltar_especial", { qr: d.id }).catch(function () { falla("pago_vivo"); }) : null;
+      }).then(function () { return sb.storage.from("fotos").list(u.id + "/" + d.id, { limit: 100 }); })
         .then(function (r) {
           var arch = (r.data || []).map(function (f) { return u.id + "/" + d.id + "/" + f.name; });
           return arch.length ? sb.storage.from("fotos").remove(arch) : null;
@@ -262,7 +281,7 @@
       if (d.archivo.size > 5 * 1024 * 1024) falla("Payload too large");
       return usuario().then(function (x) { u = x; return Promise.all([cargarQR(d.id), sb.rpc("mi_cuenta").then(ok)]); }).then(function (x) {
         q = x[0];
-        if (d.tipo === "galeria" && q.pagina.galeria.length >= x[1].fotos) falla("galeria_max");
+        if (d.tipo === "galeria" && q.pagina.galeria.length >= (q.pagina.tipo ? 12 : x[1].fotos)) falla("galeria_max");
         ruta = u.id + "/" + d.id + "/" + nombreArchivo(ext);
         return sb.storage.from("fotos").upload(ruta, d.archivo, { contentType: d.archivo.type, cacheControl: "31536000", upsert: false }).then(ok);
       }).then(function () {
@@ -294,7 +313,8 @@
     cambiar: function (d) { return cobro("cambiar", d); },
     extra_mas: function () { return cobro("extra", { cambio: 1 }); },
     extra_menos: function () { return cobro("extra", { cambio: -1 }); },
-    portal: function () { return cobro("portal", {}); },
+    pagar_especial: function (d) { return cobro("pagar_especial", { qr: d.id }); },
+    portal: function (d) { return cobro("portal", d.id ? { qr: d.id, cancelar: !!d.cancelar } : {}); },
     revisar: function () { return cobro("revisar", {}); },
     suscribir: function (d) {
       if (V.COBROS !== "demo") falla("plan_invalido");
@@ -336,6 +356,7 @@
     normal: { incluidos: 1, fotos: 12, base: { mes: 9, trimestre: 20, anual: 60 }, extra: { mes: 7, trimestre: 15, anual: 42 } },
     plus:   { incluidos: 3, fotos: 30, base: { mes: 19, trimestre: 45, anual: 150 }, extra: { mes: 5, trimestre: 12, anual: 36 } }
   };
+  V.PRECIO_ESPECIAL = 9; // Festivos y Fiestas: al mes, por cada QR
   V.MESES = { mes: 1, trimestre: 3, anual: 12 };
   V.NOMBRE_PLAN = { normal: "Normal", plus: "Plus" };
   V.NOMBRE_PERIODO = { mes: "Mensual", trimestre: "Cada 3 meses", anual: "Anual" };
@@ -347,6 +368,7 @@
     var x = String(c || "").split(":");
     if (x[0] === "plan") return (en ? "" : "Plan ") + V.NOMBRE_PLAN[x[1]] + (en ? " plan" : "") + " · " + per[x[2]] +
       (+x[3] ? " · +" + x[3] + (en ? " extra QR" : " QR extra") : "") + (+x[4] ? (en ? " · credit " : " · descuento ") + V.usd(+x[4]) : "");
+    if (x[0] === "especial") return (x[1] === "fiesta" ? (en ? "Party QR code" : "QR de Fiesta") : (en ? "Holiday QR code" : "QR de Festivo")) + " · " + per.mes;
     if (x[0] === "extra") return en ? "Extra QR (rest of the period)" : "QR extra (lo que queda del periodo)";
     if (x[0] === "cambio") return en ? "Plan change or extra QR (prorated)" : "Cambio de plan o QR extra (proporcional)";
     return c || "QR";

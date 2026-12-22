@@ -43,6 +43,7 @@ Deno.serve(async (req) => {
       case "customer.subscription.deleted": {
         const o = ev.data.object as Stripe.Subscription;
         if (o.status === "incomplete") break; // aún sin pagar: no se activa nada
+        if (o.metadata?.qr) { await sincronizar(o); break; } // QR de Festivos o Fiestas: va aparte del plan
         const sub = ev.type === "customer.subscription.deleted" ? o : await traerSub(o.id);
         // Si se borra una suscripción vieja mientras hay otra viva, no se toca la cuenta.
         if (ev.type === "customer.subscription.deleted") {
@@ -71,7 +72,8 @@ Deno.serve(async (req) => {
           if (c.tipo === "extra") extras += it.quantity ?? 0;
         }
         let concepto = "pago";
-        if (plan) concepto = f.billing_reason === "subscription_update" ? `cambio:${plan}:${periodo}` : `plan:${plan}:${periodo}:${extras}:0`;
+        if (sub?.metadata?.qr) concepto = `especial:${sub.metadata.tipo}`;
+        else if (plan) concepto = f.billing_reason === "subscription_update" ? `cambio:${plan}:${periodo}` : `plan:${plan}:${periodo}:${extras}:0`;
         await admin.rpc("registrar_pago", {
           p_dueno: dueno, p_monto: f.amount_paid / 100, p_moneda: (f.currency || "usd").toUpperCase(),
           p_ref: f.id, p_modo: ev.livemode ? "real" : "prueba", p_concepto: concepto,
