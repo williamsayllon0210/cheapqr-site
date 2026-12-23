@@ -84,9 +84,24 @@
 
   /* ---------------- Escenas con imágenes (img/festivos) ---------------- */
   var IMG3 = ((document.currentScript && document.currentScript.src) || "js/x.js").replace(/js\/[^\/]*$/, "img/festivos/");
-  var FOTO3 = { regalo: "clasico", noel: "trineo" };
+  // Fondo de cada plantilla que tiene imágenes propias. Las que no estén aquí usan su dibujo.
+  var FOTO3 = {
+    regalo: { clasico: "regalo-fondo", baston: "regalo-fondo-vino", nordico: "regalo-fondo-azul", kraft: "regalo-fondo", dorado: "regalo-fondo-vino", lunares: "regalo-fondo-vino", redonda: "regalo-fondo-azul", bolsa: "regalo-fondo", cuadros: "regalo-fondo-azul", elegante: "regalo-fondo", rosa: "regalo-fondo-morado", saco: "regalo-fondo-azul" },
+    noel: { trineo: "noel-fondo", cohete: "noel-fondo", chimenea: "fondo-sala", casita: "fondo-polo", bola: "fondo-sala", buzon: "fondo-polo", sello: "noel-fondo", taller: "fondo-taller" },
+    nuevo: { reloj: "fondo-ciudad", brindis: "fondo-ciudad", champan: "fondo-ciudad", disco: "fondo-ciudad", globos: "fondo-ciudad", uvas: "fondo-ciudad", bengala: "fondo-ciudad", fiesta: "fondo-ciudad" }
+  };
   function im3(n, c) { return '<img class="' + c + '" src="' + IMG3 + n + '.webp" alt="" draggable="false">'; }
-  function es3(e, k) { var l = PLANTILLAS[e]; return !!FOTO3[e] && (k === FOTO3[e] || !l[k] && Object.keys(l)[0] === FOTO3[e]); }
+  function k3(e, k) { var l = PLANTILLAS[e] || {}; return l[k] ? k : Object.keys(l)[0]; }
+  // Los globos llevan el año en la imagen: si ya es otro, vuelve el dibujo, que lo calcula.
+  function es3(e, k) { k = k3(e, k); return !!(FOTO3[e] && FOTO3[e][k]) && (k !== "globos" || anoNuevo() === "2027"); }
+  function mini3(e, k) { k = k3(e, k); return im3("mini-" + e + (k === "clasico" || k === "trineo" ? "" : "-" + k), "mini3"); }
+  function arte3(e, k) {
+    k = k3(e, k);
+    if (k === "trineo") return '<div class="art trineo3">' + im3("noel-trineo", "") + "</div>";
+    if (e !== "regalo") return '<div class="art fig3"><i class="sombra3"></i>' + im3(e + "-" + k, "") + (k === "chimenea" ? '<i class="lumbre3"></i>' : "") + "</div>";
+    var f = k === "clasico" ? "" : "-" + k;
+    return '<div class="art caja3"><i class="sombra3"></i>' + (k === "saco" ? im3("regalo-abierto-saco", "abre3") + im3("regalo-caja-saco", "cierra3") : im3("regalo-caja" + f, "")) + '<i class="luz3"></i><i class="polvo3"></i>' + (k === "saco" || k === "bolsa" ? "" : im3("regalo-tapa" + f, "tapa3d")) + "</div>";
+  }
 
   /* ---------------- Dibujos ---------------- */
   function flor(x, y, s, c1, c2) {
@@ -314,7 +329,7 @@
   function plantilla(e, k) { var l = PLANTILLAS[e]; return l ? l[k] || l[Object.keys(l)[0]] : null; }
   function figura(t) { return '<svg class="art fig" viewBox="0 0 200 190" aria-hidden="true">' + t.fig() + "</svg>"; }
   /** Dibujo de una plantilla para el selector. */
-  function mini(e, k) { var t = plantilla(e, k), h; if (es3(e, k)) return im3("mini-" + e, "mini3"); if (e === "regalo") return caja(k); if (t.fig || t.mini) return figura({ fig: t.fig || t.mini }); h = SVG[e]; return h.slice(h.lastIndexOf("<svg")); }
+  function mini(e, k) { var t = plantilla(e, k), h; if (es3(e, k)) return mini3(e, k); if (e === "regalo") return caja(k); if (t.fig || t.mini) return figura({ fig: t.fig || t.mini }); h = SVG[e]; return h.slice(h.lastIndexOf("<svg")); }
   var DECO = {
     boda: '<svg class="deco" viewBox="0 0 320 128" aria-hidden="true">' + hojas() + hojas(true) + "</svg>",
     bautizo: '<svg class="deco" viewBox="0 0 320 170" fill="none" stroke="#2f6d99" stroke-width="2.4" aria-hidden="true"><path d="M160 42v62M138 62h44" stroke-width="5" stroke-linecap="round"/><ellipse cx="160" cy="134" rx="20" ry="6"/><ellipse cx="160" cy="134" rx="44" ry="13" opacity=".55"/><ellipse cx="160" cy="134" rx="70" ry="20" opacity=".25"/></svg>',
@@ -451,16 +466,16 @@
     var alAbrir;
     if (fest) {
       var d3 = es3(esc, p.caja);
-      if (d3) { s.classList.add("d3"); cv.insertAdjacentHTML("beforebegin", im3(esc + "-fondo", "fondo3")); }
+      if (d3) { s.classList.add("d3", "t-" + k3(esc, p.caja)); cv.insertAdjacentHTML("beforebegin", im3(FOTO3[esc][k3(esc, p.caja)], "fondo3")); }
       if (esc === "noel" && !d3 && plantilla(esc, p.caja).suelo) { s.classList.add("con-suelo"); s.appendChild(el("div", "suelo")); }
       var inn = el("div", "in"); s.appendChild(inn);
       var tit = el("div", esc === "padre" && !plantilla(esc, p.caja).fig ? "tapa-al" : "tit"); tit.appendChild(el("h2", "", tx[0])); if (nombre) tit.appendChild(el("p", "", T.para + nombre)); inn.appendChild(tit);
       var pl = plantilla(esc, p.caja);
       if (pl) s.style.background = "linear-gradient(" + pl.f + ")";
       if (pl && pl.fig) s.classList.add("fg", "f-" + (PLANTILLAS[esc][p.caja] ? p.caja : Object.keys(PLANTILLAS[esc])[0]));
-      if (pl && pl.esc) cv.insertAdjacentHTML("beforebegin", '<svg class="paisaje" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + pl.esc() + "</svg>");
-      if (pl && pl.ciudad) inn.insertAdjacentHTML("beforebegin", CIUDAD);
-      inn.insertAdjacentHTML("beforeend", d3 ? (esc === "regalo" ? '<div class="art caja3"><i class="sombra3"></i>' + im3("regalo-caja", "") + '<i class="luz3"></i><i class="polvo3"></i>' + im3("regalo-tapa", "tapa3d") + "</div>" : '<div class="art trineo3">' + im3("noel-trineo", "") + "</div>") : esc === "regalo" ? caja(p.caja) : pl && pl.fig ? figura(pl) : SVG[esc]);
+      if (pl && pl.esc && !d3) cv.insertAdjacentHTML("beforebegin", '<svg class="paisaje" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + pl.esc() + "</svg>");
+      if (pl && pl.ciudad && !d3) inn.insertAdjacentHTML("beforebegin", CIUDAD);
+      inn.insertAdjacentHTML("beforeend", d3 ? arte3(esc, p.caja) : esc === "regalo" ? caja(p.caja) : pl && pl.fig ? figura(pl) : SVG[esc]);
       if (esc === "nuevo") ["3", "2", "1"].forEach(function (n) { inn.appendChild(el("p", "num", n)); });
       var k = el("div", "tarj"); k.tabIndex = -1; if (pl) k.style.setProperty("--tn", pl.tn);
       if (d3 && esc === "noel") { var pg = el("div", "perga"); pg.style.borderImageSource = "url(" + IMG3 + "noel-carta.webp)"; pg.appendChild(k); inn.appendChild(pg); } else inn.appendChild(k);
@@ -472,7 +487,7 @@
         alAbrir = function (visto) {
           var x = Array.from(carta), i = 0;
           if (o.abierto || quieto) { mano.textContent = carta; return; }
-          relojes.push(setTimeout(function w() { mano.textContent = x.slice(0, ++i).join(""); if (i < x.length) { k.scrollTop = mano.offsetHeight - k.clientHeight + 40; relojes.push(setTimeout(w, 42)); } }, visto ? 500 : p.caja === "cohete" ? 3300 : d3 ? 4600 : pl.fig ? 2300 : 3700));
+          relojes.push(setTimeout(function w() { mano.textContent = x.slice(0, ++i).join(""); if (i < x.length) { k.scrollTop = mano.offsetHeight - k.clientHeight + 40; relojes.push(setTimeout(w, 42)); } }, visto ? 500 : d3 ? { trineo: 4600, cohete: 3800 }[k3(esc, p.caja)] || 2700 : p.caja === "cohete" ? 3300 : pl.fig ? 2300 : 3700));
         };
       } else {
         if (nombre) k.appendChild(el("h2", "", nombre));
@@ -484,7 +499,7 @@
         };
         if (esc === "nuevo") alAbrir = function () { relojes.push(setTimeout(function () { fin.push(particulas(cv, "fuegos")); }, o.abierto || quieto ? 0 : 2700)); };
       }
-      var modo = { regalo: "nieve", noel: "nieve", amor: "corazones", madre: "petalos" }[esc]; if (modo) fin.push(particulas(cv, modo));
+      var modo = { regalo: "nieve", noel: "nieve", amor: "corazones", madre: "petalos" }[esc]; if (modo) fin.push(particulas(cv, modo, d3 && /^(chimenea|bola|taller)$/.test(k3(esc, p.caja)) && ["#ffd98a66", "#ffe9b84d", "#ffc65c40"]));
       if (o.credito) s.appendChild(credito());
     } else {
       cv.style.zIndex = 4;
