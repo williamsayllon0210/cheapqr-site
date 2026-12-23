@@ -1,12 +1,13 @@
 // CheapQR — textos de los correos automáticos, en español e inglés.
-export type Tipo = "bienvenida" | "enciende" | "prueba_fin" | "prueba_vencio" | "recupera" | "gracias" | "empezada" | "sin_empezar";
+export type Tipo = "bienvenida" | "enciende" | "prueba_fin" | "prueba_vencio" | "recupera" | "gracias" | "empezada" | "sin_empezar" | "novedad";
 export type Idioma = "es" | "en";
-type Texto = { asunto: string; previo: string; titulo: string; parrafos: string[]; pasos?: string[]; boton: string; ruta: string; pie?: string };
+type Texto = { asunto: string; previo: string; titulo: string; parrafos: string[]; pasos?: string[]; boton: string; ruta: string; pie?: string;
+  fotos?: { cid: string; ruta: string; alt: string }[]; secciones?: { titulo: string; texto: string; boton: string; ruta: string; color: string }[] };
 
 export const SITIO = "https://cheapqr.online/";
 export const SOPORTE = "customservice@cheapqr.online";
 /** Estos llevan enlace de baja y dirección postal, y no salen a quien se dio de baja. */
-export const PROMO: Tipo[] = ["enciende", "prueba_fin", "prueba_vencio", "recupera", "empezada", "sin_empezar"];
+export const PROMO: Tipo[] = ["enciende", "prueba_fin", "prueba_vencio", "recupera", "empezada", "sin_empezar", "novedad"];
 export const TIPOS: Tipo[] = ["bienvenida", ...PROMO, "gracias"];
 
 const T: Record<Idioma, Record<Tipo, Texto>> = {
@@ -74,6 +75,17 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       ruta: "panel.html",
       pie: "No te pedimos tarjeta. ¿Tienes una duda? Responde a este correo y te ayudamos. Prefer English? Just reply to this email.",
     },
+    novedad: {
+      asunto: "Nuevo en CheapQR: un QR que se abre como regalo",
+      previo: "Conoce los QR para festivos y fiestas.",
+      titulo: "Conoce nuestros QR nuevos",
+      parrafos: ["Gracias por elegir CheapQR. Acabamos de agregar dos tipos de QR y queríamos mostrártelos."],
+      boton: "Ver los QR festivos",
+      ruta: "festivos.html",
+      pie: "Son aparte de los planes para negocios: $9 al mes por cada QR, sin prueba gratis, y cancelas cuando quieras. Lo armas gratis y pagas solo cuando quieras encenderlo.",
+      fotos: [{"cid": "qr-regalo-es", "ruta": "festivos.html", "alt": "Regalo de Navidad que se abre al escanear"}, {"cid": "qr-santa-es", "ruta": "festivos.html", "alt": "Carta de Santa"}, {"cid": "qr-invitacion-es", "ruta": "fiestas.html", "alt": "Invitación de boda"}],
+      secciones: [{"titulo": "Festivos", "texto": "Al escanearlo se abre un regalo con tu mensaje, tus fotos y música. Hay para Navidad, carta de Santa, Año Nuevo, San Valentín, Día de la Madre y Día del Padre. También puedes usar uno para agradecer a tus clientes esta temporada.", "boton": "Ver los QR festivos", "ruta": "festivos.html", "color": "#b3202c"}, {"titulo": "Fiestas", "texto": "Una invitación completa en un código para bodas, bautizos y cumpleaños. Tus invitados ven la fecha y el lugar, y te confirman si van.", "boton": "Ver las invitaciones", "ruta": "fiestas.html", "color": "#0f7a68"}],
+    },
   },
   en: {
     bienvenida: {
@@ -139,6 +151,17 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       ruta: "panel.html",
       pie: "No card needed. Have a question? Reply to this email and we'll help.",
     },
+    novedad: {
+      asunto: "New at CheapQR: a QR that opens like a gift",
+      previo: "Meet the holiday and party QR codes.",
+      titulo: "Meet our new QR codes",
+      parrafos: ["Thank you for choosing CheapQR. We just added two new kinds of QR codes, and we wanted to show them to you."],
+      boton: "See the holiday QR codes",
+      ruta: "festivos.html",
+      pie: "These are separate from the business plans: $9 a month for each QR code, with no free trial, and you can cancel anytime. You can build one for free and pay only when you want to turn it on.",
+      fotos: [{"cid": "qr-regalo", "ruta": "festivos.html", "alt": "Christmas gift that opens when scanned"}, {"cid": "qr-santa", "ruta": "festivos.html", "alt": "Letter from Santa"}, {"cid": "qr-invitacion", "ruta": "fiestas.html", "alt": "Wedding invitation"}],
+      secciones: [{"titulo": "Holidays", "texto": "They scan it and a gift opens with your message, your photos and music. There are scenes for Christmas, a letter from Santa, New Year, Valentine's Day, Mother's Day and Father's Day. You can also use one to thank your customers this season.", "boton": "See the holiday QR codes", "ruta": "festivos.html", "color": "#b3202c"}, {"titulo": "Parties", "texto": "A full invitation in one code for weddings, baptisms and birthdays. Your guests see the date and the place, get directions and tell you if they're coming.", "boton": "See the invitations", "ruta": "fiestas.html", "color": "#0f7a68"}],
+    },
   },
 };
 
@@ -155,6 +178,12 @@ export function armar(tipo: Tipo, idioma: Idioma, d: { nombre?: string | null; b
   const n = nombreSeguro(d.nombre), saludo = (es ? "Hola" : "Hi") + (n ? " " + n : "") + ",";
   const url = SITIO + t.ruta;
   const P = (x: string) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.55;color:#3c3a4a">${esc(x)}</p>`;
+  const cuerpoSecciones = (x: Texto) =>
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 22px"><tr>${(x.fotos ?? []).map((g) => `<td width="33%"><a href="${SITIO + g.ruta}"><img src="cid:${g.cid}" width="160" alt="${esc(g.alt)}" style="display:block;width:100%;height:auto;border:0"></a></td>`).join("")}</tr></table>` +
+    x.secciones!.map((z) => `<p style="margin:0 0 6px;font-size:18px;font-weight:700;color:#16142a">${esc(z.titulo)}</p>
+<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#3c3a4a">${esc(z.texto)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 8px"><tr><td style="background:${z.color};border-radius:10px"><a href="${SITIO + z.ruta}" style="display:inline-block;padding:14px 24px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${esc(z.boton)}</a></td></tr></table>
+<p style="margin:0 0 24px;font-size:14px"><a href="${SITIO + z.ruta}" style="color:${z.color}">${(SITIO + z.ruta).replace("https://", "")}</a></p>`).join("\n");
   const bajaTxt = es ? "Dejar de recibir estos correos" : "Unsubscribe from these emails";
   const motivo = es ? "Recibes este correo porque creaste una cuenta en CheapQR." : "You're getting this email because you created a CheapQR account.";
   const html = `<!DOCTYPE html>
@@ -167,13 +196,13 @@ export function armar(tipo: Tipo, idioma: Idioma, d: { nombre?: string | null; b
 <tr><td style="padding:24px 28px 30px">
 <h1 style="margin:0 0 18px;font-size:25px;line-height:1.25;color:#16142a">${esc(t.titulo)}</h1>
 ${P(saludo)}${t.parrafos.map(P).join("")}${t.pasos ? `<ol style="margin:0 0 20px;padding-left:22px;font-size:16px;line-height:1.7;color:#3c3a4a">${t.pasos.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px"><tr><td style="background:#5b3df5;border-radius:10px"><a href="${url}" style="display:inline-block;padding:14px 24px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${esc(t.boton)}</a></td></tr></table>
+${t.secciones ? cuerpoSecciones(t) : `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px"><tr><td style="background:#5b3df5;border-radius:10px"><a href="${url}" style="display:inline-block;padding:14px 24px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${esc(t.boton)}</a></td></tr></table>`}
 ${t.pie ? `<p style="margin:0;font-size:14px;line-height:1.5;color:#625f73">${esc(t.pie)}</p>` : ""}
 </td></tr></table>
 <p style="max-width:540px;margin:18px auto 0;font-size:12px;line-height:1.6;color:#6b6880">${motivo}<br>CheapQR · <a href="mailto:${SOPORTE}" style="color:#6b6880">${SOPORTE}</a>${promo && d.direccion ? `<br>${esc(d.direccion)}` : ""}${promo && d.baja ? `<br><a href="${esc(d.baja)}" style="color:#6b6880">${bajaTxt}</a>` : ""}</p>
 </td></tr></table></body></html>`;
   const texto = [t.titulo, "", saludo, "", ...t.parrafos.flatMap((x) => [x, ""]), ...(t.pasos ?? []).map((x, i) => `${i + 1}. ${x}`), ...(t.pasos ? [""] : []),
-    `${t.boton}: ${url}`, "", ...(t.pie ? [t.pie, ""] : []), "--", motivo, `CheapQR · ${SOPORTE}`,
+    ...(t.secciones ? t.secciones.flatMap((z) => [z.titulo, z.texto, `${z.boton}: ${SITIO + z.ruta}`, ""]) : [`${t.boton}: ${url}`, ""]), ...(t.pie ? [t.pie, ""] : []), "--", motivo, `CheapQR · ${SOPORTE}`,
     ...(promo && d.direccion ? [d.direccion] : []), ...(promo && d.baja ? [`${bajaTxt}: ${d.baja}`] : [])].join("\n");
-  return { asunto: t.asunto, html, texto };
+  return { asunto: t.asunto, html, texto, fotos: (t.fotos ?? []).map((g) => g.cid) };
 }

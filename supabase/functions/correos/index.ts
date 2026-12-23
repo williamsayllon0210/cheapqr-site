@@ -4,6 +4,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { claveServidor } from "../_shared/clave.ts";
 import { armar, type Idioma, PROMO, SITIO, SOPORTE, type Tipo, TIPOS } from "./plantillas.ts";
+import { FOTOS } from "./fotos.ts";
 
 const URL_BASE = Deno.env.get("SUPABASE_URL")!;
 const admin = createClient(URL_BASE, claveServidor(), { auth: { persistSession: false } });
@@ -25,7 +26,8 @@ async function enviar(f: Fila, llave: string, marca = "") {
     method: "POST",
     // Con la misma llave, Resend no envía dos veces aunque se repita el intento.
     headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json", "Idempotency-Key": llave },
-    body: JSON.stringify({ from: `CheapQR <${SOPORTE}>`, to: [f.email], reply_to: SOPORTE, subject: marca + c.asunto, html: c.html, text: c.texto, headers }),
+    body: JSON.stringify({ from: `CheapQR <${SOPORTE}>`, to: [f.email], reply_to: SOPORTE, subject: marca + c.asunto, html: c.html, text: c.texto, headers,
+      attachments: c.fotos.length ? c.fotos.map((n) => ({ filename: `${n}.jpg`, content: FOTOS[n], content_type: "image/jpeg", content_id: n })) : undefined }),
   });
   if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 300)}`);
 }
@@ -51,6 +53,11 @@ Deno.serve(async (req) => {
 
     // Muestras: manda los 6 correos en los 2 idiomas a una sola dirección. No toca a ningún cliente.
     if (typeof d.muestras === "string") {
+      // Con "tipo" manda solo esa muestra, en un idioma.
+      if (TIPOS.includes(d.tipo)) {
+        await enviar({ id: 0, tipo: d.tipo, email: d.muestras, nombre: d.nombre ?? null, idioma: d.idioma === "en" ? "en" : "es", token: crypto.randomUUID(), direccion: d.direccion ?? null }, crypto.randomUUID(), "[Muestra] ");
+        return json({ ok: true, muestras: 1 });
+      }
       let n = 0;
       for (const idioma of ["es", "en"] as Idioma[]) for (const tipo of TIPOS) {
         await enviar({ id: 0, tipo, email: d.muestras, nombre: null, idioma, token: crypto.randomUUID(), direccion: d.direccion ?? null }, crypto.randomUUID(), idioma === "es" ? "[Muestra] " : "[Sample] ");
