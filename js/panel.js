@@ -42,7 +42,7 @@
     var nombre = p.nombre || "QR sin nombre";
     return '<article class="item card" data-id="' + esc(q.id) + '">' +
       '<div class="arr"><div class="qr' + (vivo ? "" : " borr") + '" data-qr="' + esc(q.id) + '"></div><div style="min-width:0">' +
-      (p.tipo ? '<p class="clase">' + (p.tipo === "fiesta" ? "Fiesta" : "Festivo") + "</p>" : "") + '<h3 data-no-tr>' + esc(nombre) + "</h3>" +
+      (p.tipo ? '<p class="clase">' + (p.tipo === "cobro" ? "Cobrar" : p.tipo === "fiesta" ? "Fiesta" : "Festivo") + "</p>" : "") + '<h3 data-no-tr>' + esc(nombre) + "</h3>" +
       (vivo ? '<span class="tag tag-ok">● Activo</span>' : encendido || borra ? '<span class="tag tag-warn">Pausado</span>' : '<span class="tag tag-warn">Apagado</span>') +
       '<div class="url">' + esc(q.url.replace(/^https?:\/\//, "")) + "</div></div></div>" +
       (vivo || q.escaneos.total ? '<div class="stats"><div><b>' + q.escaneos.total + '</b><span>escaneos</span></div><div><b>' + q.escaneos.ultimos7 + '</b><span>últimos 7 días</span></div><div><b>' + q.escaneos.hoy + "</b><span>hoy</span></div></div>" +
@@ -53,6 +53,7 @@
       '<div class="bt"><a class="btn btn-p btn-sm" href="editor.html?id=' + encodeURIComponent(q.id) + '">' + (vivo ? "Editar" : "Continuar") + "</a>" +
       '<a class="btn btn-s btn-sm" href="q/?id=' + encodeURIComponent(q.id) + '" target="_blank" rel="noopener">' + (vivo ? "Ver página" : "Vista previa") + "</a>" +
       (p.tipo === "fiesta" ? '<a class="btn btn-s btn-sm" href="invitados.html?id=' + encodeURIComponent(q.id) + '"><span>Invitados</span> <b data-inv="' + esc(q.id) + '"></b></a>' : "") +
+      (p.tipo === "cobro" ? '<a class="btn btn-s btn-sm" href="cobros.html?id=' + encodeURIComponent(q.id) + '">Ver pagos</a>' : "") +
       '<button class="btn btn-g btn-sm" type="button" data-borrar="' + esc(q.id) + '" data-nombre="' + esc(nombre) + '" data-activo="' + (vivo ? 1 : 0) + '" data-cobra="' + (q.pago && q.pago.sub ? 1 : 0) + '">Eliminar</button></div>' +
       "</article>";
   }
@@ -96,6 +97,7 @@
     var t = btn.dataset.nuevo, id = (window.CheapQR && window.CheapQR.lang) || "en";
     (t === "festivo" ? V.crearEspecial({ tipo: t, idioma: id, escena: "regalo", musica: "jingle" }) :
       t === "fiesta" ? V.crearEspecial({ tipo: t, idioma: id, evento: "boda", musica: "novia", confirmar: true }) :
+      t === "cobro" ? V.crearEspecial({ tipo: t, idioma: id, moneda: "USD", modo: "libre", propina: true, color: "#1f4e9e" }) :
       V.api("qr_crear").then(function (r) { return r.id; })).then(function (r) { location.href = "editor.html?id=" + encodeURIComponent(r); })
       .catch(function (e) { V.aviso(e.message, "bad"); btn.disabled = false; });
   }

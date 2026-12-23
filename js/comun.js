@@ -80,6 +80,7 @@
       redes: {}, galeria: [], enlaces: [], video: videoUrl(p.video)
     };
     if (p.tipo === "festivo" || p.tipo === "fiesta") especial(out, p);
+    if (p.tipo === "cobro") cobrar(out, p);
     V.REDES.forEach(function (k) { out.redes[k] = urlRed(k, r[k]); });
     (Array.isArray(p.galeria) ? p.galeria : []).forEach(function (g) {
       if (g && ruta(g.img) && out.galeria.length < 30) out.galeria.push({ img: g.img, titulo: texto(g.titulo, 100) });
@@ -103,6 +104,15 @@
     out.lugar = texto(p.lugar, 100); out.regalos = urlSegura(p.regalos); out.confirmar = p.confirmar === true;
     out.programa = (Array.isArray(p.programa) ? p.programa : []).slice(0, 12).map(function (x) { return { hora: hora(x && x.hora), texto: texto(x && x.texto, 120) }; })
       .filter(function (x) { return x.texto; });
+  }
+  /** Campos propios de los QR para cobrar. Importes en céntimos. */
+  function cobrar(out, p) {
+    out.tipo = "cobro"; out.moneda = ["USD", "MXN", "EUR", "BRL", "CAD", "GBP"].indexOf(p.moneda) >= 0 ? p.moneda : "USD";
+    out.modo = p.modo === "fijo" ? "fijo" : "libre"; out.propina = p.propina === true;
+    var min = out.moneda === "MXN" ? 1000 : 100, pc = (Array.isArray(p.porcentajes) ? p.porcentajes : []).filter(function (n) { return n > 0 && n < 100 && n % 1 === 0; }).slice(0, 3);
+    out.porcentajes = pc.length === 3 ? pc : [10, 15, 20];
+    out.precios = (Array.isArray(p.precios) ? p.precios : []).map(function (x) { return { que: texto(x && x.que, 40), c: Math.round(x && x.c) || 0 }; })
+      .filter(function (x) { return x.que && x.c >= min; }).slice(0, 10);
   }
   V.limpiarDiseno = function (d) {
     d = d || {};
@@ -134,6 +144,10 @@
       [/plan_invalido/, "Ese plan no existe."],
       [/ya_suscrito/, "Ya tienes un plan activo. Cámbialo desde esta misma página."],
       [/sin_extras/, "No tienes QR extra para quitar."],
+      [/sin_conectar/, "Primero conecta tu cuenta para cobrar."],
+      [/sin_precios/, "Añade al menos un precio, o deja que tu cliente escriba el monto."],
+      [/falta_pais/, "Elige el país de tu negocio."],
+      [/conectar_error/, "No pudimos abrir Stripe. Inténtalo de nuevo en un momento."],
       [/tarjeta/, "Tu tarjeta fue rechazada. Actualízala en «Facturas, tarjeta o cancelar» e inténtalo de nuevo."],
       [/lectura_max/, "Hoy ya preparaste la voz muchas veces. Inténtalo mañana."],
       [/lectura_pago/, "Ya probaste la voz varias veces. Paga este QR para seguir cambiándola."],
@@ -341,6 +355,13 @@
     extra_menos: function () { return cobro("extra", { cambio: -1 }); },
     pagar_especial: function (d) { return cobro("pagar_especial", { qr: d.id }); },
     portal: function (d) { return cobro("portal", d.id ? { qr: d.id, cancelar: !!d.cancelar } : {}); },
+    /* QR para cobrar: la cuenta de Stripe del negocio y lo que le han pagado. */
+    cobro_estado: function () { return cobro("estado", {}, "cobrar"); },
+    conectar: function (d) { return cobro("conectar", { qr: d.id, pais: d.pais }, "cobrar"); },
+    cobros: function (d) {
+      return usuario().then(function () { return sb.from("cobros").select("id,monto,propina,devuelto,moneda,concepto,nota,fecha").eq("qr", d.id).order("fecha", { ascending: false }).limit(1000).then(ok); })
+        .then(function (r) { return { ok: true, cobros: r }; });
+    },
     revisar: function () { return cobro("revisar", {}); },
     suscribir: function (d) {
       if (V.COBROS !== "demo") falla("plan_invalido");
@@ -354,10 +375,10 @@
   };
 
   /** Llama al servidor de cobros (Supabase) con la sesión del cliente. */
-  function cobro(accion, datos) {
+  function cobro(accion, datos, funcion) {
     return usuario().then(function () {
       var cuerpo = Object.assign({ accion: accion, volver: V.base() + "planes.html", idioma: (window.CheapQR && window.CheapQR.lang) || "en" }, datos || {});
-      return sb.functions.invoke("pagos", { body: cuerpo });
+      return sb.functions.invoke(funcion || "pagos", { body: cuerpo });
     }).then(function (r) {
       if (!r.error) { if (r.data && r.data.error) falla(r.data.error); return r.data; }
       var resp = r.error.context;
@@ -404,7 +425,7 @@
     var x = String(c || "").split(":");
     if (x[0] === "plan") return (en ? "" : "Plan ") + V.NOMBRE_PLAN[x[1]] + (en ? " plan" : "") + " · " + per[x[2]] +
       (+x[3] ? " · +" + x[3] + (en ? " extra QR" : " QR extra") : "") + (+x[4] ? (en ? " · credit " : " · descuento ") + V.usd(+x[4]) : "");
-    if (x[0] === "especial") return (x[1] === "fiesta" ? (en ? "Party QR code" : "QR de Fiesta") : (en ? "Holiday QR code" : "QR de Festivo")) + " · " + per.mes;
+    if (x[0] === "especial") return (x[1] === "cobro" ? (en ? "Payment QR code" : "QR para cobrar") : x[1] === "fiesta" ? (en ? "Party QR code" : "QR de Fiesta") : (en ? "Holiday QR code" : "QR de Festivo")) + " · " + per.mes;
     if (x[0] === "extra") return en ? "Extra QR (rest of the period)" : "QR extra (lo que queda del periodo)";
     if (x[0] === "cambio") return en ? "Plan change or extra QR (prorated)" : "Cambio de plan o QR extra (proporcional)";
     return c || "QR";
@@ -429,7 +450,7 @@
   V.sacarBorrador = function () {
     try {
       var b = JSON.parse(localStorage.getItem(BORRADOR)); localStorage.removeItem(BORRADOR);
-      return b && Date.now() - b.t < 7 * 864e5 && b.p && /^(festivo|fiesta)$/.test(b.p.tipo) ? b.p : null;
+      return b && Date.now() - b.t < 7 * 864e5 && b.p && /^(festivo|fiesta|cobro)$/.test(b.p.tipo) ? b.p : null;
     } catch (e) { return null; }
   };
   V.subir = function (id, tipo, archivo) { return V.api("subir", { id: id, tipo: tipo, archivo: archivo }); };

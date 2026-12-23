@@ -58,14 +58,15 @@ export async function precio(tipo: "base" | "extra", plan: Plan, periodo: Period
   return p.id;
 }
 
-/** Precio propio de cada QR de Festivos o Fiestas: $9 al mes. No forma parte de ningún plan. */
-export async function precioEspecial(): Promise<string> {
-  const k = "cheapqr_especial_mes";
+/** Precio propio de cada QR de Festivos, Fiestas o Cobrar: $9 al mes. No forma parte de ningún plan. */
+export async function precioEspecial(tipo: string): Promise<string> {
+  const cobro = tipo === "cobro", k = cobro ? "cheapqr_cobro_mes" : "cheapqr_especial_mes";
   const hay = await stripe.prices.list({ lookup_keys: [k], active: true, limit: 1 });
   if (hay.data[0]) return hay.data[0].id;
   const p = await stripe.prices.create({
     currency: "usd", unit_amount: 900, recurring: { interval: "month", interval_count: 1 }, lookup_key: k,
-    nickname: "QR de Festivos o Fiestas — mensual", product_data: { name: "CheapQR Festivos y Fiestas" }, tax_behavior: "exclusive",
+    nickname: cobro ? "QR para cobrar — mensual" : "QR de Festivos o Fiestas — mensual",
+    product_data: { name: cobro ? "CheapQR Cobrar" : "CheapQR Festivos y Fiestas" }, tax_behavior: "exclusive",
   });
   return p.id;
 }

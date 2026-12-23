@@ -6,7 +6,7 @@
   var ID = new URLSearchParams(location.search).get("id") || "";
   var qr = null, cuenta = null;
   var tGuardar = null, guardando = null, pendiente = false, tVista = null;
-  var logoCache = {}, F = null; // F: formulario de Festivos y Fiestas
+  var logoCache = {}, conexion = null, F = null; // F: formulario de Festivos y Fiestas
 
   var PALETA = ["#5b3df5", "#0f766e", "#2563eb", "#db2777", "#dc2626", "#ea580c", "#ca8a04", "#16a34a", "#111827", "#7c3aed"];
   var REDES = [
@@ -140,15 +140,17 @@
     var aviso = borra ? '<p class="ayuda"><b>Si no vuelves a pagar, sus datos se borrarán el ' + borra + "</b></p>" : "";
     if (g.sub) return cab("Pausado") + "<p>No pudimos cobrar la renovación. Actualiza tu tarjeta y el mismo QR volverá a funcionar.</p>" + aviso +
       '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-facturas">Actualizar mi tarjeta</button>';
+    var falta = qr.pagina.tipo === "cobro" && !(conexion && conexion.lista);
     return cab(borra ? "Pausado" : "Borrador") +
       "<p>" + (borra ? "El pago de este QR terminó. Vuelve a pagar y funcionará el mismo QR impreso." : "Ahora solo tú puedes ver tu página. Al pagar, tu QR se enciende y puedes descargarlo y enviarlo.") + "</p>" + aviso +
-      '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-pagar">Pagar ' + precio + " y activar</button>" +
+      '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-pagar"' + (falta ? " disabled" : "") + ">Pagar " + precio + " y activar</button>" +
+      (falta ? '<p class="ayuda"><b>Primero conecta tu cuenta para cobrar.</b></p>' : "") +
       '<p class="ayuda" style="margin-top:10px">' + precio + " al mes por este QR. Se renueva cada mes y puedes cancelar cuando quieras. A los 3 meses del último pago se borran sus datos.</p>";
   }
   /** Se envía solo el enlace, sin texto: la tarjeta ya dice qué es y así no se repite. */
   function datosEnvio() { var p = qr.pagina; return window.ENVIO[p.tipo === "fiesta" ? p.evento : p.escena][p.idioma === "en" ? "en" : "es"]; }
   /** Enlace para mensajes: abre lo mismo que el QR, se entiende al leerlo y llega como la imagen de un QR con su botón. */
-  function urlEnvio() { return qr.url.replace("/q/?id=", "/" + datosEnvio()[0] + "/?"); }
+  function urlEnvio() { if (qr.pagina.tipo === "cobro") return qr.url; return qr.url.replace("/q/?id=", "/" + datosEnvio()[0] + "/?"); }
   /** Compartir sin escanear: quien recibe el enlace lo toca y se abre lo mismo que con el QR. */
   function envio() {
     return '<button class="btn btn-p btn-block" type="button" data-enviar><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="5.500" r="2.500"/><circle cx="18" cy="18.500" r="2.500"/><path d="M8.300 10.800l7.400-4M8.300 13.200l7.400 4"/></svg> Compartir</button>';
@@ -246,6 +248,7 @@
 
   /** Solo los dibujos de la ocasión elegida. Si el que tenía no va con ella, pasa al primero de la nueva. */
   function pintarCentros() {
+    if (qr.pagina.tipo === "cobro") { document.querySelector(".centro").classList.add("hidden"); return; }
     var l = V.DIBUJOS_DE[qr.pagina.tipo === "fiesta" ? qr.pagina.evento : qr.pagina.escena] || [];
     if (qr.diseno.centro && l.indexOf(qr.diseno.centro) < 0) qr.diseno.centro = l[0] || "";
     $("centros").innerHTML = '<button type="button" data-c="">Ninguno</button>' + l.map(function (k) {
@@ -254,11 +257,47 @@
   }
 
   /** Festivos y Fiestas usan su propio formulario; el resto del editor es el mismo. */
+  /** Paso previo del QR para cobrar: la cuenta de Stripe propia del negocio. */
+  function pintarConexion() {
+    var c = conexion, h, x = $("conexion"); if (qr.pagina.tipo !== "cobro") return;
+    x.classList.remove("hidden");
+    function cab(t, ok) { return '<div class="fila-e"><strong>Tu cuenta para cobrar</strong>' + (t ? '<span class="tag tag-' + (ok ? "ok" : "warn") + '">' + t + "</span>" : "") + "</div>"; }
+    if (!c) h = cab("") + '<p><span class="spin"></span></p>';
+    else if (c.error) h = cab("") + "<p>No pudimos revisar tu cuenta.</p>" + '<button class="btn btn-s btn-sm btn-block" type="button" id="cx-otra">Reintentar</button>';
+    else if (c.lista) h = cab("Lista", 1) + "<p>Lo que te paguen llega a tu cuenta de Stripe, y de ahí a tu banco.</p>" + '<a class="btn btn-s btn-sm btn-block" href="https://dashboard.stripe.com/" target="_blank" rel="noopener">Abrir mi Stripe</a>';
+    else if (c.detalles) h = cab("En revisión") + "<p>Stripe está revisando tus datos o necesita alguno más. Ábrelo para ver si te falta algo.</p>" +
+      '<button class="btn btn-p btn-block" type="button" id="cx-ir">Continuar en Stripe</button><button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="cx-otra">Revisar otra vez</button>';
+    else {
+      var nom; try { nom = new Intl.DisplayNames([V.lang === "en" ? "en" : "es"], { type: "region" }); } catch (e) { nom = { of: function (k) { return k; } }; }
+      h = cab(c.conectada ? "Sin terminar" : "") + "<p>El dinero va directo a ti. Stripe te pide tus datos y tu banco una sola vez; CheapQR no los ve.</p>" +
+        '<div class="campo"><label class="f" for="cx-pais">País de tu negocio</label><select class="inp" id="cx-pais"><option value="">Elige tu país</option>' + ["US", "MX", "ES", "CA", "GB", "BR", "PT", "FR", "IT", "DE"].map(function (k) {
+          return '<option value="' + k + '"' + (k === c.pais ? " selected" : "") + " data-no-tr>" + esc(nom.of(k)) + "</option>"; }).join("") + "</select></div>" +
+        '<button class="btn btn-p btn-lg btn-block" type="button" id="cx-ir">' + (c.conectada ? "Continuar en Stripe" : "Conectar mi cuenta para cobrar") + "</button>" +
+        '<p class="ayuda" style="margin-top:10px">Stripe cobra su propia comisión por cada pago. CheapQR no cobra ninguna.</p>';
+    }
+    x.innerHTML = h;
+  }
+  function mirarConexion() {
+    conexion = null; pintarConexion();
+    return V.api("cobro_estado").catch(function () { return { error: true }; }).then(function (r) { conexion = r; pintarConexion(); pintarEstado(); });
+  }
+
+  function pintarCobro() {
+    $("caja-fotos").classList.add("hidden"); $("caja-logo").classList.remove("hidden");
+    $("ir-cobros").href = "cobros.html?id=" + encodeURIComponent(ID); $("ir-cobros").classList.remove("hidden");
+    window.Cobro.formulario($("especial"), qr.pagina, function () { titulo(); programar(); });
+    var d = document.createElement("div"), l = document.createElement("span"); d.className = "campo"; l.className = "f-t"; l.textContent = "Logo";
+    d.appendChild(l); d.appendChild($("zona-logo")); $("especial").querySelector(".grupo").appendChild(d);
+    F = { enfocar: function () { $("cb-nombre").focus(); } };
+    mirarConexion();
+  }
   function pintarEspecial() {
     document.querySelectorAll("[data-especial]").forEach(function (x) { x.classList.remove("hidden"); });
     document.querySelectorAll("[data-negocio]").forEach(function (x) { x.classList.add("hidden"); });
     pintarCentros();
-    $("esp-caja").classList.remove("hidden"); $("esp-fotos").classList.remove("hidden");
+    $("esp-caja").classList.remove("hidden");
+    if (qr.pagina.tipo === "cobro") return pintarCobro();
+    $("esp-fotos").classList.remove("hidden");
     if (qr.pagina.tipo === "fiesta") { $("ir-invitados").href = "invitados.html?id=" + encodeURIComponent(ID); $("ir-invitados").classList.remove("hidden"); }
     if (qr.pagina.tipo === "festivo") $("esp-cine").classList.remove("hidden");
     F = window.Formulario($("especial"), qr.pagina, { editor: true, lectura: function (caja) {
@@ -454,6 +493,12 @@
         copiarEnlace(qr.url, "Enlace copiado.");
       }
     });
+    $("conexion").addEventListener("click", function (e) {
+      if (e.target.id === "cx-otra") mirarConexion();
+      if (e.target.id !== "cx-ir") return;
+      var s = $("cx-pais"); if (s && !s.value) { V.aviso("Elige el país de tu negocio.", "bad"); s.focus(); return; }
+      irAStripe("conectar", { pais: s ? s.value : conexion.pais }, e.target);
+    });
     $("mp-ok").addEventListener("click", function () { pagar(this); });
     document.addEventListener("click", enviar);
     $("mp-dl").addEventListener("click", function () { descargar("png"); });
@@ -469,6 +514,7 @@
       if (sinIdioma) qr.pagina.idioma = (window.CheapQR && window.CheapQR.lang) || "en";
       pintarTodo(); eventos();
       volverDeStripe(new URLSearchParams(location.search).get("pago"));
+      if (/[?&]cobro=/.test(location.search)) history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(ID));
       if (sinIdioma) programar();
     }).catch(function (e) {
       if (e.status === 404) { V.aviso(e.message, "bad"); setTimeout(function () { location.replace("panel.html"); }, 1500); }

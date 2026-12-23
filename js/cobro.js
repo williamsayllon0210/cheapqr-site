@@ -4,12 +4,13 @@
   "use strict";
   var MONEDAS = { USD: "Dólar (USD)", MXN: "Peso mexicano (MXN)", EUR: "Euro (EUR)", BRL: "Real (BRL)", CAD: "Dólar canadiense (CAD)", GBP: "Libra (GBP)" };
   var COLORES = ["#1f4e9e", "#0f7a6c", "#b4232f", "#7a3e9d", "#9a5a12", "#22252e"];
-  var MIN = 100, MAX = 1000000;
+  // Mínimo y máximo por pago, iguales que en el servidor (_shared/cobros.ts).
+  var LIM = { MXN: [1000, 20000000], BRL: [100, 5000000] };
   var TX = {
     es: { pagar: "Pagar", solo: "Solo propina", cuanto: "¿Cuánto vas a pagar?", elige: "Elige qué vas a pagar", nota: "Mesa o factura (opcional)", propina: "¿Quieres dejar propina?", dejas: "¿Cuánta propina quieres dejar?",
-      sin: "Sin propina", otra: "Otra", otraM: "Otra cantidad", total: "Total", incl: "Incluye # de propina", boton: "Pagar #", botonP: "Dejar # de propina", seguro: "Pago seguro con Stripe", listo: "Pago recibido", gracias: "¡Gracias por tu propina!", para: "Para", otro: "Hacer otro pago", muestra: "Es una muestra: no se cobró nada.", negocio: "Tu negocio", min: "Escribe al menos #", max: "El máximo es #", falta: "Elige qué vas a pagar" },
+      sin: "Sin propina", otra: "Otra", otraM: "Otra cantidad", total: "Total", incl: "Incluye # de propina", boton: "Pagar #", botonP: "Dejar # de propina", seguro: "Pago seguro con Stripe", listo: "Pago recibido", gracias: "¡Gracias por tu propina!", para: "Para", otro: "Hacer otro pago", muestra: "Es una muestra: no se cobró nada.", negocio: "Tu negocio", min: "Escribe al menos #", max: "El máximo es #", falta: "Elige qué vas a pagar", yendo: "Abriendo el pago…", previa: "Vista previa. Solo tú ves esta página: paga tu QR para que funcione al escanearlo." },
     en: { pagar: "Pay", solo: "Tip only", cuanto: "How much are you paying?", elige: "Choose what you're paying for", nota: "Table or invoice (optional)", propina: "Would you like to leave a tip?", dejas: "How much would you like to tip?",
-      sin: "No tip", otra: "Other", otraM: "Other amount", total: "Total", incl: "Includes # tip", boton: "Pay #", botonP: "Leave a # tip", seguro: "Secure payment with Stripe", listo: "Payment received", gracias: "Thank you for your tip!", para: "To", otro: "Make another payment", muestra: "This is a sample: nothing was charged.", negocio: "Your business", min: "Enter at least #", max: "The maximum is #", falta: "Choose what you're paying for" }
+      sin: "No tip", otra: "Other", otraM: "Other amount", total: "Total", incl: "Includes # tip", boton: "Pay #", botonP: "Leave a # tip", seguro: "Secure payment with Stripe", listo: "Payment received", gracias: "Thank you for your tip!", para: "To", otro: "Make another payment", muestra: "This is a sample: nothing was charged.", negocio: "Your business", min: "Enter at least #", max: "The maximum is #", falta: "Choose what you're paying for", yendo: "Opening payment…", previa: "Preview. Only you can see this page: pay for your QR code so it works when scanned." }
   };
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function boton(c, x) { var b = el("button", c, x); b.type = "button"; return b; }
@@ -23,7 +24,7 @@
   /** o: { idioma, pagar(datos) → promesa }. datos = { concepto (índice) | monto, propina, nota } */
   function montar(cont, p, o) {
     var lg = o.idioma === "en" ? "en" : "es", T = TX[lg], din = function (c) { return dinero(c, p.moneda, lg); };
-    var fijo = p.modo === "fijo", items = (p.precios || []).filter(function (x) { return x.que && x.c >= MIN; });
+    var fijo = p.modo === "fijo", MIN = (LIM[p.moneda] || [100])[0], MAX = (LIM[p.moneda] || [0, 1000000])[1], items = (p.precios || []).map(function (x, n) { return { que: x.que, c: x.c, n: n }; }).filter(function (x) { return x.que && x.c >= MIN; });
     var e = { solo: false, item: items.length === 1 ? 0 : -1, monto: 0, texto: "", nota: "", tip: 0, tipOtra: false, tipTexto: "", prop: 0, propTexto: "" };
     cont.textContent = ""; var s = el("div", "cb"); s.style.setProperty("--cb", COLORES.indexOf(p.color) < 0 ? COLORES[0] : p.color); cont.appendChild(s);
     function base() { return fijo ? (items[e.item] ? items[e.item].c : 0) : e.monto; }
@@ -42,14 +43,17 @@
     function opcion(txt, puesto, alTocar, small) { var b = boton("ch", txt); b.setAttribute("aria-pressed", !!puesto); if (small) b.appendChild(el("small")); b.addEventListener("click", alTocar); return b; }
     function pinta(foco) {
       s.textContent = ""; chips = null;
-      var h = el("div", "cab"), nom = p.nombre || T.negocio; h.appendChild(el("span", "ini", nom.trim().charAt(0).toUpperCase())); h.appendChild(el("h2", "", nom)); s.appendChild(h);
+      var h = el("div", "cab"), nom = p.nombre || T.negocio; var ini = el("span", "ini", nom.trim().charAt(0).toUpperCase()), foto = p.logo && o.img ? o.img(p.logo) : "";
+      if (foto) { ini.textContent = ""; var im = el("img"); im.src = foto; im.alt = ""; ini.appendChild(im); }
+      if (o.previa) s.appendChild(el("p", "av", T.previa));
+      h.appendChild(ini); h.appendChild(el("h2", "", nom)); s.appendChild(h);
       var c = el("div", "cu"); s.appendChild(c);
       if (p.propina) {
         var g = el("div", "sg"); [[false, T.pagar], [true, T.solo]].forEach(function (x) { var b = boton("", x[1]); b.setAttribute("aria-pressed", e.solo === x[0]); b.addEventListener("click", function () { if (e.solo !== x[0]) { e.solo = x[0]; pinta(); } }); g.appendChild(b); }); c.appendChild(g);
       }
       if (e.solo) {
         c.appendChild(el("p", "pr", T.dejas)); var ps = el("div", "chs");
-        [200, 500, 1000].forEach(function (v) { ps.appendChild(opcion(din(v), e.prop === v && !e.propTexto, function () { e.prop = v; e.propTexto = ""; pinta(); })); }); c.appendChild(ps);
+        (p.moneda === "MXN" ? [2000, 5000, 10000] : [200, 500, 1000]).forEach(function (v) { ps.appendChild(opcion(din(v), e.prop === v && !e.propTexto, function () { e.prop = v; e.propTexto = ""; pinta(); })); }); c.appendChild(ps);
         c.appendChild(monto(e.propTexto, T.otraM, function (v) { e.propTexto = v; e.prop = centimos(v); ps.querySelectorAll(".ch").forEach(function (b) { b.setAttribute("aria-pressed", false); }); })).insertBefore(el("small", "et", T.otraM), null);
       } else {
         if (fijo) {
@@ -75,20 +79,21 @@
       if (!e.solo && fijo && e.item < 0) { err.textContent = T.falta; return; }
       if (!e.solo && base() < MIN || total() < MIN) { err.textContent = T.min.replace("#", din(MIN)); return; }
       if (total() > MAX) { err.textContent = T.max.replace("#", din(MAX)); return; }
-      var d = { solo: e.solo, item: !e.solo && fijo ? e.item : null, monto: e.solo ? 0 : base(), propina: propina(), nota: e.solo || fijo ? "" : e.nota.trim() };
-      pg.disabled = true; o.pagar(d).then(function () { listo(d); }, function (x) { pg.disabled = false; err.textContent = x.message; });
+      var d = { solo: e.solo, item: !e.solo && fijo ? items[e.item].n : null, que: !e.solo && fijo ? items[e.item].que : "", monto: e.solo ? 0 : base(), propina: propina(), nota: e.solo || fijo ? "" : e.nota.trim() };
+      pg.disabled = true; pg.textContent = T.yendo; o.pagar(d).then(function (r) { if (r !== "sigue") listo(d); }, function (x) { pg.disabled = false; cuentas(); err.textContent = x.message; });
     }
     function listo(d) {
       s.textContent = ""; var c = el("div", "ok"); c.setAttribute("role", "status"); c.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M20 33l8 8 16-17"/></svg>');
       c.appendChild(el("h2", "", d.solo ? T.gracias : T.listo)); c.appendChild(el("strong", "", din(d.monto + d.propina))); c.appendChild(el("p", "", T.para + " " + (p.nombre || T.negocio)));
       if (!d.solo && d.propina) c.appendChild(el("p", "", T.incl.replace("#", din(d.propina)))); if (o.muestra) c.appendChild(el("p", "mu", T.muestra));
-      var b = boton("ot", T.otro); b.addEventListener("click", function () { montar(cont, p, o); }); c.appendChild(b); s.appendChild(c);
+      var b = boton("ot", T.otro); b.addEventListener("click", function () { if (o.otro) o.otro(); else montar(cont, p, o); }); c.appendChild(b); s.appendChild(c);
     }
-    pinta();
+    if (o.recibo) listo(o.recibo); else pinta();
   }
 
   /** Formulario del negocio: modifica p y llama a cambio(). */
   function formulario(cont, p, cambio) {
+    var idi = p.idioma;
     cont.textContent = "";
     function grupo(t) { var g = el("fieldset", "grupo"); if (t) g.appendChild(el("legend", "", t)); cont.appendChild(g); return g; }
     function op(k, t, d, puesto, toca) { var b = boton("op"), x = el("span", "", t); if (d) x.appendChild(el("small", "", d)); b.appendChild(x); b.dataset.v = k; b.setAttribute("aria-pressed", puesto); b.addEventListener("click", toca); return b; }
@@ -97,6 +102,9 @@
     Object.keys(MONEDAS).forEach(function (k) { var x = el("option", "", MONEDAS[k]); x.value = k; sm.appendChild(x); }); sm.value = p.moneda; sm.addEventListener("change", function () { p.moneda = sm.value; cambio(); }); cm.appendChild(lm); cm.appendChild(sm); fl.appendChild(cm);
     var cc = el("div", "campo"), co = el("div", "cols"); cc.appendChild(el("span", "f-t", "Color")); co.setAttribute("role", "group"); co.setAttribute("aria-label", "Color");
     COLORES.forEach(function (k, n) { var b = boton("col"); b.style.background = k; b.setAttribute("aria-label", "Color " + (n + 1)); b.setAttribute("aria-pressed", p.color === k); b.addEventListener("click", function () { p.color = k; co.querySelectorAll(".col").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); cambio(); }); co.appendChild(b); }); cc.appendChild(co); fl.appendChild(cc); g.appendChild(fl);
+    var ci = el("div", "campo"), li = el("label", "f", "Idioma de tu página"), si = el("select", "inp"); si.id = "cb-idioma"; li.htmlFor = si.id;
+    [["en", "🇺🇸 English"], ["es", "🇪🇸 Español"]].forEach(function (x) { var y = el("option", "", x[1]); y.value = x[0]; si.appendChild(y); }); si.value = idi === "en" ? "en" : "es";
+    si.addEventListener("change", function () { p.idioma = si.value; cambio(); }); ci.appendChild(li); ci.appendChild(si); g.appendChild(ci);
 
     var gq = grupo("Qué vas a cobrar"), oq = el("div", "ops"), lp = el("div", "pcs");
     [["libre", "Tu cliente escribe el monto", "Restaurantes, tiendas, facturas"], ["fijo", "Precios fijos", "Cortes, clases, servicios"]].forEach(function (x) {
@@ -118,5 +126,5 @@
     gp.appendChild(ot); gp.appendChild(pp); pp.classList.toggle("hidden", !p.propina); pp.appendChild(el("span", "f-t", "Porcentajes sugeridos"));
     var fp = el("div", "pcts"); p.porcentajes.forEach(function (v, n) { var w = el("label", "pct"), x = el("input", "inp"); x.inputMode = "numeric"; x.maxLength = 2; x.value = v; x.setAttribute("aria-label", "Porcentaje"); x.addEventListener("input", function () { var k = parseInt(x.value, 10); if (k > 0 && k < 100) { p.porcentajes[n] = k; cambio(); } }); x.addEventListener("blur", function () { x.value = p.porcentajes[n]; }); w.appendChild(x); w.appendChild(el("span", "", "%")); fp.appendChild(w); }); pp.appendChild(fp);
   }
-  window.Cobro = { montar: montar, formulario: formulario, centimos: centimos, dinero: dinero, COLORES: COLORES };
+  window.Cobro = { montar: montar, formulario: formulario, MONEDAS: Object.keys(MONEDAS), centimos: centimos, dinero: dinero, COLORES: COLORES };
 })();

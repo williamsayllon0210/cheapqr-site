@@ -61,8 +61,15 @@ Deno.serve(async (req) => {
       case "pagar_especial": {
         const q = await miEspecial();
         if (!q) return json({ error: "no_encontrado" }, 404);
-        const nombre = String(q.pagina?.nombre ?? "").trim(), tipo = q.pagina.tipo === "fiesta" ? "fiesta" : "festivo";
+        const nombre = String(q.pagina?.nombre ?? "").trim(), tipo = ["fiesta", "cobro"].includes(q.pagina.tipo) ? q.pagina.tipo : "festivo";
         if (!nombre) return json({ error: "sin_nombre" }, 400);
+        if (tipo === "cobro") {
+          // Nadie paga la cuota antes de poder cobrar con su QR.
+          const l = await admin.from("cuentas_cobro").select("lista").eq("dueno", user.id).maybeSingle();
+          if (l.error) throw new Error(l.error.message);
+          if (!l.data?.lista) return json({ error: "sin_conectar" }, 409);
+          if (q.pagina.modo === "fijo" && !q.pagina.precios?.length) return json({ error: "sin_precios" }, 400);
+        }
         if (q.esp_sub) {
           const s = await stripe.subscriptions.retrieve(q.esp_sub).catch(() => null);
           if (s && ["active", "trialing", "past_due"].includes(s.status)) return json({ error: "ya_activo" }, 409);
@@ -74,7 +81,7 @@ Deno.serve(async (req) => {
         const metadata = { dueno: user.id, qr: q.id, tipo };
         const s = await stripe.checkout.sessions.create({
           mode: "subscription", customer: cu, client_reference_id: user.id, metadata,
-          line_items: [{ price: await precioEspecial(), quantity: 1 }],
+          line_items: [{ price: await precioEspecial(tipo), quantity: 1 }],
           subscription_data: { metadata, description: `QR: ${nombre}`.slice(0, 200) },
           expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
           locale: d.idioma === "es" ? "es" : "en",

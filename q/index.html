@@ -62,8 +62,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 <body>
 <div id="app" class="estado"><div class="spin" aria-label="Cargando"></div></div>
 
-<script src="../lib/supabase.js?v=20270106"></script>
-<script src="../js/config.js?v=20270106"></script>
+<script src="../lib/supabase.js?v=20270107"></script>
+<script src="../js/config.js?v=20270107"></script>
 <script>
 (function () {
   "use strict";
@@ -143,7 +143,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 
   /** Festivos y Fiestas: su presentación vive aparte y solo se carga cuando hace falta. */
   function especial(q) {
-    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270106";
+    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270107";
     T = TX[lg]; document.documentElement.lang = lg;
     function hoja(u) { return new Promise(function (si) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = si; document.head.appendChild(l); }); }
     hoja("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap");
@@ -157,7 +157,37 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
         } : null });
     }).catch(function () { mensaje("📶", T.sinRed[0], T.sinRed[1]); });
   }
+  /** QR para cobrar: el cliente elige cuánto y paga en la página segura de Stripe, directo al negocio. */
+  function cobro(q) {
+    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270107", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
+    T = TX[lg]; document.documentElement.lang = lg;
+    var DICHO = en ? { precio: "The price has just changed. Reload the page and try again.", ritmo: "Too many attempts. Please wait a minute.", no_cobra: "This business can't take payments right now.", x: "Couldn't open the payment. Nothing was charged; try again in a moment." }
+      : { precio: "El precio acaba de cambiar. Recarga la página e inténtalo de nuevo.", ritmo: "Demasiados intentos. Espera un minuto.", no_cobra: "Este negocio no puede cobrar en este momento.", x: "No pudimos abrir el pago. No se cobró nada; inténtalo en un momento." };
+    function servidor(d) {
+      return sb.functions.invoke("cobrar", { body: Object.assign({ qr: id, idioma: lg }, d) }).then(function (r) {
+        if (!r.error) return r.data;
+        var c = r.error.context; return (c && c.json ? c.json().catch(function () { return {}; }) : Promise.resolve({})).then(function (j) { throw new Error(DICHO[j.error] || DICHO.x); });
+      });
+    }
+    var sesion = qs.get("pago"), rec = activo && sesion ? servidor({ accion: "recibo", sesion: sesion }).catch(function () { return { duda: true }; }) : Promise.resolve(null);
+    Promise.all([rec, new Promise(function (si) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "../css/cobro.css" + v; l.onload = l.onerror = si; document.head.appendChild(l); }),
+      new Promise(function (si, no) { var s = document.createElement("script"); s.src = "../js/cobro.js" + v; s.onload = si; s.onerror = no; document.head.appendChild(s); })]).then(function (x) {
+      var r = x[0]; document.title = p.nombre || "CheapQR";
+      if (r && !r.pagado) return mensaje("⏳", en ? "We're confirming your payment" : "Estamos confirmando tu pago", en ? "Don't pay again yet. Reload this page in a moment, or ask the business." : "No vuelvas a pagar todavía. Recarga esta página en un momento o pregunta en el negocio.");
+      if (activo && !q.cobra) return mensaje("🔒", DICHO.no_cobra, en ? "Please ask at the counter." : "Pregunta en el mostrador.");
+      app.className = "cb-pag"; app.style.cssText = "position:fixed;inset:0";
+      if (r) p.moneda = r.moneda;
+      window.Cobro.montar(app, p, { idioma: lg, img: img, previa: !activo && !preview, muestra: !activo || preview, otro: r ? function () { location.href = limpia; } : null,
+        recibo: r ? { solo: !r.monto, monto: r.monto, propina: r.propina } : null,
+        pagar: !activo || preview ? function () { return new Promise(function (si) { setTimeout(si, 500); }); } : function (d) {
+          return servidor(Object.assign({ accion: "pagar" }, d)).then(function (s) { location.href = s.url; return "sigue"; });
+        } });
+    }).catch(function () { mensaje("📶", T.sinRed[0], T.sinRed[1]); });
+    // Al volver con la flecha de atrás, el navegador enseña la página congelada: se recarga.
+    window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
+  }
   function pintar(q) {
+    if (q.pagina && q.pagina.tipo === "cobro") return cobro(q);
     if (q.pagina && (q.pagina.tipo === "festivo" || q.pagina.tipo === "fiesta")) return especial(q);
     var p = q.pagina || {}, c = p.contacto || {}, redes = p.redes || {};
     var lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es"; T = TX[lg]; document.documentElement.lang = lg;
@@ -250,7 +280,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   }
 
   if (!/^[a-z0-9]{4,16}$/.test(id)) { mensaje("🔍", T.noExiste[0], T.noExiste[1]); return; }
-  sb.rpc("ver_qr", { p_id: id, p_contar: !preview }).then(function (r) {
+  sb.rpc("ver_qr", { p_id: id, p_contar: !preview && !qs.has("pago") && !qs.has("volver") }).then(function (r) {
     if (r.error) throw r.error;
     var d = r.data || {};
     if (d.error === "no_existe") return mensaje("🔍", T.noExiste[0], T.noExiste[1]);

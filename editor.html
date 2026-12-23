@@ -6,8 +6,8 @@
 <title>Editar QR — CheapQR</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h2v2h-2zM22 22h2v2h-2zM18 22h2v2h-2zM22 18h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/estilos.css?v=20270106">
-<script defer src="js/i18n.js?v=20270106"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270107">
+<script defer src="js/i18n.js?v=20270107"></script>
 <style>
 .barra-ed{display:flex;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
 .barra-ed h1{font-size:24px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -106,7 +106,7 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
         <div class="fotos-cab">
           <div>
             <label class="f">Logo</label>
-            <label class="zona logo" data-tipo="logo"><input type="file" accept="image/*"><span class="ph"><b>Subir logo</b>JPG o PNG</span></label>
+            <label class="zona logo" id="zona-logo" data-tipo="logo"><input type="file" accept="image/*"><span class="ph"><b>Subir logo</b>JPG o PNG</span></label>
           </div>
           <div>
             <label class="f">Foto de portada <small>(la imagen de arriba)</small></label>
@@ -148,7 +148,7 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
         <div class="fila" id="redes"></div>
       </section>
 
-      <section class="bloque card">
+      <section class="bloque card" id="caja-fotos">
         <h2 class="hidden" id="esp-fotos">Fotos</h2>
         <h2 data-negocio><span class="n">4</span>Fotos de tus trabajos</h2>
         <p class="d hidden" data-especial>Hasta 5 fotos. Puedes ponerle un título a cada una y cambiar el orden.</p>
@@ -168,7 +168,9 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
     </form>
 
     <aside class="lateral">
+      <div class="estado card hidden" id="conexion"></div>
       <div class="estado card" id="estado"></div>
+      <a class="btn btn-s btn-block hidden" id="ir-cobros" href="#">Ver pagos recibidos</a>
       <a class="btn btn-s btn-block hidden" id="ir-invitados" href="#">Ver lista de invitados</a>
 
       <div class="qr-caja card">
@@ -184,7 +186,7 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
           <button type="button" data-e="puntos">Puntos</button>
         </div>
         <div class="centro hidden" data-especial><p>Dibujo en el centro</p><div class="centros" id="centros" role="group" aria-label="Dibujo en el centro"></div></div>
-        <label class="chk" data-negocio><input type="checkbox" id="d-logo"> Poner mi logo en el centro</label>
+        <label class="chk" id="caja-logo" data-negocio><input type="checkbox" id="d-logo"> Poner mi logo en el centro</label>
         <div class="aviso-contraste hidden" id="aviso-contraste">⚠️ Poco contraste: algunos celulares podrían no leerlo. Usa un color oscuro sobre fondo claro.</div>
         <div class="descargas">
           <button class="btn btn-s btn-sm" type="button" id="dl-png">Descargar PNG</button>
@@ -224,15 +226,16 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 
 <div class="demo-badge">⚠️ MODO DEMO — los pagos son simulados, no se cobra nada</div>
 
-<script defer src="lib/qrcode.js?v=20270106"></script>
-<script defer src="lib/supabase.js?v=20270106"></script>
-<script defer src="js/config.js?v=20270106"></script>
-<script defer src="js/comun.js?v=20270106"></script>
-<script defer src="js/qr-dibujo.js?v=20270106"></script>
-<script defer src="js/presentaciones.js?v=20270106"></script>
-<script defer src="js/envio.js?v=20270106"></script>
-<script defer src="js/formulario.js?v=20270106"></script>
-<script defer src="js/voz.js?v=20270106"></script>
-<script defer src="js/editor.js?v=20270106"></script>
+<script defer src="lib/qrcode.js?v=20270107"></script>
+<script defer src="lib/supabase.js?v=20270107"></script>
+<script defer src="js/config.js?v=20270107"></script>
+<script defer src="js/comun.js?v=20270107"></script>
+<script defer src="js/qr-dibujo.js?v=20270107"></script>
+<script defer src="js/presentaciones.js?v=20270107"></script>
+<script defer src="js/envio.js?v=20270107"></script>
+<script defer src="js/formulario.js?v=20270107"></script>
+<script defer src="js/cobro.js?v=20270107"></script>
+<script defer src="js/voz.js?v=20270107"></script>
+<script defer src="js/editor.js?v=20270107"></script>
 </body>
 </html>
