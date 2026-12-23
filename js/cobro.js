@@ -61,7 +61,7 @@
         }
         if (p.propina) {
           c.appendChild(el("p", "pr", T.propina)); var t = el("div", "chs"); chips = [];
-          (p.porcentajes || [10, 15, 20]).forEach(function (v) { var b = opcion(v + "%", !e.tipOtra && e.tip === v, function () { e.tipOtra = false; e.tip = e.tip === v ? 0 : v; pinta(); }, true); b._p = v; chips.push(b); t.appendChild(b); });
+          [0].concat(p.porcentajes || [10, 15, 20]).forEach(function (v) { var b = opcion(v + "%", !e.tipOtra && e.tip === v, function () { e.tipOtra = false; e.tip = v; pinta(); }, true); b._p = v; chips.push(b); t.appendChild(b); });
           t.appendChild(opcion(T.otra, e.tipOtra, function () { e.tipOtra = !e.tipOtra; e.tip = 0; pinta(e.tipOtra); })); c.appendChild(t);
           if (e.tipOtra) { var m = monto(e.tipTexto, T.otraM, function (v) { e.tipTexto = v; }); c.appendChild(m); if (foco) m.querySelector("input").focus({ preventScroll: true }); }
         }
