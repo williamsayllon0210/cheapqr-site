@@ -2,7 +2,7 @@
 //  · El dueño del QR conecta su propia cuenta de Stripe (con su sesión).
 //  · Quien escanea abre la página de pago de Stripe (sin cuenta). El importe se valida siempre aquí.
 import { admin, CORS, json, SITIO, stripe } from "../_shared/comun.ts";
-import { apuntar, cuentaDe, guardarCuenta, MONEDAS, PAISES } from "../_shared/cobros.ts";
+import { apuntar, cuentaDe, guardarCuenta, MONEDAS, PAISES, v2 } from "../_shared/cobros.ts";
 
 // deno-lint-ignore no-explicit-any
 type Datos = any;
@@ -32,10 +32,10 @@ async function dueno(req: Request, d: Datos) {
   if (!c || (!c.detalles && PAISES.includes(d.pais) && d.pais !== c.pais)) {
     if (!PAISES.includes(d.pais)) return json({ error: "falta_pais" }, 400);
     // Cuenta propia del negocio, con su panel completo: Stripe le cobra a él su comisión y responde él, no CheapQR.
-    const a = await stripe.accounts.create({
-      country: d.pais, email: user.email, metadata: { dueno: user.id, app: "cheapqr" },
-      controller: { fees: { payer: "account" }, losses: { payments: "stripe" }, requirement_collection: "stripe", stripe_dashboard: { type: "full" } },
-      capabilities: { card_payments: { requested: true }, transfers: { requested: true } },
+    const a = await v2("accounts", {
+      contact_email: user.email, identity: { country: d.pais }, dashboard: "full", metadata: { dueno: user.id, app: "cheapqr" },
+      defaults: { responsibilities: { fees_collector: "stripe", losses_collector: "stripe" } },
+      configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
     });
     if (c) await admin.from("cuentas_cobro").delete().eq("dueno", user.id);
     const r = await admin.from("cuentas_cobro").upsert({ dueno: user.id, cuenta: a.id, pais: d.pais }, { onConflict: "dueno", ignoreDuplicates: true });
@@ -43,7 +43,9 @@ async function dueno(req: Request, d: Datos) {
     c = await cuentaDe(user.id);
   }
   const vuelta = `${SITIO}editor.html?id=${qr}&cobro=volver`;
-  const l = await stripe.accountLinks.create({ account: c!.cuenta, type: "account_onboarding", refresh_url: vuelta, return_url: vuelta });
+  const l = await v2("account_links", {
+    account: c!.cuenta, use_case: { type: "account_onboarding", account_onboarding: { refresh_url: vuelta, return_url: vuelta } },
+  });
   return json({ url: l.url });
 }
 

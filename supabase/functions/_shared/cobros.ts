@@ -10,6 +10,18 @@ export const MONEDAS: Record<string, { min: number; max: number }> = {
 };
 export const PAISES = ["US", "MX", "ES", "CA", "GB", "BR", "PT", "FR", "IT", "DE"];
 
+/** Llamada a la API v2 de Stripe: las cuentas de negocios nuevas solo se pueden crear ahí. Lo demás sigue en la v1. */
+// deno-lint-ignore no-explicit-any
+export async function v2(ruta: string, datos: unknown): Promise<any> {
+  const r = await fetch("https://api.stripe.com/v2/core/" + ruta, {
+    method: "POST", signal: AbortSignal.timeout(20000), body: JSON.stringify(datos),
+    headers: { Authorization: "Bearer " + (Deno.env.get("STRIPE_SECRET_KEY") ?? ""), "Stripe-Version": "2026-12-16.endive", "Content-Type": "application/json" },
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`stripe v2 ${ruta} ${r.status} ${d.error?.code ?? ""}: ${String(d.error?.message ?? "").slice(0, 400)}`);
+  return d;
+}
+
 /** Guarda lo que Stripe dice hoy de la cuenta de un negocio. */
 export async function guardarCuenta(a: Stripe.Account) {
   const r = await admin.from("cuentas_cobro").update({
