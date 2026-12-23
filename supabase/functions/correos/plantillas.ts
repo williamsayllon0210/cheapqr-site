@@ -1,12 +1,12 @@
 // CheapQR — textos de los correos automáticos, en español e inglés.
-export type Tipo = "bienvenida" | "enciende" | "prueba_fin" | "prueba_vencio" | "recupera" | "gracias";
+export type Tipo = "bienvenida" | "enciende" | "prueba_fin" | "prueba_vencio" | "recupera" | "gracias" | "empezada" | "sin_empezar";
 export type Idioma = "es" | "en";
 type Texto = { asunto: string; previo: string; titulo: string; parrafos: string[]; pasos?: string[]; boton: string; ruta: string; pie?: string };
 
 export const SITIO = "https://cheapqr.online/";
 export const SOPORTE = "customservice@cheapqr.online";
 /** Estos llevan enlace de baja y dirección postal, y no salen a quien se dio de baja. */
-export const PROMO: Tipo[] = ["enciende", "prueba_fin", "prueba_vencio", "recupera"];
+export const PROMO: Tipo[] = ["enciende", "prueba_fin", "prueba_vencio", "recupera", "empezada", "sin_empezar"];
 export const TIPOS: Tipo[] = ["bienvenida", ...PROMO, "gracias"];
 
 const T: Record<Idioma, Record<Tipo, Texto>> = {
@@ -55,6 +55,25 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       parrafos: ["Recibimos tu pago y tu plan ya está activo. El recibo te llega en otro correo.", "Ahora toca ponerlo donde tus clientes lo vean: tu troca, tus tarjetas o tu mostrador. Tenemos videos cortos que te enseñan cómo instalarlo."],
       boton: "Ver los tutoriales", ruta: "tutoriales.html", pie: "Puedes cambiar tu página cuando quieras sin volver a imprimir el QR.",
     },
+    empezada: {
+      asunto: "Tu QR está casi listo: solo falta encenderlo",
+      previo: "Tu página quedó guardada. Los 3 días gratis todavía no empiezan.",
+      titulo: "Tu página ya está empezada",
+      parrafos: ["Empezaste la página de tu negocio en CheapQR y la guardamos tal como la dejaste. Solo falta terminarla y encender tu QR.", "Con el nombre de tu negocio, tu teléfono y una foto ya puedes encenderlo. Lo demás lo agregas después, sin volver a imprimir el código.", "Tienes 3 días gratis y empiezan cuando lo enciendes, así que no has perdido ninguno."],
+      boton: "Terminar mi QR",
+      ruta: "panel.html",
+      pie: "No te pedimos tarjeta. ¿Te atoraste en algo? Responde a este correo y te ayudamos.",
+    },
+    sin_empezar: {
+      asunto: "Tus 3 días gratis en CheapQR todavía no empiezan",
+      previo: "Empiezan cuando enciendes tu QR. No pedimos tarjeta.",
+      titulo: "Tus 3 días gratis te esperan",
+      parrafos: ["Creaste tu cuenta en CheapQR, pero todavía no haces tu QR. Con un solo código, tus clientes ven tus trabajos, tu horario y un botón para llamarte.", "Para empezar:"],
+      pasos: ["Pon el nombre de tu negocio, tu teléfono y una foto.", "Agrega tu logo al QR.", "Enciéndelo. Ahí empiezan tus 3 días gratis."],
+      boton: "Crear mi QR",
+      ruta: "panel.html",
+      pie: "No te pedimos tarjeta. ¿Tienes una duda? Responde a este correo y te ayudamos. Prefer English? Just reply to this email.",
+    },
   },
   en: {
     bienvenida: {
@@ -100,6 +119,25 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       titulo: "Thank you for choosing CheapQR",
       parrafos: ["We got your payment and your plan is active. Your receipt comes in a separate email.", "Now put it where customers will see it: your truck, your business cards or your counter. We have short videos that show you how to install it."],
       boton: "Watch the tutorials", ruta: "tutoriales.html", pie: "You can change your page anytime without reprinting the QR.",
+    },
+    empezada: {
+      asunto: "Your QR is almost ready: just turn it on",
+      previo: "Your page is saved. Your 3 free days haven't started yet.",
+      titulo: "Your page is already started",
+      parrafos: ["You started your business page on CheapQR and we saved it just as you left it. All that's left is to finish it and turn on your QR.", "Your business name, your phone and one photo are enough to turn it on. You can add the rest later without reprinting the code.", "You get 3 free days, and they start when you turn it on, so you haven't lost any."],
+      boton: "Finish my QR",
+      ruta: "panel.html",
+      pie: "No card needed. Stuck on something? Reply to this email and we'll help.",
+    },
+    sin_empezar: {
+      asunto: "Your 3 free days on CheapQR haven't started yet",
+      previo: "They start when you turn on your QR. No card needed.",
+      titulo: "Your 3 free days are waiting",
+      parrafos: ["You created your CheapQR account but haven't made your QR yet. With one code, customers see your work, your hours and a button to call you.", "To get started:"],
+      pasos: ["Add your business name, your phone and one photo.", "Add your logo to the QR.", "Turn it on. That's when your 3 free days start."],
+      boton: "Create my QR",
+      ruta: "panel.html",
+      pie: "No card needed. Have a question? Reply to this email and we'll help.",
     },
   },
 };
