@@ -2,7 +2,7 @@
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
   var V = window.VQR, en = V.lang === "en", tel = document.getElementById("tel"), t = 0;
-  var EJ = en ? "Moon Café" : "Café Luna", p = { tipo: "cobro", idioma: en ? "en" : "es", nombre: EJ, moneda: "USD", color: window.Cobro.COLORES[0], modo: "libre", propina: true, porcentajes: [10, 15, 20],
+  var EJ = en ? "Moon Café" : "Café Luna", p = { tipo: "cobro", idioma: en ? "en" : "es", nombre: EJ, moneda: "USD", color: window.Cobro.COLORES[0], modo: "libre", propina: true, porcentajes: [5, 8, 12],
     precios: en ? [{ que: "Haircut", c: 2000 }, { que: "Haircut and beard", c: 3000 }] : [{ que: "Corte de pelo", c: 2000 }, { que: "Corte y barba", c: 3000 }] };
   var PRE = JSON.stringify(p.precios);
   function ver() { window.Cobro.montar(tel, p, { idioma: p.idioma, muestra: true, pagar: function () { return new Promise(function (r) { setTimeout(r, 700); }); } }); }

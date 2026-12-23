@@ -110,7 +110,7 @@
     out.tipo = "cobro"; out.moneda = ["USD", "MXN", "EUR", "BRL", "CAD", "GBP"].indexOf(p.moneda) >= 0 ? p.moneda : "USD";
     out.modo = p.modo === "fijo" ? "fijo" : "libre"; out.propina = p.propina === true;
     var min = out.moneda === "MXN" ? 1000 : 100, pc = (Array.isArray(p.porcentajes) ? p.porcentajes : []).filter(function (n) { return n > 0 && n < 100 && n % 1 === 0; }).slice(0, 3);
-    out.porcentajes = pc.length === 3 ? pc : [10, 15, 20];
+    out.porcentajes = pc.length === 3 ? pc : [5, 8, 12];
     out.precios = (Array.isArray(p.precios) ? p.precios : []).map(function (x) { return { que: texto(x && x.que, 40), c: Math.round(x && x.c) || 0 }; })
       .filter(function (x) { return x.que && x.c >= min; }).slice(0, 10);
   }
