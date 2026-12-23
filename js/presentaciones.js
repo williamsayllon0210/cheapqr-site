@@ -82,6 +82,12 @@
     });
   });
 
+  /* ---------------- Escenas con imágenes (img/festivos) ---------------- */
+  var IMG3 = ((document.currentScript && document.currentScript.src) || "js/x.js").replace(/js\/[^\/]*$/, "img/festivos/");
+  var FOTO3 = { regalo: "clasico", noel: "trineo" };
+  function im3(n, c) { return '<img class="' + c + '" src="' + IMG3 + n + '.webp" alt="" draggable="false">'; }
+  function es3(e, k) { var l = PLANTILLAS[e]; return !!FOTO3[e] && (k === FOTO3[e] || !l[k] && Object.keys(l)[0] === FOTO3[e]); }
+
   /* ---------------- Dibujos ---------------- */
   function flor(x, y, s, c1, c2) {
     var h = '<g class="flor">';
@@ -308,7 +314,7 @@
   function plantilla(e, k) { var l = PLANTILLAS[e]; return l ? l[k] || l[Object.keys(l)[0]] : null; }
   function figura(t) { return '<svg class="art fig" viewBox="0 0 200 190" aria-hidden="true">' + t.fig() + "</svg>"; }
   /** Dibujo de una plantilla para el selector. */
-  function mini(e, k) { var t = plantilla(e, k), h; if (e === "regalo") return caja(k); if (t.fig || t.mini) return figura({ fig: t.fig || t.mini }); h = SVG[e]; return h.slice(h.lastIndexOf("<svg")); }
+  function mini(e, k) { var t = plantilla(e, k), h; if (es3(e, k)) return im3("mini-" + e, "mini3"); if (e === "regalo") return caja(k); if (t.fig || t.mini) return figura({ fig: t.fig || t.mini }); h = SVG[e]; return h.slice(h.lastIndexOf("<svg")); }
   var DECO = {
     boda: '<svg class="deco" viewBox="0 0 320 128" aria-hidden="true">' + hojas() + hojas(true) + "</svg>",
     bautizo: '<svg class="deco" viewBox="0 0 320 170" fill="none" stroke="#2f6d99" stroke-width="2.4" aria-hidden="true"><path d="M160 42v62M138 62h44" stroke-width="5" stroke-linecap="round"/><ellipse cx="160" cy="134" rx="20" ry="6"/><ellipse cx="160" cy="134" rx="44" ry="13" opacity=".55"/><ellipse cx="160" cy="134" rx="70" ry="20" opacity=".25"/></svg>',
@@ -323,11 +329,12 @@
   }
 
   /* ---------------- Partículas: nieve, corazones, pétalos, fuegos y confeti ---------------- */
-  function particulas(cv, modo) {
+  function particulas(cv, modo, cols) {
     var c = cv.getContext("2d"), W, H, ps = [], vivo = true, t = 0, d = Math.min(2, window.devicePixelRatio || 1);
     function medir() { var r = cv.getBoundingClientRect(); W = cv.offsetWidth || r.width || 300; H = cv.offsetHeight || r.height || 560; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); }
     medir(); window.addEventListener("resize", medir);
     var R = Math.random, COL = { corazones: ["#ff9db4", "#ffd0d9", "#f2708f"], petalos: ["#e88aa0", "#f3a9b8", "#f8c9a6"], confeti: ["#e8415f", "#6a3fd0", "#2bb3a3", "#fff"], fuegos: ["#ffe08a", "#ff8fa3", "#8fd3ff", "#b9ff9e", "#d9b3ff"] };
+    if (cols) COL[modo] = cols;
     function uno(ini) {
       var p = { x: R() * W, y: R() * H, r: 1.2 + R() * 2.6, v: .4 + R() * .9, f: R() * 6, c: (COL[modo] || ["#fff"])[Math.floor(R() * 5) % (COL[modo] || [1]).length] };
       if (modo === "corazones") { p.r = 5 + R() * 9; if (!ini) p.y = H + 20; } else if (modo === "petalos") { p.r = 4 + R() * 5; if (!ini) p.y = -20; }
@@ -443,7 +450,9 @@
 
     var alAbrir;
     if (fest) {
-      if (esc === "noel" && plantilla(esc, p.caja).suelo) { s.classList.add("con-suelo"); s.appendChild(el("div", "suelo")); }
+      var d3 = es3(esc, p.caja);
+      if (d3) { s.classList.add("d3"); cv.insertAdjacentHTML("beforebegin", im3(esc + "-fondo", "fondo3")); }
+      if (esc === "noel" && !d3 && plantilla(esc, p.caja).suelo) { s.classList.add("con-suelo"); s.appendChild(el("div", "suelo")); }
       var inn = el("div", "in"); s.appendChild(inn);
       var tit = el("div", esc === "padre" && !plantilla(esc, p.caja).fig ? "tapa-al" : "tit"); tit.appendChild(el("h2", "", tx[0])); if (nombre) tit.appendChild(el("p", "", T.para + nombre)); inn.appendChild(tit);
       var pl = plantilla(esc, p.caja);
@@ -451,16 +460,19 @@
       if (pl && pl.fig) s.classList.add("fg", "f-" + (PLANTILLAS[esc][p.caja] ? p.caja : Object.keys(PLANTILLAS[esc])[0]));
       if (pl && pl.esc) cv.insertAdjacentHTML("beforebegin", '<svg class="paisaje" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + pl.esc() + "</svg>");
       if (pl && pl.ciudad) inn.insertAdjacentHTML("beforebegin", CIUDAD);
-      inn.insertAdjacentHTML("beforeend", esc === "regalo" ? caja(p.caja) : pl && pl.fig ? figura(pl) : SVG[esc]);
+      inn.insertAdjacentHTML("beforeend", d3 ? (esc === "regalo" ? '<div class="art caja3"><i class="sombra3"></i>' + im3("regalo-caja", "") + '<i class="luz3"></i><i class="polvo3"></i>' + im3("regalo-tapa", "tapa3d") + "</div>" : '<div class="art trineo3">' + im3("noel-trineo", "") + "</div>") : esc === "regalo" ? caja(p.caja) : pl && pl.fig ? figura(pl) : SVG[esc]);
       if (esc === "nuevo") ["3", "2", "1"].forEach(function (n) { inn.appendChild(el("p", "num", n)); });
-      var k = el("div", "tarj"); k.tabIndex = -1; if (pl) k.style.setProperty("--tn", pl.tn); inn.appendChild(k);
+      var k = el("div", "tarj"); k.tabIndex = -1; if (pl) k.style.setProperty("--tn", pl.tn);
+      if (d3 && esc === "noel") { var pg = el("div", "perga"); pg.style.borderImageSource = "url(" + IMG3 + "noel-carta.webp)"; pg.appendChild(k); inn.appendChild(pg); } else inn.appendChild(k);
       if (esc === "noel") {
-        var mano = el("div", "mano"); k.appendChild(mano); repetir(k); fotos(k);
+        var mano = el("div", "mano"), hoja = mano; k.appendChild(mano); repetir(k); fotos(k);
         var carta = (nombre ? nombre + ":\n\n" : "") + msj + (p.de ? "\n\n" + p.de : "");
+        // El pergamino mide desde el principio lo que ocupará la carta completa.
+        if (d3) { hoja.classList.add("hoja3"); mano = el("div", "escrito"); var hueco = el("div", "hueco", carta); hueco.setAttribute("aria-hidden", "true"); hoja.appendChild(hueco); hoja.appendChild(mano); }
         alAbrir = function (visto) {
           var x = Array.from(carta), i = 0;
           if (o.abierto || quieto) { mano.textContent = carta; return; }
-          relojes.push(setTimeout(function w() { mano.textContent = x.slice(0, ++i).join(""); if (i < x.length) { k.scrollTop = mano.offsetHeight - k.clientHeight + 40; relojes.push(setTimeout(w, 42)); } }, visto ? 500 : p.caja === "cohete" ? 3300 : pl.fig ? 2300 : 3700));
+          relojes.push(setTimeout(function w() { mano.textContent = x.slice(0, ++i).join(""); if (i < x.length) { k.scrollTop = mano.offsetHeight - k.clientHeight + 40; relojes.push(setTimeout(w, 42)); } }, visto ? 500 : p.caja === "cohete" ? 3300 : d3 ? 4600 : pl.fig ? 2300 : 3700));
         };
       } else {
         if (nombre) k.appendChild(el("h2", "", nombre));
@@ -468,7 +480,7 @@
         if (p.de) k.appendChild(el("p", "fir", p.de));
         repetir(k); fotos(k);
         if ((esc === "regalo" || esc === "padre" && pl.fig) && !o.abierto) alAbrir = function () {
-          relojes.push(setTimeout(function () { var cf = el("canvas"); cf.style.zIndex = 4; s.appendChild(cf); fin.push(particulas(cf, "confeti")); }, 900));
+          relojes.push(setTimeout(function () { var cf = el("canvas"); cf.style.zIndex = 4; s.appendChild(cf); fin.push(particulas(cf, "confeti", d3 && ["#f3cf73", "#d9a93f", "#fff1c4", "#c4303c"])); }, 900));
         };
         if (esc === "nuevo") alAbrir = function () { relojes.push(setTimeout(function () { fin.push(particulas(cv, "fuegos")); }, o.abierto || quieto ? 0 : 2700)); };
       }
