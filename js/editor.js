@@ -135,7 +135,7 @@
   function botonExtra(falta) {
     var c = cuenta || {}, puede = c.estado === "activa" && c.tarjeta && V.PLANES[c.plan];
     if (!puede) return '<a class="btn btn-p btn-lg btn-block" href="planes.html">Ver planes</a>';
-    return '<button class="btn btn-p btn-lg btn-block" type="button" id="extra"' + (falta ? " disabled" : "") + "><span>Añadir QR extra</span> · " + V.usd(V.PLANES[c.plan].extra[c.periodo]) + "<span>" + { mes: "/mes", trimestre: "/3 meses", anual: "/año" }[c.periodo] + "</span></button>" +
+    return '<button class="btn btn-p btn-lg btn-block" type="button" id="extra"' + (falta ? " disabled" : "") + "><span>Añadir QR extra</span> <span>· " + V.usd(V.PLANES[c.plan].extra[c.periodo]) + "<span>" + { mes: "/mes", trimestre: "/3 meses", anual: "/año" }[c.periodo] + "</span></span></button>" +
       (falta ? '<p class="ayuda"><b>Primero conecta tu cuenta para cobrar.</b></p>' : "") +
       '<a class="btn btn-g btn-block" style="margin-top:6px" href="planes.html">Ver planes</a>';
   }
