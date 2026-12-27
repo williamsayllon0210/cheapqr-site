@@ -189,8 +189,8 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       titulo: "Tu página ya puede pedir reseñas de Google",
       parrafos: ["Ahora tu página puede tener un botón para que tus clientes te dejen una reseña en Google. Va incluido en tu plan, y tu QR impreso sigue siendo el mismo."],
       fotos: [{"cid":"resenas-es","ruta":"","alt":"Página de ejemplo con el botón «Déjanos una reseña en Google»"}],
-      pasos: ["En Google, busca tu negocio con tu cuenta, toca «Pedir reseñas» y copia el enlace.","Toca el botón «Editar» de este correo. Si te lo pide, entra a tu cuenta.","En la parte «Contacto», pega el enlace en «Enlace para reseñas de Google». Se guarda solo."],
-      boton: "Editar mi QR",
+      pasos: ["En Google, busca tu negocio con tu cuenta, toca «Pedir reseñas» y copia el enlace.","Toca el botón «Ir a Mis QR». Si te lo pide, entra a tu cuenta.","Toca «Editar» en tu QR y, en la parte «Contacto», pega el enlace en «Enlace para reseñas de Google». Se guarda solo."],
+      boton: "Ir a Mis QR",
       ruta: "panel.html",
       pie: "¿Necesitas ayuda? Responde a este correo y te ayudamos.",
     },
@@ -354,8 +354,8 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       titulo: "Your page can now ask for Google reviews",
       parrafos: ["Your page can now have a button for customers to leave you a Google review. It's included in your plan, and your printed QR code stays the same."],
       fotos: [{"cid":"resenas-en","ruta":"","alt":"Example page with the “Leave us a review on Google” button"}],
-      pasos: ["On Google, search for your business while signed in to your account, tap “Ask for reviews” and copy the link.","Tap the “Edit” button in this email. Log in to your account if asked.","Under “Contact”, paste the link in “Google reviews link”. It saves automatically."],
-      boton: "Edit my QR code",
+      pasos: ["On Google, search for your business while signed in to your account, tap “Ask for reviews” and copy the link.","Tap the “Go to My QR codes” button. Log in to your account if asked.","Tap “Edit” on your QR code and, under “Contact”, paste the link in “Google reviews link”. It saves automatically."],
+      boton: "Go to My QR codes",
       ruta: "panel.html",
       pie: "Need help? Reply to this email and we'll help.",
     },
@@ -370,15 +370,11 @@ export function nombreSeguro(n?: string | null): string {
   return s.length <= 30 && s.split(" ").length <= 4 && /^\p{L}[\p{L}\p{M} '’-]*$/u.test(s) ? s : "";
 }
 
-export function armar(tipo: Tipo, idioma: Idioma, d: { nombre?: string | null; baja?: string; direccion?: string | null; plan?: Plan | null; qrs?: { id: string; nombre: string }[] | null }) {
+export function armar(tipo: Tipo, idioma: Idioma, d: { nombre?: string | null; baja?: string; direccion?: string | null; plan?: Plan | null }) {
   const t = T[idioma][tipo], es = idioma === "es", promo = PROMO.includes(tipo);
   const n = nombreSeguro(d.nombre), saludo = (es ? "Hola" : "Hi") + (n ? " " + n : "") + ",";
   const url = SITIO + t.ruta, precio = cuenta(tipo, idioma, d.plan) || (d.plan?.gratis && t.gratis) || "";
   const P = (x: string) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.55;color:#3c3a4a">${esc(x)}</p>`;
-  // Un botón por cada QR del cliente, directo a su editor. El nombre solo se escribe si tiene más de uno.
-  const suyos = tipo === "resenas" ? (d.qrs ?? []).filter((q) => /^[a-z0-9]{4,16}$/.test(q.id)) : [];
-  const botones = (suyos.length ? suyos.map((q) => ({ t: suyos.length > 1 ? `${es ? "Editar" : "Edit"} «${q.nombre.trim().slice(0, 60)}»` : t.boton, u: `${SITIO}editor.html?id=${q.id}` })) : [{ t: t.boton, u: url }])
-    .map((b) => ({ t: es ? b.t : b.t.replace("«", "“").replace("»", "”"), u: b.u }));
   const captura = !t.secciones && t.fotos ? t.fotos.map((g) => `<p style="margin:0 0 6px;font-size:14px;color:#625f73">${es ? "Así se verá en tu página (ejemplo):" : "This is how it will look on your page (example):"}</p><img src="cid:${g.cid}" width="280" alt="${esc(g.alt)}" style="display:block;width:280px;max-width:100%;height:auto;border:1px solid #dcd9ea;border-radius:12px;margin:0 0 22px">`).join("") : "";
   const cuerpoSecciones = (x: Texto) =>
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 22px"><tr>${(x.fotos ?? []).map((g) => `<td width="33%"><a href="${SITIO + g.ruta}"><img src="cid:${g.cid}" width="160" alt="${esc(g.alt)}" style="display:block;width:100%;height:auto;border:0"></a></td>`).join("")}</tr></table>` +
@@ -405,14 +401,14 @@ export function armar(tipo: Tipo, idioma: Idioma, d: { nombre?: string | null; b
 <tr><td style="padding:24px 28px 30px">
 <h1 style="margin:0 0 18px;font-size:25px;line-height:1.25;color:#16142a">${esc(t.titulo)}</h1>
 ${P(saludo)}${t.parrafos.map(P).join("")}${captura}${t.pasos ? `<ol style="margin:0 0 20px;padding-left:22px;font-size:16px;line-height:1.7;color:#3c3a4a">${t.pasos.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}${t.incluye ? `<ul style="margin:0 0 20px;padding-left:22px;font-size:16px;line-height:1.7;color:#3c3a4a">${t.incluye.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${precio ? P(precio) : ""}
-${t.tarjetas ? cuerpoTarjetas(t) : t.secciones ? cuerpoSecciones(t) : botones.map((b, i) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:${i ? "0" : "8px"} 0 ${i < botones.length - 1 ? "12px" : "22px"}"><tr><td style="background:#5b3df5;border-radius:10px"><a href="${esc(b.u)}" style="display:inline-block;padding:14px 24px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${esc(b.t)}</a></td></tr></table>`).join("\n")}
+${t.tarjetas ? cuerpoTarjetas(t) : t.secciones ? cuerpoSecciones(t) : `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px"><tr><td style="background:#5b3df5;border-radius:10px"><a href="${url}" style="display:inline-block;padding:14px 24px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${esc(t.boton)}</a></td></tr></table>`}
 ${t.pie ? `<p style="margin:0;font-size:14px;line-height:1.5;color:#625f73">${esc(t.pie)}</p>` : ""}
 </td></tr></table>
 <p style="max-width:540px;margin:18px auto 0;font-size:12px;line-height:1.6;color:#6b6880">${motivo}<br>CheapQR · <a href="mailto:${SOPORTE}" style="color:#6b6880">${SOPORTE}</a>${promo && d.direccion ? `<br>${esc(d.direccion)}` : ""}${promo && d.baja ? `<br><a href="${esc(d.baja)}" style="color:#6b6880">${bajaTxt}</a>` : ""}</p>
 </td></tr></table></body></html>`;
   const texto = [t.titulo, "", saludo, "", ...t.parrafos.flatMap((x) => [x, ""]), ...(t.pasos ?? []).map((x, i) => `${i + 1}. ${x}`), ...(t.pasos ? [""] : []),
     ...(t.incluye ?? []).map((x) => `- ${x}`), ...(t.incluye ? [""] : []), ...(precio ? [precio, ""] : []),
-    ...(t.tarjetas ? t.tarjetas.flatMap((z) => [`${z.nombre}: ${z.precio} (${z.otros})`, ...z.incluye.map((y) => `- ${y}`), `${z.boton}: ${SITIO + z.ruta}`, ""]) : t.secciones ? t.secciones.flatMap((z) => [z.titulo, z.texto, `${z.boton}: ${SITIO + z.ruta}`, ""]) : [...botones.map((b) => `${b.t}: ${b.u}`), ""]), ...(t.pie ? [t.pie, ""] : []), "--", motivo, `CheapQR · ${SOPORTE}`,
+    ...(t.tarjetas ? t.tarjetas.flatMap((z) => [`${z.nombre}: ${z.precio} (${z.otros})`, ...z.incluye.map((y) => `- ${y}`), `${z.boton}: ${SITIO + z.ruta}`, ""]) : t.secciones ? t.secciones.flatMap((z) => [z.titulo, z.texto, `${z.boton}: ${SITIO + z.ruta}`, ""]) : [`${t.boton}: ${url}`, ""]), ...(t.pie ? [t.pie, ""] : []), "--", motivo, `CheapQR · ${SOPORTE}`,
     ...(promo && d.direccion ? [d.direccion] : []), ...(promo && d.baja ? [`${bajaTxt}: ${d.baja}`] : [])].join("\n");
   return { asunto: t.asunto, html, texto, fotos: (t.fotos ?? []).map((g) => g.cid) };
 }
