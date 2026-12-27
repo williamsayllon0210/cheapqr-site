@@ -71,8 +71,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 <body>
 <div id="app" class="estado"><div class="spin" aria-label="Cargando"></div></div>
 
-<script src="../lib/supabase.js?v=20270110"></script>
-<script src="../js/config.js?v=20270110"></script>
+<script src="../lib/supabase.js?v=20270111"></script>
+<script src="../js/config.js?v=20270111"></script>
 <script>
 (function () {
   "use strict";
@@ -87,14 +87,14 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   var TX = {
     es: { llamar: "Llamar", correo: "Correo", llegar: "Cómo llegar", sobre: "Sobre nosotros", siguenos: "Síguenos", trabajos: "Nuestros trabajos",
       enlaces: "Enlaces", contacto: "Contacto", guardar: "Guardar contacto", creada: "Página creada con", rapido: "Contacto rápido", logo: "Logo de ",
-      verFoto: "Ver foto ", video: "Video", trabajo: "Trabajo ", minegocio: "Mi negocio", resena: "Déjanos una reseña", enGoogle: "en Google", cerrar: "Cerrar", anterior: "Anterior", siguiente: "Siguiente", ampliada: "Foto ampliada",
+      verFoto: "Ver foto ", video: "Video", trabajo: "Trabajo ", minegocio: "Mi negocio", abre: "Al escanear tu QR se abre:", faltaLink: "Pega tu enlace para verlo aquí", probar: "Probar enlace", resena: "Déjanos una reseña", enGoogle: "en Google", cerrar: "Cerrar", anterior: "Anterior", siguiente: "Siguiente", ampliada: "Foto ampliada",
       previa: "<strong>Vista previa.</strong> Solo tú ves esta página. Actívala para que funcione al escanear el QR.",
       noExiste: ["Este QR no existe", "Puede que el enlace esté mal escrito o que el negocio lo haya eliminado."],
       inactivo: ["Este QR todavía no está activo", "El negocio aún está preparando su página. Vuelve a escanearlo más tarde."],
       sinRed: ["No se pudo cargar", "Revisa tu conexión a internet y vuelve a intentarlo."], cargando: "Cargando" },
     en: { llamar: "Call", correo: "Email", llegar: "Directions", sobre: "About us", siguenos: "Follow us", trabajos: "Our work",
       enlaces: "Links", contacto: "Contact", guardar: "Save contact", creada: "Page created with", rapido: "Quick contact", logo: "Logo of ",
-      verFoto: "View photo ", video: "Video", trabajo: "Work ", minegocio: "My business", resena: "Leave us a review", enGoogle: "on Google", cerrar: "Close", anterior: "Previous", siguiente: "Next", ampliada: "Enlarged photo",
+      verFoto: "View photo ", video: "Video", trabajo: "Work ", minegocio: "My business", abre: "Scanning your QR code opens:", faltaLink: "Paste your link to see it here", probar: "Test link", resena: "Leave us a review", enGoogle: "on Google", cerrar: "Close", anterior: "Previous", siguiente: "Next", ampliada: "Enlarged photo",
       previa: "<strong>Preview.</strong> Only you can see this page. Activate it so it works when the QR code is scanned.",
       noExiste: ["This QR code doesn't exist", "The link may be mistyped, or the business may have deleted it."],
       inactivo: ["This QR code isn't active yet", "The business is still setting up its page. Please scan it again later."],
@@ -154,7 +154,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 
   /** Festivos y Fiestas: su presentación vive aparte y solo se carga cuando hace falta. */
   function especial(q) {
-    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270110";
+    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270111";
     T = TX[lg]; document.documentElement.lang = lg;
     function hoja(u) { return new Promise(function (si) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = si; document.head.appendChild(l); }); }
     hoja("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap");
@@ -170,7 +170,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   }
   /** QR para cobrar: el cliente elige cuánto y paga en la página segura de Stripe, directo al negocio. */
   function cobro(q) {
-    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270110", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
+    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270111", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
     T = TX[lg]; document.documentElement.lang = lg;
     var DICHO = en ? { precio: "The price has just changed. Reload the page and try again.", ritmo: "Too many attempts. Please wait a minute.", no_cobra: "This business can't take payments right now.", x: "Couldn't open the payment. Nothing was charged; try again in a moment." }
       : { precio: "El precio acaba de cambiar. Recarga la página e inténtalo de nuevo.", ritmo: "Demasiados intentos. Espera un minuto.", no_cobra: "Este negocio no puede cobrar en este momento.", x: "No pudimos abrir el pago. No se cobró nada; inténtalo en un momento." };
@@ -197,7 +197,18 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
     // Al volver con la flecha de atrás, el navegador enseña la página congelada: se recarga.
     window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
   }
+  /** Link QR: abre el enlace del negocio. En la vista previa y en los borradores solo dice adónde lleva. */
+  function enlace(q) {
+    var p = q.pagina, u = url(p.destino); T = TX[p.idioma === "en" ? "en" : "es"]; document.documentElement.lang = p.idioma === "en" ? "en" : "es";
+    if (/^https?:\/\/(www\.)?cheapqr\.online\/q\//i.test(u)) u = "";
+    if (u && q.estado === "activo" && !preview) return location.replace(u);
+    if (!u && !preview && q.estado === "activo") return mensaje("🔒", T.inactivo[0], T.inactivo[1]);
+    document.title = p.nombre || "Link QR"; app.className = "estado";
+    app.innerHTML = '<div class="c"><div style="font-size:40px">🔗</div><h1>' + (u ? T.abre : T.faltaLink) + "</h1>" +
+      (u ? '<p style="word-break:break-word">' + esc(u.length > 90 ? u.slice(0, 90) + "…" : u) + '</p><a class="enl" style="justify-content:center;margin-top:18px" href="' + esc(u) + '" target="_blank" rel="noopener">' + T.probar + "</a>" : "") + "</div>";
+  }
   function pintar(q) {
+    if (q.pagina && q.pagina.clase === "link" && !q.pagina.tipo) return enlace(q);
     if (q.pagina && q.pagina.tipo === "cobro") return cobro(q);
     if (q.pagina && (q.pagina.tipo === "festivo" || q.pagina.tipo === "fiesta")) return especial(q);
     var p = q.pagina || {}, c = p.contacto || {}, redes = p.redes || {};

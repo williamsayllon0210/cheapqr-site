@@ -116,7 +116,7 @@ textarea.inp{resize:vertical;min-height:110px}
 .secs a:hover{color:var(--tx)}
 .secs a[aria-current=page]{color:var(--ac-tx);border-bottom-color:var(--ac)}
 .secs a:focus-visible,.op:focus-visible,.toca:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
-@media (max-width:560px){.secs .in{padding:0 8px;gap:0}.secs a{flex:1;padding:13px 4px 11px;font-size:14px;gap:6px}}
+@media (max-width:560px){.secs .in{width:100%;padding:0 6px;gap:0}.secs a{flex:1 1 0;min-width:0;flex-direction:column;padding:9px 1px 8px;font-size:12px;gap:5px;white-space:nowrap}}
 body[data-tipo=festivo]{--ac:#b4232f;--ac-bg:#fbeaea;--ac-tx:#94182a;--bg:#faf7f5}
 body[data-tipo=fiesta]{--ac:#0f7a6c;--ac-bg:#e2f3ef;--ac-tx:#0b5f54;--bg:#f6f9f8}
 body[data-tipo] .btn-p{box-shadow:none}

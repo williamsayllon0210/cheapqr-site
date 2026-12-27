@@ -39,12 +39,14 @@
   /* ---------------- Limpieza de datos (antes de guardar y antes de mostrar) ---------------- */
   function texto(v, max) { return (typeof v === "string" ? v : "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, max); }
   function colorHex(v, def) { return /^#[0-9a-fA-F]{6}$/.test(v || "") ? v.toLowerCase() : def; }
-  var urlSegura = V.urlSegura = function (v) {
-    v = texto(v, 500);
+  var urlSegura = V.urlSegura = function (v, max) {
+    v = texto(v, max || 500);
     if (!v) return "";
     if (!/^https?:\/\//i.test(v)) v = "https://" + v.replace(/^\/+/, "");
     try { var u = new URL(v); return (u.protocol === "https:" || u.protocol === "http:") && u.hostname.indexOf(".") > 0 ? u.href : ""; } catch (e) { return ""; }
   };
+  /** Enlace de un Link QR. No puede ser otro QR de aquí: se quedaría dando vueltas. */
+  V.destino = function (v) { var u = urlSegura(v, 2000); return /^https?:\/\/(www\.)?cheapqr\.online\/q\//i.test(u) ? "" : u; };
   var BASES = { instagram: "https://instagram.com/", facebook: "https://facebook.com/", tiktok: "https://www.tiktok.com/@",
     youtube: "https://youtube.com/@", x: "https://x.com/", linkedin: "https://www.linkedin.com/in/",
     pinterest: "https://pinterest.com/", telegram: "https://t.me/" };
@@ -81,6 +83,8 @@
     };
     if (p.tipo === "festivo" || p.tipo === "fiesta") especial(out, p);
     if (p.tipo === "cobro") cobrar(out, p);
+    // Link QR: al escanearlo se abre directamente este enlace. No lleva «tipo» porque usa el plan, como los de negocio.
+    if (!out.tipo && p.clase === "link") { out.clase = "link"; out.destino = V.destino(p.destino); }
     V.REDES.forEach(function (k) { out.redes[k] = urlRed(k, r[k]); });
     (Array.isArray(p.galeria) ? p.galeria : []).forEach(function (g) {
       if (g && ruta(g.img) && out.galeria.length < 30) out.galeria.push({ img: g.img, titulo: texto(g.titulo, 100) });
@@ -450,7 +454,7 @@
   V.sacarBorrador = function () {
     try {
       var b = JSON.parse(localStorage.getItem(BORRADOR)); localStorage.removeItem(BORRADOR);
-      return b && Date.now() - b.t < 7 * 864e5 && b.p && /^(festivo|fiesta|cobro)$/.test(b.p.tipo) ? b.p : null;
+      return b && Date.now() - b.t < 7 * 864e5 && b.p && (/^(festivo|fiesta|cobro)$/.test(b.p.tipo) || b.p.clase === "link") ? b.p : null;
     } catch (e) { return null; }
   };
   V.subir = function (id, tipo, archivo) { return V.api("subir", { id: id, tipo: tipo, archivo: archivo }); };

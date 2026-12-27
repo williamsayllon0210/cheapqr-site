@@ -42,7 +42,7 @@
     var nombre = p.nombre || "QR sin nombre";
     return '<article class="item card" data-id="' + esc(q.id) + '">' +
       '<div class="arr"><div class="qr' + (vivo ? "" : " borr") + '" data-qr="' + esc(q.id) + '"></div><div style="min-width:0">' +
-      (p.tipo ? '<p class="clase">' + (p.tipo === "cobro" ? "Cobrar" : p.tipo === "fiesta" ? "Fiesta" : "Festivo") + "</p>" : "") + '<h3 data-no-tr>' + esc(nombre) + "</h3>" +
+      (p.tipo ? '<p class="clase">' + (p.tipo === "cobro" ? "Cobrar" : p.tipo === "fiesta" ? "Fiesta" : "Festivo") + "</p>" : p.clase === "link" ? '<p class="clase">Link QR</p>' : "") + '<h3 data-no-tr>' + esc(nombre) + "</h3>" +
       (vivo ? '<span class="tag tag-ok">● Activo</span>' : encendido || borra ? '<span class="tag tag-warn">Pausado</span>' : '<span class="tag tag-warn">Apagado</span>') +
       '<div class="url">' + esc(q.url.replace(/^https?:\/\//, "")) + "</div></div></div>" +
       (vivo || q.escaneos.total ? '<div class="stats"><div><b>' + q.escaneos.total + '</b><span>escaneos</span></div><div><b>' + q.escaneos.ultimos7 + '</b><span>últimos 7 días</span></div><div><b>' + q.escaneos.hoy + "</b><span>hoy</span></div></div>" +
@@ -98,6 +98,7 @@
     (t === "festivo" ? V.crearEspecial({ tipo: t, idioma: id, escena: "regalo", musica: "jingle" }) :
       t === "fiesta" ? V.crearEspecial({ tipo: t, idioma: id, evento: "boda", musica: "novia", confirmar: true }) :
       t === "cobro" ? V.crearEspecial({ tipo: t, idioma: id, moneda: "USD", modo: "libre", propina: true, color: "#1f4e9e" }) :
+      t === "link" ? V.crearEspecial({ clase: t, idioma: id }) :
       V.api("qr_crear").then(function (r) { return r.id; })).then(function (r) { location.href = "editor.html?id=" + encodeURIComponent(r); })
       .catch(function (e) { V.aviso(e.message, "bad"); btn.disabled = false; });
   }

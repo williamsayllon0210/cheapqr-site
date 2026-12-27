@@ -183,7 +183,7 @@
         '<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>' +
         (c.estado === "prueba" ? '<p class="ayuda" style="margin-top:-6px"><b>Prueba gratis: termina el ' + fechaHora(c.prueba_hasta) + "</b></p>" : "") +
         numeros() +
-        '<button class="btn btn-s btn-sm btn-block" type="button" id="copiar">Copiar enlace de mi página</button>' +
+        '<button class="btn btn-s btn-sm btn-block" type="button" id="copiar">' + (esLink() ? "Copiar enlace de mi QR" : "Copiar enlace de mi página") + "</button>" +
         (c.estado === "prueba" ? '<a class="btn btn-p btn-sm btn-block" style="margin-top:8px" href="planes.html">Elegir un plan</a>' : "") +
         '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>';
     } else if (qr.estado === "activo") {
@@ -305,8 +305,26 @@
     }, ocasion: function () { pintarCentros(); pintarDiseno(); }, cambio: function () { titulo(); programar(); } });
   }
 
+  /** Link QR: solo nombre, enlace y logo; lo demás de la página de negocio no hace falta. */
+  function esLink() { return qr.pagina.clase === "link"; }
+  function revisarDestino() {
+    var v = $("f-destino").value.trim(), bien = !!V.destino(v);
+    $("destino-mal").classList.toggle("hidden", bien || !v);
+    return bien;
+  }
+  function pintarLink() {
+    var caja = $("link-caja"), n = $("f-nombre").closest(".campo"), logo = document.createElement("div"), l = document.createElement("span");
+    $("form").querySelectorAll("[data-negocio]").forEach(function (x) { x.classList.add("hidden"); });
+    $("caja-fotos").classList.add("hidden"); caja.classList.remove("hidden");
+    n.querySelector("label").textContent = "Nombre para reconocerlo *"; $("f-nombre").placeholder = "Ej.: Reseñas de Google";
+    caja.appendChild(n);
+    logo.className = "campo"; l.className = "f-t"; l.textContent = "Logo"; logo.appendChild(l); logo.appendChild($("zona-logo")); caja.appendChild(logo);
+    $("f-destino").addEventListener("change", revisarDestino);
+  }
+
   function pintarTodo() {
     if (qr.pagina.tipo) pintarEspecial();
+    else if (esLink()) pintarLink();
     titulo();
     document.querySelectorAll("[data-k]").forEach(function (el) { el.value = leerK(qr.pagina, el.dataset.k); });
     pintarColores(); pintarZona("logo"); pintarZona("portada"); pintarGaleria();
@@ -375,8 +393,13 @@
       if (qr.pagina.nombre.trim()) return true;
       V.aviso("Antes de activarlo, escribe el nombre.", "bad"); F.enfocar("nombre"); return false;
     }
+    if (esLink() && !revisarDestino()) {
+      V.aviso("Antes de activarlo, pega el enlace que se va a abrir.", "bad");
+      $("f-destino").focus(); $("f-destino").scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
     if ($("f-nombre").value.trim()) return true;
-    V.aviso("Antes de activarlo, escribe el nombre de tu negocio.", "bad");
+    V.aviso(esLink() ? "Antes de activarlo, escribe el nombre." : "Antes de activarlo, escribe el nombre de tu negocio.", "bad");
     $("f-nombre").focus(); $("f-nombre").scrollIntoView({ behavior: "smooth", block: "center" });
     return false;
   }
