@@ -6,8 +6,8 @@
 <title>Editar QR — CheapQR</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h2v2h-2zM22 22h2v2h-2zM18 22h2v2h-2zM22 18h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/estilos.css?v=20270113">
-<script defer src="js/i18n.js?v=20270113"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270115">
+<script defer src="js/i18n.js?v=20270115"></script>
 <style>
 .barra-ed{display:flex;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
 .barra-ed h1{font-size:24px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -29,7 +29,7 @@
 .zona input{display:none}
 .zona .ph{padding:12px;pointer-events:none}
 .zona .ph b{display:block;color:var(--tx);font-size:14px;margin-bottom:2px}
-.zona.logo{aspect-ratio:1;min-height:0}
+.zona.logo{aspect-ratio:1;min-height:0;width:100%;max-width:170px}
 .zona.subiendo::after{content:"Subiendo…";position:absolute;inset:0;background:rgba(255,255,255,.85);display:grid;place-items:center;font-weight:600;color:var(--ac-tx);z-index:3}
 .colores{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .colores button{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--ln);cursor:pointer}
@@ -122,6 +122,9 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
             <label class="zona" data-tipo="portada" style="height:140px"><input type="file" accept="image/*"><span class="ph"><b>Subir portada</b>Una foto horizontal de tu local o tu trabajo</span></label>
           </div>
         </div>
+        <div class="campo" id="caja-enc"><span class="f-t">Color del encabezado <small>(si no subes foto de portada)</small></span>
+          <div class="colores" id="enc-colores"></div>
+        </div>
         <div class="campo"><label class="f" for="f-nombre">Nombre del negocio *</label><input class="inp" id="f-nombre" data-k="nombre" maxlength="80" placeholder="Ej.: Barbería El Clásico"></div>
         <div class="campo"><label class="f" for="f-eslogan">Frase corta <small>(opcional)</small></label><input class="inp" id="f-eslogan" data-k="eslogan" maxlength="140" placeholder="Ej.: Cortes clásicos y modernos desde 2010"></div>
         <div class="campo"><label class="f" for="f-desc">Sobre tu negocio</label><textarea class="inp" id="f-desc" data-k="descripcion" maxlength="2000" placeholder="Cuenta qué haces, qué te hace especial, qué servicios ofreces…"></textarea></div>
@@ -130,7 +133,7 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
         </div>
         <div class="campo"><label class="f" for="f-idioma">Idioma de tu página</label>
           <select class="inp" id="f-idioma" data-k="idioma" style="max-width:260px"><option value="en">🇺🇸 English</option><option value="es">🇪🇸 Español</option></select>
-          <p class="ayuda">Los botones y títulos de tu página (Llamar, Síguenos…) se mostrarán en este idioma. Tus propios textos se muestran tal como los escribas.</p>
+          <p class="ayuda">Los botones y títulos de tu página (Mensaje, Síguenos…) se mostrarán en este idioma. Tus propios textos se muestran tal como los escribas.</p>
         </div>
       </section>
 
@@ -163,10 +166,10 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
         <h2 data-negocio><span class="n">4</span>Fotos de tus trabajos</h2>
         <p class="d hidden" data-especial>Hasta 5 fotos. Puedes ponerle un título a cada una y cambiar el orden.</p>
         <p class="d hidden" id="esp-cine">Al abrir el QR salen a pantalla completa, una tras otra, con su título.</p>
-        <p class="d" data-negocio>Hasta 12 fotos (30 con el plan Plus). Puedes ponerle un título a cada una y cambiar el orden.</p>
+        <p class="d" data-negocio>Hasta 12 fotos (30 con el Business Plan). Puedes ponerle un título a cada una y cambiar el orden.</p>
         <div class="gal-lista" id="galeria"></div>
         <label class="zona gal" data-tipo="galeria" id="zona-gal"><input type="file" accept="image/*" multiple><span class="ph"><b>+ Añadir fotos</b>Arrástralas aquí o haz clic · máx. 5 MB cada una</span></label>
-        <div class="campo" data-negocio style="margin-top:18px"><label class="f" for="f-video">Video <small>(plan Plus)</small></label><input class="inp" id="f-video" data-k="video" placeholder="https://youtube.com/…"><p class="ayuda">Pega el enlace de un video de YouTube, TikTok o Vimeo. Se muestra en tu página con el plan Plus.</p></div>
+        <div class="campo" data-negocio style="margin-top:18px"><label class="f" for="f-video">Video <small>(Business Plan)</small></label><input class="inp" id="f-video" data-k="video" placeholder="https://youtube.com/…"><p class="ayuda">Pega el enlace de un video de YouTube, TikTok o Vimeo. Se muestra en tu página con el Business Plan.</p></div>
       </section>
 
       <section class="bloque card" data-negocio>
@@ -224,7 +227,7 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
       <select class="inp" id="mp-periodo"><option value="mes">Mensual</option><option value="trimestre">Cada 3 meses</option><option value="anual">Anual</option></select>
       <div class="mp-planes" style="margin-top:12px" id="mp-planes" role="group" aria-label="Plan">
         <button type="button" data-plan="normal" aria-pressed="true"><span>Normal</span><b></b><small>1 QR incluido</small></button>
-        <button type="button" data-plan="plus" aria-pressed="false"><span>Plus</span><b></b><small>3 QR incluidos</small></button>
+        <button type="button" data-plan="plus" aria-pressed="false"><span>Business Plan</span><b></b><small>Negocio, Cobrar y Reseñas</small></button>
       </div>
       <div class="mp-cobro"><div><span>Hoy pagas</span><b>$0</b></div><div><span><span>Se cobra el</span> <span id="mp-fecha"></span></span><b id="mp-monto"></b></div></div>
       <p style="font-size:14px;margin:10px 0 0"><strong>Tienes 3 días para cancelar.</strong> <span>Si cancelas antes de esa fecha, no se te cobra nada.</span> <span id="mp-cada"></span> <span>Cancelas cuando quieras desde tu cuenta.</span></p>
@@ -243,17 +246,17 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 
 <div class="demo-badge">⚠️ MODO DEMO — los pagos son simulados, no se cobra nada</div>
 
-<script defer src="lib/qrcode.js?v=20270113"></script>
-<script defer src="lib/supabase.js?v=20270113"></script>
-<script defer src="js/config.js?v=20270113"></script>
-<script defer src="js/comun.js?v=20270113"></script>
-<script defer src="js/qr-dibujo.js?v=20270113"></script>
-<script defer src="js/presentaciones.js?v=20270113"></script>
-<script defer src="js/envio.js?v=20270113"></script>
-<script defer src="js/formulario.js?v=20270113"></script>
-<script defer src="js/cobro.js?v=20270113"></script>
-<script defer src="js/voz.js?v=20270113"></script>
-<script defer src="js/invitado.js?v=20270113"></script>
-<script defer src="js/editor.js?v=20270113"></script>
+<script defer src="lib/qrcode.js?v=20270115"></script>
+<script defer src="lib/supabase.js?v=20270115"></script>
+<script defer src="js/config.js?v=20270115"></script>
+<script defer src="js/comun.js?v=20270115"></script>
+<script defer src="js/qr-dibujo.js?v=20270115"></script>
+<script defer src="js/presentaciones.js?v=20270115"></script>
+<script defer src="js/envio.js?v=20270115"></script>
+<script defer src="js/formulario.js?v=20270115"></script>
+<script defer src="js/cobro.js?v=20270115"></script>
+<script defer src="js/voz.js?v=20270115"></script>
+<script defer src="js/invitado.js?v=20270115"></script>
+<script defer src="js/editor.js?v=20270115"></script>
 </body>
 </html>

@@ -131,11 +131,21 @@
 
   /** Tarjeta de estado de Festivos y Fiestas: cada QR se paga aparte, sin prueba ni planes. */
   function estadoEspecial() {
-    var g = qr.pago || {}, pagado = V.pagado(qr), precio = V.usd(V.PRECIO_ESPECIAL), borra = V.fechaBorrado(qr);
+    var g = qr.pago || {}, pagado = V.pagado(qr, cuenta), precio = V.usd(V.PRECIO_ESPECIAL), borra = V.fechaBorrado(qr);
     function cab(t, ok) { return '<div class="fila-e"><strong>Estado</strong><span class="tag tag-' + (ok ? "ok" : "warn") + '">' + t + "</span></div>"; }
     var renueva = '<p class="ayuda" style="margin-top:-6px"><b>' + (g.cancela ? "Cancelado: funciona hasta el " : "Se renueva el ") + V.fecha(g.hasta) + "</b></p>";
     var gestion = '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-facturas">Facturas y tarjeta</button>' +
       (g.cancela ? "" : '<button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-cancelar">Cancelar pago</button>') + "</div>";
+    var sinConectar = !INV && qr.pagina.tipo === "cobro" && !(conexion && conexion.lista);
+    // Va incluido en el Business Plan: no se paga aparte.
+    if (V.enPlan(qr, cuenta)) {
+      var lugares = '<p class="ayuda" style="text-align:center;margin-top:8px"><span>QR encendidos</span> <b>' + cuenta.usados + "</b> <span>de</span> <b>" + cuenta.capacidad + "</b></p>";
+      if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + '<p class="ayuda" style="margin-top:-6px"><b>Incluido en tu Business Plan</b></p>' + numeros() +
+        '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>';
+      if (cuenta.usados < cuenta.capacidad) return cab("Apagado") + "<p>Este QR va incluido en tu Business Plan. Enciéndelo cuando quieras.</p>" +
+        '<button class="btn btn-p btn-lg btn-block" type="button" id="encender"' + (sinConectar ? " disabled" : "") + ">Encender este QR</button>" + (sinConectar ? '<p class="ayuda"><b>Primero conecta tu cuenta para cobrar.</b></p>' : "") + lugares;
+      return cab("Apagado") + "<p>Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro para encender este.</p>" + '<a class="btn btn-p btn-lg btn-block" href="planes.html">Ver planes</a>' + lugares;
+    }
     if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + renueva + numeros() +
       '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>' + gestion;
     if (pagado) return cab("Apagado") + "<p>Este QR está pagado. Enciéndelo cuando quieras.</p>" + renueva +
@@ -143,12 +153,13 @@
     var aviso = borra ? '<p class="ayuda"><b>Si no vuelves a pagar, sus datos se borrarán el ' + borra + "</b></p>" : "";
     if (g.sub) return cab("Pausado") + "<p>No pudimos cobrar la renovación. Actualiza tu tarjeta y el mismo QR volverá a funcionar.</p>" + aviso +
       '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-facturas">Actualizar mi tarjeta</button>';
-    var falta = !INV && qr.pagina.tipo === "cobro" && !(conexion && conexion.lista);
+    var falta = sinConectar;
     return cab(borra ? "Pausado" : "Borrador") +
       "<p>" + (borra ? "El pago de este QR terminó. Vuelve a pagar y funcionará el mismo QR impreso." : "Ahora solo tú puedes ver tu página. Al pagar, tu QR se enciende y puedes descargarlo y enviarlo.") + "</p>" + aviso +
       '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-pagar"' + (falta ? " disabled" : "") + ">Pagar " + precio + " y activar</button>" +
       (falta ? '<p class="ayuda"><b>Primero conecta tu cuenta para cobrar.</b></p>' : "") +
-      '<p class="ayuda" style="margin-top:10px">' + precio + " al mes por este QR. Se renueva cada mes y puedes cancelar cuando quieras. A los 3 meses del último pago se borran sus datos.</p>";
+      '<p class="ayuda" style="margin-top:10px">' + precio + " al mes por este QR. Se renueva cada mes y puedes cancelar cuando quieras. A los 3 meses del último pago se borran sus datos.</p>" +
+      (qr.pagina.tipo === "cobro" ? '<p class="ayuda"><span>El Business Plan incluye este QR, el de tu negocio y el de tus reseñas por $19 al mes.</span> <a href="planes.html">Ver planes</a></p>' : "");
   }
   /** Se envía solo el enlace, sin texto: la tarjeta ya dice qué es y así no se repite. */
   function datosEnvio() { var p = qr.pagina; return window.ENVIO[p.tipo === "fiesta" ? p.evento : p.escena][p.idioma === "en" ? "en" : "es"]; }
@@ -336,12 +347,21 @@
     $("f-destino").addEventListener("change", revisarDestino);
   }
 
+  /** Sin foto de portada, el encabezado lleva un color: el de la página u otro. */
+  function pintarEncabezado() {
+    var act = qr.pagina.encabezado || qr.pagina.color, lista = PALETA.indexOf(act) < 0 ? PALETA.concat(act) : PALETA;
+    $("caja-enc").classList.toggle("hidden", !!qr.pagina.portada);
+    $("enc-colores").innerHTML = lista.map(function (h) {
+      return '<button type="button" style="background:' + esc(h) + '" data-enc="' + esc(h) + '" aria-label="Color ' + esc(h) + '" aria-pressed="' + (h === act) + '"></button>';
+    }).join("") + '<input type="color" id="enc-libre" value="' + esc(act) + '" title="Otro color" aria-label="Elegir otro color">';
+  }
+
   function pintarTodo() {
     if (qr.pagina.tipo) pintarEspecial();
     else if (esLink()) pintarLink();
     titulo();
     document.querySelectorAll("[data-k]").forEach(function (el) { el.value = leerK(qr.pagina, el.dataset.k); });
-    pintarColores(); pintarZona("logo"); pintarZona("portada"); pintarGaleria();
+    pintarColores(); pintarZona("logo"); pintarZona("portada"); pintarGaleria(); pintarEncabezado();
     $("enlaces").innerHTML = ""; qr.pagina.enlaces.forEach(function (e) { filaEnlace(e.texto, e.url); });
     pintarEstado(); pintarDiseno();
     $("ver-pagina").href = "q/?id=" + encodeURIComponent(ID);
@@ -370,7 +390,7 @@
     });
     cadena.finally(function () {
       z.classList.remove("subiendo");
-      pintarZona("logo"); pintarZona("portada"); pintarGaleria(); pintarDiseno(); refrescarVista();
+      pintarZona("logo"); pintarZona("portada"); pintarEncabezado(); pintarGaleria(); pintarDiseno(); refrescarVista();
       marca(INV ? "✓ Guardado en este dispositivo" : "✓ Guardado", true);
     });
   }
@@ -378,7 +398,7 @@
   function quitarImagen(img) {
     guardar().then(function () { return V.api("borrar_img", { id: ID, img: img }); }).then(function (r) {
       qr.pagina.logo = r.qr.pagina.logo; qr.pagina.portada = r.qr.pagina.portada; qr.pagina.galeria = r.qr.pagina.galeria; qr.diseno = r.qr.diseno;
-      pintarZona("logo"); pintarZona("portada"); pintarGaleria(); pintarDiseno(); refrescarVista();
+      pintarZona("logo"); pintarZona("portada"); pintarEncabezado(); pintarGaleria(); pintarDiseno(); refrescarVista();
     }).catch(function (e) { V.aviso(e.message, "bad"); });
   }
 
@@ -389,7 +409,7 @@
   }
   function avisarPago() {
     V.aviso(!qr.pagina.tipo ? "Primero enciende tu QR (prueba gratis o plan) para descargarlo." :
-      V.pagado(qr) ? "Primero enciende tu QR para descargarlo y compartirlo." : "Primero paga tu QR para descargarlo y compartirlo.", "bad");
+      V.pagado(qr, cuenta) ? "Primero enciende tu QR para descargarlo y compartirlo." : "Primero paga tu QR para descargarlo y compartirlo.", "bad");
     $("estado").scrollIntoView({ behavior: "smooth", block: "center" });
   }
   /** Sin cuenta se puede armar todo; para encenderlo y descargarlo hace falta crearla. */
@@ -495,6 +515,7 @@
       var t = e.target;
       if (t.closest("#especial")) return;
       if (t.dataset.gtit != null) { qr.pagina.galeria[+t.dataset.gtit].titulo = t.value; }
+      if (t.id === "enc-libre") { qr.pagina.encabezado = t.value; document.querySelectorAll("[data-enc]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); }
       if (t.id === "color-libre") { qr.pagina.color = t.value; ponerColor(t.value, false); }
       if (t.dataset.k === "nombre") { qr.pagina.nombre = t.value; titulo(); }
       if (t.type !== "file") programar();
@@ -503,12 +524,15 @@
       qr.pagina.color = h;
       document.querySelectorAll("#colores [data-color]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.color === h ? "true" : "false"); });
       if (repintar) $("color-libre").value = h;
+      if (!qr.pagina.encabezado) pintarEncabezado();
     }
     form.addEventListener("click", function (e) {
       var c = e.target.closest("[data-color]");
       if (c) { ponerColor(c.dataset.color, true); programar(); return; }
       var q = e.target.closest("[data-quitar]");
       if (q) { e.preventDefault(); e.stopPropagation(); quitarImagen(q.dataset.quitar); return; }
+      var ec = e.target.closest("[data-enc]");
+      if (ec) { qr.pagina.encabezado = ec.dataset.enc; pintarEncabezado(); programar(); return; }
       var m = e.target.closest("[data-mover]");
       if (m) {
         var i = +m.dataset.mover, j = i + +m.dataset.dir, g = qr.pagina.galeria;

@@ -30,8 +30,8 @@
       b.disabled = !!actual;
       b.textContent = actual ? "Tu plan actual" :
         cuenta && cuenta.estado === "vencida" && cuenta.plan === plan && cuenta.periodo === periodo ? "Renovar" :
-        cuenta && cuenta.estado === "activa" && (!STRIPE || cuenta.tarjeta) ? (plan === "plus" ? "Cambiar a Plus" : "Cambiar a Normal") :
-        (plan === "plus" ? "Elegir Plus" : "Elegir Normal");
+        cuenta && cuenta.estado === "activa" && (!STRIPE || cuenta.tarjeta) ? (plan === "plus" ? "Cambiar a Business Plan" : "Cambiar a Normal") :
+        (plan === "plus" ? "Elegir Business Plan" : "Elegir Normal");
     });
   }
 

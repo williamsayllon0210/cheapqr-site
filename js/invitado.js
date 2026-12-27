@@ -118,7 +118,9 @@
     llevar: function (p) {
       clase = claseDe(p);
       return leer().then(function () {
-        var d = docs[clase] || {}, junta = Object.assign({}, d.pagina);
+        var d = docs[clase] || {}, junta = copia(d.pagina || BASE[clase] || {});
+        // Misma ocasión que ya tenía empezada: se respeta la canción que eligió.
+        if (d.pagina && junta.escena === p.escena && junta.evento === p.evento) p = Object.assign({}, p, { musica: "" });
         Object.keys(p).forEach(function (k) { var v = p[k]; if (v !== undefined && v !== "" && !(Array.isArray(v) && !v.length)) junta[k] = v; });
         doc = { id: d.id, pagina: V.limpiarPagina(junta), diseno: V.limpiarDiseno(d.diseno) };
         return guardarDoc();

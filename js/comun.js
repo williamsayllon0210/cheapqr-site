@@ -58,7 +58,7 @@
     var u = v.replace(/^@/, "");
     return /^[A-Za-z0-9._\-]{1,80}$/.test(u) && BASES[red] ? BASES[red] + u : "";
   }
-  /** Solo enlaces de video de YouTube, Vimeo o TikTok (se muestran incrustados en Plus). */
+  /** Solo enlaces de video de YouTube, Vimeo o TikTok (se muestran incrustados en Business Plan). */
   function videoUrl(v) {
     var u = urlSegura(v);
     return /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|vimeo\.com|tiktok\.com)\//i.test(u) ? u : "";
@@ -85,6 +85,8 @@
     if (p.tipo === "cobro") cobrar(out, p);
     // Link QR: al escanearlo se abre directamente este enlace. No lleva «tipo» porque usa el plan, como los de negocio.
     if (!out.tipo && p.clase === "link") { out.clase = "link"; out.destino = V.destino(p.destino); }
+    // Color del encabezado de la página de negocio cuando no hay foto de portada. Vacío: el color de la página.
+    if (!out.tipo && !out.clase) out.encabezado = colorHex(p.encabezado, "");
     V.REDES.forEach(function (k) { out.redes[k] = urlRed(k, r[k]); });
     (Array.isArray(p.galeria) ? p.galeria : []).forEach(function (g) {
       if (g && ruta(g.img) && out.galeria.length < 30) out.galeria.push({ img: g.img, titulo: texto(g.titulo, 100) });
@@ -192,7 +194,10 @@
   }
   /** ¿El pago de este QR está al día? Festivos y Fiestas pagan cada uno lo suyo; los demás usan el plan. */
   V.FOTOS_ESPECIAL = 5;   // Igual que en supabase/10-fotos-especial.sql
+  /** El Business Plan incluye los QR para cobrar: usan un lugar del plan en vez de pagarse aparte. */
+  V.enPlan = function (q, cuenta) { return q.pagina.tipo === "cobro" && !!cuenta && !!cuenta.cobro_incluido && !(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date()); };
   V.pagado = function (q, cuenta) {
+    if (V.enPlan(q, cuenta)) return true;
     if (q.pagina.tipo) return !!(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date());
     return !!cuenta && cuenta.capacidad > 0;
   };
@@ -430,7 +435,7 @@
     return c.se_cancela ? "<span>Cancelaste: no se te cobrará nada. Tu QR funciona hasta el</span> <b>" + V.fechaHora(c.vigente_hasta) + "</b>" :
       "<span>Prueba gratis. Primer cobro:</span> <b>" + V.usd(c.total_periodo) + " · " + V.fechaHora(c.vigente_hasta) + "</b>. <span>Cancela antes y no pagas nada.</span>";
   };
-  V.NOMBRE_PLAN = { normal: "Normal", plus: "Plus" };
+  V.NOMBRE_PLAN = { normal: "Normal", plus: "Business Plan" };
   V.NOMBRE_PERIODO = { mes: "Mensual", trimestre: "Cada 3 meses", anual: "Anual" };
   V.usd = function (n) { n = Math.round(n * 100) / 100; return "$" + (n % 1 ? n.toFixed(2) : n); };
   /** Texto legible de un pago del historial. */
