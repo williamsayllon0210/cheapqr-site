@@ -14,11 +14,11 @@ const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { sta
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-type Fila = { id: number; tipo: Tipo; email: string; nombre: string | null; idioma: Idioma; token: string; direccion: string | null; plan?: Plan | null };
+type Fila = { id: number; tipo: Tipo; email: string; nombre: string | null; idioma: Idioma; token: string; direccion: string | null; plan?: Plan | null; qrs?: { id: string; nombre: string }[] | null };
 
 async function enviar(f: Fila, llave: string, marca = "") {
   const baja = `${SITIO}baja.html?t=${f.token}&l=${f.idioma}`;
-  const c = armar(f.tipo, f.idioma, { nombre: f.nombre, baja, direccion: f.direccion, plan: f.plan });
+  const c = armar(f.tipo, f.idioma, { nombre: f.nombre, baja, direccion: f.direccion, plan: f.plan, qrs: f.qrs });
   const headers = PROMO.includes(f.tipo)
     ? { "List-Unsubscribe": `<${URL_BASE}/functions/v1/correos?t=${f.token}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }
     : undefined;
@@ -76,6 +76,11 @@ Deno.serve(async (req) => {
         if (/^(gracias_(normal|plus)|cobro_pronto|siete_planes)$/.test(f.tipo)) {
           const p = await admin.rpc("correos_datos", { p_id: f.id });
           if (p.error) console.error("datos", f.id, p.error.message); else f.plan = p.data as Plan | null;
+        }
+        // Enlace directo a cada QR suyo. Sin ese dato, el botón lleva a su lista de QR.
+        if (f.tipo === "resenas") {
+          const q = await admin.rpc("correos_qrs", { p_id: f.id });
+          if (q.error) console.error("qrs", f.id, q.error.message); else f.qrs = q.data;
         }
         await enviar(f, `cheapqr-correo-${f.id}`); enviados++;
       }
