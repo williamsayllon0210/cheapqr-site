@@ -429,6 +429,7 @@
     if (INV) { pedirCuenta(); return; }
     if (!nombreListo()) return;
     $("mp-form").classList.remove("hidden"); $("mp-hecho").classList.add("hidden");
+    $("mp-periodo").value = "mes"; // siempre se empieza viendo el pago mensual
     pintarPrueba();
     V.abrir("m-pago");
   }

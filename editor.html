@@ -220,12 +220,12 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
     <div id="mp-form">
       <h3 id="mp-t">Prueba gratis de 3 días</h3>
       <p style="color:var(--mu);margin-bottom:14px">Elige tu plan y vincula tu tarjeta o Apple Pay. Tu QR se enciende hoy mismo y puedes descargarlo.</p>
-      <div class="mp-planes" id="mp-planes" role="group" aria-label="Plan">
+      <label class="f" for="mp-periodo">Forma de pago</label>
+      <select class="inp" id="mp-periodo"><option value="mes">Mensual</option><option value="trimestre">Cada 3 meses</option><option value="anual">Anual</option></select>
+      <div class="mp-planes" style="margin-top:12px" id="mp-planes" role="group" aria-label="Plan">
         <button type="button" data-plan="normal" aria-pressed="true"><span>Normal</span><b></b><small>1 QR incluido</small></button>
         <button type="button" data-plan="plus" aria-pressed="false"><span>Plus</span><b></b><small>3 QR incluidos</small></button>
       </div>
-      <label class="f" for="mp-periodo" style="margin-top:12px">Forma de pago</label>
-      <select class="inp" id="mp-periodo"><option value="mes">Mensual</option><option value="trimestre">Cada 3 meses</option><option value="anual">Anual</option></select>
       <div class="mp-cobro"><div><span>Hoy pagas</span><b>$0</b></div><div><span><span>Se cobra el</span> <span id="mp-fecha"></span></span><b id="mp-monto"></b></div></div>
       <p style="font-size:14px;margin:10px 0 0"><strong>Tienes 3 días para cancelar.</strong> <span>Si cancelas antes de esa fecha, no se te cobra nada.</span> <span id="mp-cada"></span> <span>Cancelas cuando quieras desde tu cuenta.</span></p>
       <button class="btn btn-p btn-lg btn-block" type="button" id="mp-ok" style="margin-top:16px">Vincular tarjeta y empezar</button>
