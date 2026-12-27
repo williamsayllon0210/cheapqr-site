@@ -73,7 +73,7 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       previo: "Tu página sigue guardada tal como la dejaste.",
       titulo: "Tu página sigue guardada",
       parrafos: ["Hace unos días terminó tu prueba. Si quieres que tus clientes vuelvan a ver tu negocio al escanear, tu QR está listo para encenderse.", "Si no era lo que buscabas, cuéntanos por qué respondiendo a este correo. Leemos todas las respuestas."],
-      boton: "Ver los planes", ruta: "planes.html", pie: "Este es el último recordatorio sobre tu prueba.",
+      boton: "Ver los planes", ruta: "planes.html",
     },
     gracias: {
       asunto: "Gracias por tu pago: tu plan está activo",
@@ -227,7 +227,7 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       previo: "Your page is saved just as you left it.",
       titulo: "Your page is still saved",
       parrafos: ["Your trial ended a few days ago. If you want customers to see your business again when they scan, your QR is ready to turn on.", "If it wasn't what you were looking for, reply and tell us why. We read every answer."],
-      boton: "See the plans", ruta: "planes.html", pie: "This is the last reminder about your trial.",
+      boton: "See the plans", ruta: "planes.html",
     },
     gracias: {
       asunto: "Thanks for your payment: your plan is active",
