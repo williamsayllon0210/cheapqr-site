@@ -3,7 +3,7 @@
 // La clave de Resend vive SOLO aquí, como secreto de Supabase (RESEND_API_KEY).
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { claveServidor } from "../_shared/clave.ts";
-import { armar, type Idioma, PROMO, SITIO, SOPORTE, type Tipo, TIPOS } from "./plantillas.ts";
+import { armar, type Idioma, type Plan, PROMO, SITIO, SOPORTE, type Tipo, TIPOS } from "./plantillas.ts";
 import { FOTOS } from "./fotos.ts";
 
 const URL_BASE = Deno.env.get("SUPABASE_URL")!;
@@ -14,11 +14,11 @@ const json = (d: unknown, status = 200) => new Response(JSON.stringify(d), { sta
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-type Fila = { id: number; tipo: Tipo; email: string; nombre: string | null; idioma: Idioma; token: string; direccion: string | null };
+type Fila = { id: number; tipo: Tipo; email: string; nombre: string | null; idioma: Idioma; token: string; direccion: string | null; plan?: Plan | null };
 
 async function enviar(f: Fila, llave: string, marca = "") {
   const baja = `${SITIO}baja.html?t=${f.token}&l=${f.idioma}`;
-  const c = armar(f.tipo, f.idioma, { nombre: f.nombre, baja, direccion: f.direccion });
+  const c = armar(f.tipo, f.idioma, { nombre: f.nombre, baja, direccion: f.direccion, plan: f.plan });
   const headers = PROMO.includes(f.tipo)
     ? { "List-Unsubscribe": `<${URL_BASE}/functions/v1/correos?t=${f.token}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }
     : undefined;
@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
     if (!RESEND) return json({ error: "falta_resend" }, 503);
     const d = await req.json().catch(() => ({}));
 
-    // Muestras: manda los 6 correos en los 2 idiomas a una sola dirección. No toca a ningún cliente.
+    // Muestras: manda todos los correos en los 2 idiomas a una sola dirección. No toca a ningún cliente.
     if (typeof d.muestras === "string") {
       // Con "tipo" manda solo esa muestra, en un idioma.
       if (TIPOS.includes(d.tipo)) {
@@ -71,7 +71,14 @@ Deno.serve(async (req) => {
     let enviados = 0, fallos = 0;
     for (const f of (data ?? []) as Fila[]) {
       let fallo: string | null = null;
-      try { await enviar(f, `cheapqr-correo-${f.id}`); enviados++; }
+      try {
+        // Precio, periodo y fecha de su plan, para decir justo lo que contrató.
+        if (/^(gracias_(normal|plus)|cobro_pronto)$/.test(f.tipo)) {
+          const p = await admin.rpc("correos_datos", { p_id: f.id });
+          if (p.error) console.error("datos", f.id, p.error.message); else f.plan = p.data as Plan | null;
+        }
+        await enviar(f, `cheapqr-correo-${f.id}`); enviados++;
+      }
       catch (e) { fallo = String((e as Error).message ?? e); fallos++; console.error("correo", f.id, f.tipo, fallo); }
       const m = await admin.rpc("correos_marcar", { p_id: f.id, p_error: fallo });
       if (m.error) console.error("marcar", f.id, m.error.message);
