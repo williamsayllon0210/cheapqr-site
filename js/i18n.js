@@ -522,14 +522,17 @@
     "Con el código de país (+1 en EE. UU.).": "Include the country code (+1 in the US).",
     "Teléfono": "Phone", "Página web": "Website", "Dirección": "Address",
     "Enlace de Google Maps": "Google Maps link",
+    "Enlace para reseñas de Google": "Google reviews link",
+    "Tu página mostrará un botón para que tus clientes te dejen una reseña. Para obtener el enlace, busca tu negocio en Google con tu cuenta, toca «Pedir reseñas» y cópialo.":
+      "Your page will show a button so your customers can leave you a review. To get the link, search for your business on Google while signed in, tap “Ask for reviews” and copy it.",
     "Si lo dejas vacío, el botón «Cómo llegar» buscará tu dirección.": "If you leave it empty, the “Directions” button will search for your address.",
     "Horario": "Hours", "Redes sociales": "Social media",
     "Pega el": "Paste the", "enlace directo": "direct link",
     "a tu página (copiado desde la app, con «Compartir perfil» → «Copiar enlace») o solo tu usuario (por ejemplo @minegocio). Al escanear tu QR, cada botón abrirá directamente esa app.":
       "to your page (copied from the app with “Share profile” → “Copy link”) or just your username (for example @mybusiness). When someone scans your QR code, each button opens that app directly.",
     "💬 Tu": "💬 Your",
-    "va en la sección 2 «Contacto». ¿Usas otra app que no está aquí (Calendly, Linktree, tu tienda, Google Reseñas…)? Agrégala en la sección 5 «Botones extra».":
-      "goes in section 2 “Contact”. Using another app that isn't listed here (Calendly, Linktree, your store, Google Reviews…)? Add it in section 5 “Extra buttons”.",
+    "va en la sección 2 «Contacto». ¿Usas otra app que no está aquí (Calendly, Linktree, tu tienda…)? Agrégala en la sección 5 «Botones extra».":
+      "goes in section 2 “Contact”. Using another app that isn't listed here (Calendly, Linktree, your store…)? Add it in section 5 “Extra buttons”.",
     "Hasta 5 fotos. Puedes ponerle un título a cada una y cambiar el orden.": "Up to 5 photos. You can give each one a title and change the order.",
     "+ Añadir fotos": "+ Add photos", "Arrástralas aquí o haz clic · máx. 5 MB cada una": "Drag them here or click · 5 MB max each",
     "Botones extra": "Extra buttons", "Enlaces a tu menú, catálogo, reservas, tienda online…": "Links to your menu, catalog, bookings, online store…",

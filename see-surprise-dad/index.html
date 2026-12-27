@@ -31,6 +31,9 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 .acc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;background:var(--card);border-radius:16px;text-decoration:none;font-size:13px;font-weight:600;border:1px solid var(--ln);transition:transform .15s}
 .acc:active{transform:scale(.97)}
 .acc span.i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
+.resena{display:flex;flex-direction:column;align-items:center;gap:2px;margin:14px 20px 0;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--ln);text-decoration:none;font-weight:700;text-align:center;transition:transform .15s}
+.resena:active{transform:scale(.98)}
+.resena .es{color:#f5a400;font-size:22px;letter-spacing:3px;line-height:1.2}
 .sec{margin:16px 20px 0;background:var(--card);border-radius:20px;padding:20px;border:1px solid var(--ln)}
 .sec h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:0 0 12px;font-weight:700}
 .sec p.desc{margin:0;white-space:pre-line;font-size:16px}
@@ -68,8 +71,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 <body>
 <div id="app" class="estado"><div class="spin" aria-label="Cargando"></div></div>
 
-<script src="../lib/supabase.js?v=20270109"></script>
-<script src="../js/config.js?v=20270109"></script>
+<script src="../lib/supabase.js?v=20270110"></script>
+<script src="../js/config.js?v=20270110"></script>
 <script>
 (function () {
   "use strict";
@@ -84,14 +87,14 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   var TX = {
     es: { llamar: "Llamar", correo: "Correo", llegar: "Cómo llegar", sobre: "Sobre nosotros", siguenos: "Síguenos", trabajos: "Nuestros trabajos",
       enlaces: "Enlaces", contacto: "Contacto", guardar: "Guardar contacto", creada: "Página creada con", rapido: "Contacto rápido", logo: "Logo de ",
-      verFoto: "Ver foto ", video: "Video", trabajo: "Trabajo ", minegocio: "Mi negocio", cerrar: "Cerrar", anterior: "Anterior", siguiente: "Siguiente", ampliada: "Foto ampliada",
+      verFoto: "Ver foto ", video: "Video", trabajo: "Trabajo ", minegocio: "Mi negocio", resena: "Déjanos una reseña", enGoogle: "en Google", cerrar: "Cerrar", anterior: "Anterior", siguiente: "Siguiente", ampliada: "Foto ampliada",
       previa: "<strong>Vista previa.</strong> Solo tú ves esta página. Actívala para que funcione al escanear el QR.",
       noExiste: ["Este QR no existe", "Puede que el enlace esté mal escrito o que el negocio lo haya eliminado."],
       inactivo: ["Este QR todavía no está activo", "El negocio aún está preparando su página. Vuelve a escanearlo más tarde."],
       sinRed: ["No se pudo cargar", "Revisa tu conexión a internet y vuelve a intentarlo."], cargando: "Cargando" },
     en: { llamar: "Call", correo: "Email", llegar: "Directions", sobre: "About us", siguenos: "Follow us", trabajos: "Our work",
       enlaces: "Links", contacto: "Contact", guardar: "Save contact", creada: "Page created with", rapido: "Quick contact", logo: "Logo of ",
-      verFoto: "View photo ", video: "Video", trabajo: "Work ", minegocio: "My business", cerrar: "Close", anterior: "Previous", siguiente: "Next", ampliada: "Enlarged photo",
+      verFoto: "View photo ", video: "Video", trabajo: "Work ", minegocio: "My business", resena: "Leave us a review", enGoogle: "on Google", cerrar: "Close", anterior: "Previous", siguiente: "Next", ampliada: "Enlarged photo",
       previa: "<strong>Preview.</strong> Only you can see this page. Activate it so it works when the QR code is scanned.",
       noExiste: ["This QR code doesn't exist", "The link may be mistyped, or the business may have deleted it."],
       inactivo: ["This QR code isn't active yet", "The business is still setting up its page. Please scan it again later."],
@@ -114,6 +117,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function url(v) { try { var u = new URL(v); return u.protocol === "https:" || u.protocol === "http:" ? u.href : ""; } catch (e) { return ""; } }
+  /** ¿El enlace de reseñas es de Google? Si es de otro sitio (Yelp…), el botón no dice «en Google». */
+  function esGoogle(v) { return /^https?:\/\/([\w-]+\.)*(google(\.[a-z]{2,3}){1,2}|g\.page|goo\.gl|g\.co|share\.google)\//i.test(v); }
   function ruta(v) { return typeof v === "string" && /^[0-9a-f-]{36}\/[a-z0-9]{4,16}\/[a-z0-9]{20}\.(jpg|png|webp|gif)$/.test(v) ? v : ""; }
   function img(r) { r = ruta(r); return r ? sb.storage.from("fotos").getPublicUrl(r).data.publicUrl : ""; }
   function voz(r) { return typeof r === "string" && /^[0-9a-f-]{36}\/[a-z0-9]{4,16}\/[a-z0-9]{20}\.mp3$/.test(r) ? sb.storage.from("voces").getPublicUrl(r).data.publicUrl : ""; }
@@ -149,7 +154,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 
   /** Festivos y Fiestas: su presentación vive aparte y solo se carga cuando hace falta. */
   function especial(q) {
-    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270109";
+    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270110";
     T = TX[lg]; document.documentElement.lang = lg;
     function hoja(u) { return new Promise(function (si) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = si; document.head.appendChild(l); }); }
     hoja("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap");
@@ -165,7 +170,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   }
   /** QR para cobrar: el cliente elige cuánto y paga en la página segura de Stripe, directo al negocio. */
   function cobro(q) {
-    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270109", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
+    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270110", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
     T = TX[lg]; document.documentElement.lang = lg;
     var DICHO = en ? { precio: "The price has just changed. Reload the page and try again.", ritmo: "Too many attempts. Please wait a minute.", no_cobra: "This business can't take payments right now.", x: "Couldn't open the payment. Nothing was charged; try again in a moment." }
       : { precio: "El precio acaba de cambiar. Recarga la página e inténtalo de nuevo.", ritmo: "Demasiados intentos. Espera un minuto.", no_cobra: "Este negocio no puede cobrar en este momento.", x: "No pudimos abrir el pago. No se cobró nada; inténtalo en un momento." };
@@ -200,7 +205,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
     var nombre = (p.nombre || "").trim() || T.minegocio;
     var tel = String(c.telefono || "").replace(/[^0-9+]/g, ""), wa = String(c.whatsapp || "").replace(/\D/g, "");
     var email = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(c.email || "") ? c.email : "";
-    var mapa = url(c.mapa), web = url(c.web);
+    var mapa = url(c.mapa), web = url(c.web), resenas = url(c.resenas);
     document.title = nombre;
     document.documentElement.style.setProperty("--c", color(p.color));
     document.querySelector('meta[name="theme-color"]').content = color(p.color);
@@ -221,6 +226,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
     if (acc.length) h += '<nav class="acciones" aria-label="' + T.rapido + '">' + acc.map(function (a) {
       return '<a class="acc" href="' + esc(a[0]) + '"' + (/^http/.test(a[0]) ? ' target="_blank" rel="noopener"' : "") + '><span class="i">' + svg(a[2]) + "</span>" + a[1] + "</a>";
     }).join("") + "</nav>";
+    if (resenas) h += '<a class="resena" href="' + esc(resenas) + '" target="_blank" rel="noopener"><span class="es" aria-hidden="true">☆☆☆☆☆</span><span>' + T.resena + (esGoogle(resenas) ? " " + T.enGoogle : "") + "</span></a>";
     if (p.descripcion) h += '<section class="sec"><h2>' + T.sobre + '</h2><p class="desc">' + esc(p.descripcion) + "</p></section>";
     var vid = q.plus ? videoEmbed(p.video) : "";
     if (vid) h += '<section class="sec"><h2>' + T.video + '</h2><div class="vid"><iframe src="' + esc(vid) + '" title="' + esc(T.video) + '" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>';

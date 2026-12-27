@@ -75,7 +75,7 @@
         telefono: telefono(c.telefono), whatsapp: telefono(c.whatsapp),
         email: /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(texto(c.email, 120)) ? texto(c.email, 120) : "",
         direccion: texto(c.direccion, 200), horario: texto(c.horario, 300),
-        mapa: urlSegura(c.mapa), web: urlSegura(c.web)
+        mapa: urlSegura(c.mapa), web: urlSegura(c.web), resenas: urlSegura(c.resenas)
       },
       redes: {}, galeria: [], enlaces: [], video: videoUrl(p.video)
     };
