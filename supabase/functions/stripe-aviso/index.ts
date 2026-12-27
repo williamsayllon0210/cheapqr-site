@@ -36,6 +36,10 @@ Deno.serve(async (req) => {
         const dueno = s.client_reference_id ?? await duenoDeCliente(s.customer as string);
         const sub = await traerSub(typeof s.subscription === "string" ? s.subscription : s.subscription.id);
         await sincronizar(sub, dueno ?? undefined);
+        if (s.metadata?.encender && dueno) {
+          const r = await admin.rpc("encender_prueba", { p_dueno: dueno, p_qr: s.metadata.encender });
+          if (r.error) console.error("encender_prueba", r.error.message); // la página lo vuelve a intentar al regresar
+        }
         break;
       }
       case "customer.subscription.created":

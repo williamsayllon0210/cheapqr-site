@@ -1,5 +1,5 @@
 // CheapQR — textos de los correos automáticos, en español e inglés.
-export type Tipo = "bienvenida" | "enciende" | "prueba_fin" | "prueba_vencio" | "recupera" | "gracias" | "empezada" | "sin_empezar" | "novedad";
+export type Tipo = "bienvenida" | "enciende" | "prueba_fin" | "prueba_vencio" | "recupera" | "gracias" | "empezada" | "sin_empezar" | "novedad" | "cobro_pronto";
 export type Idioma = "es" | "en";
 type Texto = { asunto: string; previo: string; titulo: string; parrafos: string[]; pasos?: string[]; boton: string; ruta: string; pie?: string;
   fotos?: { cid: string; ruta: string; alt: string }[]; secciones?: { titulo: string; texto: string; boton: string; ruta: string; color: string }[] };
@@ -17,7 +17,7 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       previo: "Tu cuenta está lista. Tu QR se hace en unos minutos.",
       titulo: "Tu cuenta está lista",
       parrafos: ["Gracias por registrarte. Con CheapQR, tus clientes escanean un código y ven todo tu negocio: fotos, redes, horario, mapa y un botón para llamarte.", "Para empezar:"],
-      pasos: ["Crea la página de tu negocio.", "Pon tu logo y tus colores en el QR.", "Enciéndelo: tienes 3 días gratis, sin tarjeta."],
+      pasos: ["Crea la página de tu negocio.", "Pon tu logo y tus colores en el QR.", "Enciéndelo: vinculas tu tarjeta, hoy pagas $0 y tienes 3 días para cancelar."],
       boton: "Crear mi QR", ruta: "panel.html",
       pie: "Los 3 días empiezan cuando enciendes tu QR, no antes. Si tú no creaste esta cuenta, responde a este correo y la borramos.",
     },
@@ -26,7 +26,7 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       previo: "Los 3 días empiezan cuando enciendes tu QR.",
       titulo: "Tus 3 días gratis te esperan",
       parrafos: ["Creaste tu cuenta, pero todavía no enciendes tu QR. La prueba no ha empezado, así que no has perdido ningún día.", "Pon el nombre de tu negocio, tu teléfono y una foto. Con eso ya puedes encenderlo, y lo demás lo agregas después."],
-      boton: "Encender mi QR", ruta: "panel.html", pie: "No te pedimos tarjeta para la prueba.",
+      boton: "Encender mi QR", ruta: "panel.html", pie: "Al encenderlo vinculas tu tarjeta. Si cancelas antes de 3 días, no se te cobra nada.",
     },
     prueba_fin: {
       asunto: "Tu prueba gratis termina en menos de 24 horas",
@@ -34,6 +34,13 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       titulo: "Tu prueba está por terminar",
       parrafos: ["En menos de 24 horas termina tu prueba y tu QR se apaga. Quien lo escanee ya no verá tu página.", "Para que siga encendido, elige un plan. Empiezan en $9 al mes, y el anual cuesta $60."],
       boton: "Elegir mi plan", ruta: "planes.html", pie: "No tenemos tu tarjeta, así que no se te cobrará nada si no eliges un plan.",
+    },
+    cobro_pronto: {
+      asunto: "Tu prueba termina mañana y se cobrará tu plan",
+      previo: "Si quieres seguir, no tienes que hacer nada.",
+      titulo: "Tu prueba de 3 días termina mañana",
+      parrafos: ["En menos de 24 horas termina tu prueba y se cobrará el plan que elegiste a la tarjeta que vinculaste. Si quieres seguir, no tienes que hacer nada: tu QR sigue encendido.", "Si no quieres seguir, cancela antes y no se te cobra nada. El monto, la fecha y el botón para cancelar están en tu cuenta."],
+      boton: "Ver o cancelar mi plan", ruta: "planes.html", pie: "¿Necesitas ayuda? Responde a este correo.",
     },
     prueba_vencio: {
       asunto: "Tu QR está apagado",
@@ -63,17 +70,17 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       parrafos: ["Empezaste la página de tu negocio en CheapQR y la guardamos tal como la dejaste. Solo falta terminarla y encender tu QR.", "Con el nombre de tu negocio, tu teléfono y una foto ya puedes encenderlo. Lo demás lo agregas después, sin volver a imprimir el código.", "Tienes 3 días gratis y empiezan cuando lo enciendes, así que no has perdido ninguno."],
       boton: "Terminar mi QR",
       ruta: "panel.html",
-      pie: "No te pedimos tarjeta. ¿Te atoraste en algo? Responde a este correo y te ayudamos.",
+      pie: "Al encenderlo vinculas tu tarjeta; si cancelas antes de 3 días, no se te cobra nada. ¿Te atoraste en algo? Responde a este correo y te ayudamos.",
     },
     sin_empezar: {
       asunto: "Tus 3 días gratis en CheapQR todavía no empiezan",
-      previo: "Empiezan cuando enciendes tu QR. No pedimos tarjeta.",
+      previo: "Empiezan cuando enciendes tu QR.",
       titulo: "Tus 3 días gratis te esperan",
       parrafos: ["Creaste tu cuenta en CheapQR, pero todavía no haces tu QR. Con un solo código, tus clientes ven tus trabajos, tu horario y un botón para llamarte.", "Para empezar:"],
       pasos: ["Pon el nombre de tu negocio, tu teléfono y una foto.", "Agrega tu logo al QR.", "Enciéndelo. Ahí empiezan tus 3 días gratis."],
       boton: "Crear mi QR",
       ruta: "panel.html",
-      pie: "No te pedimos tarjeta. ¿Tienes una duda? Responde a este correo y te ayudamos. Prefer English? Just reply to this email.",
+      pie: "Al encenderlo vinculas tu tarjeta; si cancelas antes de 3 días, no se te cobra nada. ¿Tienes una duda? Responde a este correo y te ayudamos. Prefer English? Just reply to this email.",
     },
     novedad: {
       asunto: "Nuevo en CheapQR: un QR que se abre como regalo",
@@ -93,7 +100,7 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       previo: "Your account is ready. Your QR takes a few minutes.",
       titulo: "Your account is ready",
       parrafos: ["Thanks for signing up. With CheapQR, customers scan one code and see your whole business: photos, social media, hours, map and a button to call you.", "To get started:"],
-      pasos: ["Create your business page.", "Add your logo and colors to the QR.", "Turn it on: you get 3 days free, no card needed."],
+      pasos: ["Create your business page.", "Add your logo and colors to the QR.", "Turn it on: add your card, pay $0 today and you have 3 days to cancel."],
       boton: "Create my QR", ruta: "panel.html",
       pie: "Your 3 days start when you turn on your QR, not before. If you didn't create this account, reply to this email and we'll delete it.",
     },
@@ -102,7 +109,7 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       previo: "Your 3 days start when you turn on your QR.",
       titulo: "Your 3 free days are waiting",
       parrafos: ["You created your account but haven't turned on your QR yet. The trial hasn't started, so you haven't lost any days.", "Add your business name, your phone and one photo. That's enough to turn it on, and you can add the rest later."],
-      boton: "Turn on my QR", ruta: "panel.html", pie: "We don't ask for a card for the trial.",
+      boton: "Turn on my QR", ruta: "panel.html", pie: "You add your card when you turn it on. If you cancel within 3 days, you won't be charged.",
     },
     prueba_fin: {
       asunto: "Your free trial ends in less than 24 hours",
@@ -110,6 +117,13 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       titulo: "Your trial is almost over",
       parrafos: ["Your trial ends in less than 24 hours and your QR will turn off. Anyone who scans it won't see your page.", "To keep it on, choose a plan. They start at $9 a month, and the yearly plan is $60."],
       boton: "Choose my plan", ruta: "planes.html", pie: "We don't have your card, so you won't be charged unless you choose a plan.",
+    },
+    cobro_pronto: {
+      asunto: "Your trial ends tomorrow and your plan will be charged",
+      previo: "If you want to continue, there's nothing to do.",
+      titulo: "Your 3-day trial ends tomorrow",
+      parrafos: ["Your trial ends in less than 24 hours, and the plan you chose will be charged to the card you added. If you want to continue, there's nothing to do: your QR code stays on.", "If you don't want to continue, cancel before then and you won't be charged. The amount, the date and the cancel button are in your account."],
+      boton: "See or cancel my plan", ruta: "planes.html", pie: "Need help? Just reply to this email.",
     },
     prueba_vencio: {
       asunto: "Your QR is off",
@@ -139,17 +153,17 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       parrafos: ["You started your business page on CheapQR and we saved it just as you left it. All that's left is to finish it and turn on your QR.", "Your business name, your phone and one photo are enough to turn it on. You can add the rest later without reprinting the code.", "You get 3 free days, and they start when you turn it on, so you haven't lost any."],
       boton: "Finish my QR",
       ruta: "panel.html",
-      pie: "No card needed. Stuck on something? Reply to this email and we'll help.",
+      pie: "You add your card when you turn it on; cancel within 3 days and you won't be charged. Stuck on something? Reply to this email and we'll help.",
     },
     sin_empezar: {
       asunto: "Your 3 free days on CheapQR haven't started yet",
-      previo: "They start when you turn on your QR. No card needed.",
+      previo: "They start when you turn on your QR.",
       titulo: "Your 3 free days are waiting",
       parrafos: ["You created your CheapQR account but haven't made your QR yet. With one code, customers see your work, your hours and a button to call you.", "To get started:"],
       pasos: ["Add your business name, your phone and one photo.", "Add your logo to the QR.", "Turn it on. That's when your 3 free days start."],
       boton: "Create my QR",
       ruta: "panel.html",
-      pie: "No card needed. Have a question? Reply to this email and we'll help.",
+      pie: "You add your card when you turn it on; cancel within 3 days and you won't be charged. Have a question? Reply to this email and we'll help.",
     },
     novedad: {
       asunto: "New at CheapQR: a QR that opens like a gift",

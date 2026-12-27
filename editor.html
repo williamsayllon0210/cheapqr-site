@@ -6,8 +6,8 @@
 <title>Editar QR — CheapQR</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h2v2h-2zM22 22h2v2h-2zM18 22h2v2h-2zM22 18h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/estilos.css?v=20270112">
-<script defer src="js/i18n.js?v=20270112"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270113">
+<script defer src="js/i18n.js?v=20270113"></script>
 <style>
 .barra-ed{display:flex;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
 .barra-ed h1{font-size:24px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -64,6 +64,9 @@
 html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 .qr-vista.bloq::after{content:"VISTA PREVIA";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);background:rgba(23,21,31,.85);color:#fff;font-weight:800;font-size:13px;letter-spacing:.1em;padding:6px 12px;border-radius:8px;white-space:nowrap}
 .qr-vista.bloq:has(svg svg)::after{top:80%}
+.mp-planes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mp-planes button{display:grid;gap:2px;text-align:left;padding:12px 14px;border:2px solid var(--ln);border-radius:14px;background:#fff;color:var(--tx);font:inherit;cursor:pointer}
+.mp-planes button[aria-pressed="true"]{border-color:var(--ac);background:var(--ac-bg)}.mp-planes b{font-size:22px}.mp-planes small{color:var(--mu)}
+.mp-cobro{margin-top:14px;border-radius:14px;background:#faf9fd;padding:4px 14px}.mp-cobro>div{display:flex;justify-content:space-between;gap:10px;padding:9px 0}.mp-cobro>div+div{border-top:1px solid var(--ln)}
 #compartir{margin-top:12px}#compartir .btn,#mp-envio .btn{gap:8px}#mp-envio{margin-top:8px}
 .qr-op{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .qr-op label{font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--ln);border-radius:10px;padding:6px 6px 6px 10px}
@@ -216,9 +219,16 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
   <div class="box">
     <div id="mp-form">
       <h3 id="mp-t">Prueba gratis de 3 días</h3>
-      <p style="color:var(--mu)">Tu QR funcionará al escanearlo durante 3 días. Puedes descargarlo e imprimirlo ya. Después, elige un plan para que siga funcionando; si no, se pausa (no se borra nada).</p>
-      <p style="color:var(--mu);margin:0" id="mp-nombre"></p>
-      <button class="btn btn-p btn-lg btn-block" type="button" id="mp-ok" style="margin-top:18px">Empezar mi prueba gratis</button>
+      <p style="color:var(--mu);margin-bottom:14px">Elige tu plan y vincula tu tarjeta o Apple Pay. Tu QR se enciende hoy mismo y puedes descargarlo.</p>
+      <div class="mp-planes" id="mp-planes" role="group" aria-label="Plan">
+        <button type="button" data-plan="normal" aria-pressed="true"><span>Normal</span><b></b><small>1 QR incluido</small></button>
+        <button type="button" data-plan="plus" aria-pressed="false"><span>Plus</span><b></b><small>3 QR incluidos</small></button>
+      </div>
+      <label class="f" for="mp-periodo" style="margin-top:12px">Forma de pago</label>
+      <select class="inp" id="mp-periodo"><option value="mes">Mensual</option><option value="trimestre">Cada 3 meses</option><option value="anual">Anual</option></select>
+      <div class="mp-cobro"><div><span>Hoy pagas</span><b>$0</b></div><div><span><span>Se cobra el</span> <span id="mp-fecha"></span></span><b id="mp-monto"></b></div></div>
+      <p style="font-size:14px;margin:10px 0 0"><strong>Tienes 3 días para cancelar.</strong> <span>Si cancelas antes de esa fecha, no se te cobra nada.</span> <span id="mp-cada"></span> <span>Cancelas cuando quieras desde tu cuenta.</span></p>
+      <button class="btn btn-p btn-lg btn-block" type="button" id="mp-ok" style="margin-top:16px">Vincular tarjeta y empezar</button>
       <button class="btn btn-g btn-block" type="button" data-cerrar style="margin-top:6px">Ahora no</button>
     </div>
     <div id="mp-hecho" class="exito hidden">
@@ -233,17 +243,17 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 
 <div class="demo-badge">⚠️ MODO DEMO — los pagos son simulados, no se cobra nada</div>
 
-<script defer src="lib/qrcode.js?v=20270112"></script>
-<script defer src="lib/supabase.js?v=20270112"></script>
-<script defer src="js/config.js?v=20270112"></script>
-<script defer src="js/comun.js?v=20270112"></script>
-<script defer src="js/qr-dibujo.js?v=20270112"></script>
-<script defer src="js/presentaciones.js?v=20270112"></script>
-<script defer src="js/envio.js?v=20270112"></script>
-<script defer src="js/formulario.js?v=20270112"></script>
-<script defer src="js/cobro.js?v=20270112"></script>
-<script defer src="js/voz.js?v=20270112"></script>
-<script defer src="js/invitado.js?v=20270112"></script>
-<script defer src="js/editor.js?v=20270112"></script>
+<script defer src="lib/qrcode.js?v=20270113"></script>
+<script defer src="lib/supabase.js?v=20270113"></script>
+<script defer src="js/config.js?v=20270113"></script>
+<script defer src="js/comun.js?v=20270113"></script>
+<script defer src="js/qr-dibujo.js?v=20270113"></script>
+<script defer src="js/presentaciones.js?v=20270113"></script>
+<script defer src="js/envio.js?v=20270113"></script>
+<script defer src="js/formulario.js?v=20270113"></script>
+<script defer src="js/cobro.js?v=20270113"></script>
+<script defer src="js/voz.js?v=20270113"></script>
+<script defer src="js/invitado.js?v=20270113"></script>
+<script defer src="js/editor.js?v=20270113"></script>
 </body>
 </html>

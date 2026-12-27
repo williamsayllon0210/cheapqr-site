@@ -1,8 +1,9 @@
 // CheapQR — servidor de cobros: lo llama la página cuando el cliente elige plan,
 // cambia de plan, añade o quita un QR extra, o quiere ver sus facturas / cancelar.
+import type Stripe from "npm:stripe@17.7.0";
 import { admin, CORS, json, precio, precioEspecial, sincronizar, SITIO, stripe, type Periodo, type Plan } from "../_shared/comun.ts";
 
-const PLANES = ["normal", "plus"], PERIODOS = ["mes", "trimestre", "anual"];
+const PLANES = ["normal", "plus"], PERIODOS = ["mes", "trimestre", "anual"], DIAS_PRUEBA = 3;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -54,6 +55,15 @@ Deno.serve(async (req) => {
       if (r.error) throw new Error(r.error.message);
       return r.data?.especial ? r.data : null;
     }
+    /** Dentro de los 3 días no se cobra ningún cambio: se conserva la fecha del primer cobro. Después, se cobra la diferencia al momento. */
+    const cobroDeCambio = (s: Stripe.Subscription, cobrar: boolean) => s.status === "trialing" && s.trial_end
+      ? { trial_end: s.trial_end, proration_behavior: "none" as const }
+      : { proration_behavior: cobrar ? "always_invoice" as const : "none" as const };
+    /** Cierra las páginas de pago del plan que dejó abiertas en otra ventana: así no se suscribe dos veces. */
+    async function cerrarAbiertas(cu: string) {
+      const a = await stripe.checkout.sessions.list({ customer: cu, status: "open", limit: 100 });
+      for (const x of a.data) if (!x.metadata?.qr) await stripe.checkout.sessions.expire(x.id).catch(() => {});
+    }
     const alEditor = (id: string, extra = "") => new URL("editor.html", volver).href + "?id=" + encodeURIComponent(id) + extra;
 
     switch (d.accion) {
@@ -102,10 +112,49 @@ Deno.serve(async (req) => {
         return json({ ok: true });
       }
 
+      // Primera vez: queda suscrito con la tarjeta vinculada, hoy paga $0 y a los 3 días se cobra solo si no canceló.
+      case "probar": {
+        if (!PLANES.includes(d.plan) || !PERIODOS.includes(d.periodo)) return json({ error: "plan_invalido" }, 400);
+        if (await suscripcion()) return json({ error: "ya_suscrito" }, 409);
+        if (c.prueba_desde || c.vigente_desde) return json({ error: "prueba_usada" }, 409);
+        let qr = "";
+        if (d.qr) {
+          const r = await admin.from("qrs").select("id,pagina,especial").eq("id", String(d.qr)).eq("dueno", user.id).maybeSingle();
+          if (r.error) throw new Error(r.error.message);
+          if (!r.data || r.data.especial) return json({ error: "no_encontrado" }, 404);
+          if (!String(r.data.pagina?.nombre ?? "").trim()) return json({ error: "sin_nombre" }, 400);
+          qr = r.data.id;
+        }
+        const cu = await cliente();
+        // Una sola prueba por cuenta, aunque el aviso de Stripe todavía no haya llegado a la base de datos.
+        const previas = await stripe.subscriptions.list({ customer: cu, status: "all", limit: 100 });
+        if (previas.data.some((s) => !s.metadata?.qr && !["incomplete", "incomplete_expired"].includes(s.status))) return json({ error: "prueba_usada" }, 409);
+        await cerrarAbiertas(cu);
+        const s = await stripe.checkout.sessions.create({
+          mode: "subscription", customer: cu, client_reference_id: user.id,
+          line_items: [{ price: await precio("base", d.plan as Plan, d.periodo as Periodo), quantity: 1 }],
+          metadata: { dueno: user.id, encender: qr },
+          payment_method_collection: "always",
+          subscription_data: { metadata: { dueno: user.id }, trial_period_days: DIAS_PRUEBA, trial_settings: { end_behavior: { missing_payment_method: "cancel" } } },
+          expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
+          locale: d.idioma === "es" ? "es" : "en",
+          success_url: qr ? alEditor(qr, "&pago=prueba") : volver + "?pago=prueba",
+          cancel_url: qr ? alEditor(qr, "&pago=cancelado") : volver + "?pago=cancelado",
+        });
+        return json({ url: s.url });
+      }
+
       // Primera compra (o renovar tras vencer): página de pago segura de Stripe.
       case "pagar": {
         if (!PLANES.includes(d.plan) || !PERIODOS.includes(d.periodo)) return json({ error: "plan_invalido" }, 400);
-        if (await suscripcion()) return json({ error: "ya_suscrito" }, 409);
+        const viva = await suscripcion();
+        if (viva?.status === "past_due" && viva.latest_invoice) {
+          // No se pudo cobrar: se paga esa misma factura con otra tarjeta, en vez de abrir una segunda suscripción.
+          const f = await stripe.invoices.retrieve(typeof viva.latest_invoice === "string" ? viva.latest_invoice : viva.latest_invoice.id!);
+          if (f.status === "open" && f.hosted_invoice_url) return json({ url: f.hosted_invoice_url });
+        }
+        if (viva) return json({ error: "ya_suscrito" }, 409);
+        await cerrarAbiertas(await cliente());
         const plan = d.plan as Plan, periodo = d.periodo as Periodo;
         const items = [{ price: await precio("base", plan, periodo), quantity: 1 }];
         if (c.extras > 0) items.push({ price: await precio("extra", plan, periodo), quantity: c.extras });
@@ -139,7 +188,7 @@ Deno.serve(async (req) => {
         items.push({ price: await precio("base", plan, periodo), quantity: 1 });
         if (extras > 0) items.push({ price: await precio("extra", plan, periodo), quantity: extras });
         const n = await stripe.subscriptions.update(s.id, {
-          items, proration_behavior: "always_invoice", payment_behavior: "error_if_incomplete",
+          items, ...cobroDeCambio(s, true), payment_behavior: "error_if_incomplete",
           cancel_at_period_end: false, expand: ["items.data.price"],
         });
         await sincronizar(n, user.id);
@@ -162,7 +211,7 @@ Deno.serve(async (req) => {
           : [{ price: await precio("extra", m[1] as Plan, m[2] as Periodo), quantity: 1 }];
         // Añadir: se cobra al momento lo que queda del periodo. Quitar: sin reembolso del periodo actual.
         const n = await stripe.subscriptions.update(s.id, {
-          items, proration_behavior: nuevo > actual ? "always_invoice" : "none",
+          items, ...cobroDeCambio(s, nuevo > actual),
           payment_behavior: "error_if_incomplete", expand: ["items.data.price"],
         });
         await sincronizar(n, user.id);

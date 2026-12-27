@@ -40,10 +40,11 @@
     if (!cuenta) { s.classList.add("hidden"); return; }
     s.classList.remove("hidden");
     var c = cuenta, h = "";
+    var prueba = V.enPrueba(c);
     if (c.estado === "activa") {
       h += '<div class="fila"><h2><span>Tu plan:</span> <strong>' + V.NOMBRE_PLAN[c.plan] + "</strong> · <span>" + V.NOMBRE_PERIODO[c.periodo] + "</span></h2>" +
         '<span class="tag tag-ok">● Activo</span></div><div class="dato">' +
-        (c.se_cancela ? "Cancelado: funciona hasta el " : "Se renueva el ") + V.fecha(c.vigente_hasta) + "</div>";
+        (prueba ? V.textoPrueba(c) : (c.se_cancela ? "Cancelado: funciona hasta el " : "Se renueva el ") + V.fecha(c.vigente_hasta)) + "</div>";
     } else if (c.estado === "prueba") {
       h += '<div class="fila"><h2>Prueba gratis</h2><span class="tag tag-ok">● Activo</span></div><div class="dato">Prueba gratis: termina el ' +
         new Date(c.prueba_hasta).toLocaleString(window.CheapQR.lang === "en" ? "en-US" : "es", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) + "</div>";
@@ -62,7 +63,7 @@
       h += '<div class="extras"><span class="dato">QR extra:</span> <b>' + c.extras + "</b>" +
         '<button class="btn btn-s btn-sm" type="button" id="b-extra">+ Añadir QR extra</button>' +
         (c.extras ? '<button class="btn btn-g btn-sm" type="button" id="b-quitar">Quitar uno</button>' : "") + "</div>" +
-        '<div class="dato">Agregar uno ahora cuesta ' + usd(c.extra_ahora) + " (lo que queda de tu periodo).</div>";
+        (prueba ? '<div class="dato">Hoy no pagas nada por añadirlo: se suma a tu primer cobro.</div>' : '<div class="dato">Agregar uno ahora cuesta ' + usd(c.extra_ahora) + " (lo que queda de tu periodo).</div>");
     }
     if (STRIPE && c.tarjeta) {
       h += '<div><button class="btn btn-s btn-sm" type="button" id="b-portal">Facturas, tarjeta o cancelar</button></div>';
@@ -77,22 +78,31 @@
     var c = cuenta || { extras: 0 }, base = P[plan].base[periodo], ex = c.extras || 0, exTot = ex * P[plan].extra[periodo];
     var cambio = STRIPE ? !!c.tarjeta : c.estado === "activa";
     var credito = cambio ? Math.round(c.total_periodo * c.restante * 100) / 100 : 0;
-    var total = Math.max(0, base + exTot - credito);
+    var total = Math.max(0, base + exTot - credito), enP = V.enPrueba(c), nueva = STRIPE && c.estado === "nueva";
+    if (enP) credito = 0;
     var h = fila("<strong>" + V.NOMBRE_PLAN[plan] + "</strong> · <span>" + V.NOMBRE_PERIODO[periodo] + "</span>", usd(base));
     if (ex) h += fila("<span>QR extra × " + ex + "</span>", usd(exTot));
     if (credito) h += fila("<span>Descuento por lo que no usaste</span>", "−" + usd(credito), "menos");
-    h += fila("<span>Total hoy</span>", (STRIPE && credito ? "≈ " : "") + usd(total), "tot");
+    if (nueva || enP) h += fila("<span>Total hoy</span>", "$0", "tot") + primerCobro(base + exTot, nueva ? new Date(Date.now() + V.DIAS_PRUEBA * 864e5).toISOString() : c.vigente_hasta);
+    else h += fila("<span>Total hoy</span>", (STRIPE && credito ? "≈ " : "") + usd(total), "tot");
     if (STRIPE && credito) h += '<p class="dato" style="margin:4px 0 0">El importe exacto lo calcula Stripe al momento, según los días que te quedan.</p>';
     $("mp-resumen").innerHTML = h;
     $("mp-t").textContent = "Confirmar plan";
-    accion = { tipo: STRIPE ? (cambio ? "cambiar" : "pagar") : "plan", plan: plan, periodo: periodo };
+    accion = { tipo: STRIPE ? (cambio ? "cambiar" : nueva ? "probar" : "pagar") : "plan", plan: plan, periodo: periodo };
     $("mp-ok").textContent = textoBoton();
     mostrarForm();
   }
+  function primerCobro(monto, iso) {
+    return fila("<span>Se cobra el</span> <span>" + V.fecha(iso) + "</span>", usd(monto)) +
+      '<p class="dato" style="margin:4px 0 0"><strong>Tienes 3 días para cancelar.</strong> <span>Si cancelas antes de esa fecha, no se te cobra nada.</span></p>';
+  }
   function abrirExtra() {
     var h = fila("<span>QR extra</span>", usd(P[cuenta.plan].extra[cuenta.periodo] / M[cuenta.periodo]) + "<span>/mes</span>");
-    h += fila("<span>Lo que queda de tu periodo</span>", Math.round(cuenta.restante * 100) + "%");
-    h += fila("<span>Total hoy</span>", (STRIPE ? "≈ " : "") + usd(cuenta.extra_ahora), "tot");
+    if (V.enPrueba(cuenta)) h += fila("<span>Total hoy</span>", "$0", "tot") + primerCobro(cuenta.total_periodo + P[cuenta.plan].extra[cuenta.periodo], cuenta.vigente_hasta);
+    else {
+      h += fila("<span>Lo que queda de tu periodo</span>", Math.round(cuenta.restante * 100) + "%");
+      h += fila("<span>Total hoy</span>", (STRIPE ? "≈ " : "") + usd(cuenta.extra_ahora), "tot");
+    }
     $("mp-resumen").innerHTML = h;
     $("mp-t").textContent = "Añadir un QR extra";
     accion = { tipo: "extra" };
@@ -103,6 +113,8 @@
 
   function textoBoton() {
     if (!STRIPE) return "Simular pago";
+    if (accion && accion.tipo === "probar") return "Vincular tarjeta y empezar";
+    if (V.enPrueba(cuenta)) return "Confirmar";
     return accion && accion.tipo === "pagar" ? "Ir a pagar con tarjeta" : "Confirmar y cobrar a mi tarjeta";
   }
 
@@ -114,9 +126,9 @@
     btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Procesando…';
     var p;
     if (!STRIPE) p = accion.tipo === "plan" ? V.api("suscribir", { plan: accion.plan, periodo: accion.periodo }) : V.api("extra");
-    else if (accion.tipo === "pagar") {
+    else if (accion.tipo === "pagar" || accion.tipo === "probar") {
       // Página de pago segura de Stripe: la tarjeta nunca pasa por CheapQR.
-      p = V.api("pagar", { plan: accion.plan, periodo: accion.periodo }).then(function (r) { location.href = r.url; return new Promise(function () {}); });
+      p = V.api(accion.tipo, { plan: accion.plan, periodo: accion.periodo }).then(function (r) { location.href = r.url; return new Promise(function () {}); });
     } else if (accion.tipo === "cambiar") p = V.api("cambiar", { plan: accion.plan, periodo: accion.periodo }).then(recargar);
     else p = V.api("extra_mas").then(recargar);
     p.then(function (r) {
@@ -132,7 +144,7 @@
   function volverDePago(estado) {
     history.replaceState(null, "", location.pathname);
     if (estado === "cancelado") { V.aviso("No se hizo ningún cobro.", "ok"); return; }
-    V.aviso("¡Pago recibido! Activando tu plan…", "ok");
+    V.aviso(estado === "prueba" ? "¡Listo! Activando tu plan…" : "¡Pago recibido! Activando tu plan…", "ok");
     var intentos = 0;
     (function mirar() {
       V.api("revisar").catch(function () {}).then(recargar).then(function (r) {

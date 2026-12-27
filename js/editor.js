@@ -186,9 +186,11 @@
       h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-ok">● Activo</span></div>' +
         '<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>' +
         (c.estado === "prueba" ? '<p class="ayuda" style="margin-top:-6px"><b>Prueba gratis: termina el ' + fechaHora(c.prueba_hasta) + "</b></p>" : "") +
+        (V.enPrueba(c) ? '<p class="ayuda" style="margin-top:-6px">' + V.textoPrueba(c) + "</p>" : "") +
         numeros() +
         '<button class="btn btn-s btn-sm btn-block" type="button" id="copiar">' + (esLink() ? "Copiar enlace de mi QR" : "Copiar enlace de mi página") + "</button>" +
         (c.estado === "prueba" ? '<a class="btn btn-p btn-sm btn-block" style="margin-top:8px" href="planes.html">Elegir un plan</a>' : "") +
+        (V.enPrueba(c) ? '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="esp-facturas">Facturas, tarjeta o cancelar</button>' : "") +
         '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>';
     } else if (qr.estado === "activo") {
       h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-warn">Pausado</span></div>' +
@@ -198,7 +200,7 @@
       h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-warn">Borrador</span></div>' +
         "<p>Ahora solo tú puedes ver tu página. Pruébala gratis 3 días: tu QR funcionará al escanearlo y podrás descargarlo.</p>" +
         '<button class="btn btn-p btn-lg btn-block" type="button" id="probar">Probar gratis 3 días</button>' +
-        '<a class="btn btn-g btn-sm btn-block" style="margin-top:6px" href="planes.html">o elige un plan</a>';
+        '<p class="ayuda" style="text-align:center;margin-top:8px">Hoy pagas $0. Tienes 3 días para cancelar.</p>';
     } else if (libres > 0) {
       h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-warn">Apagado</span></div>' +
         "<p>Tienes lugar en tu plan para encender este QR.</p>" +
@@ -427,7 +429,16 @@
     if (INV) { pedirCuenta(); return; }
     if (!nombreListo()) return;
     $("mp-form").classList.remove("hidden"); $("mp-hecho").classList.add("hidden");
+    pintarPrueba();
     V.abrir("m-pago");
+  }
+  /** Antes de vincular la tarjeta: qué plan, cuánto se cobra y qué día. */
+  function pintarPrueba() {
+    var plan = document.querySelector("#mp-planes [aria-pressed=true]").dataset.plan, per = $("mp-periodo").value, f = new Date(Date.now() + V.DIAS_PRUEBA * 864e5);
+    document.querySelectorAll("#mp-planes [data-plan]").forEach(function (b) { b.querySelector("b").textContent = V.usd(V.PLANES[b.dataset.plan].base[per]); });
+    $("mp-fecha").textContent = V.fecha(f.toISOString()); $("mp-monto").textContent = V.usd(V.PLANES[plan].base[per]);
+    $("mp-cada").textContent = { mes: "Después se cobra cada mes.", trimestre: "Después se cobra cada 3 meses.", anual: "Después se cobra cada año." }[per];
+    return { plan: plan, periodo: per };
   }
   /** Ejecuta una acción del plan (prueba, encender, apagar) y repinta. */
   function accionPlan(nombre, btn, alTerminar) {
@@ -453,26 +464,27 @@
       .catch(function (e) { V.aviso(e.message, "bad"); btn.disabled = false; btn.textContent = texto; });
   }
   function volverDeStripe(estado) {
-    if (!estado || !qr.pagina.tipo) return;
+    if (!estado) return;
     history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(ID));
     if (estado === "cancelado") { V.aviso("No se hizo ningún cobro.", "ok"); return; }
+    if (estado === "prueba") V.aviso("¡Listo! Encendiendo tu QR…", "ok");
     if (estado === "ok") V.aviso("¡Pago recibido! Encendiendo tu QR…", "ok");
     var intentos = 0;
     (function mirar() {
-      V.api("revisar").catch(function () {}).then(function () { return V.api("qr_get", { id: ID }); }).then(function (r) {
+      V.api("revisar").catch(function () {}).then(function () { return Promise.all([V.api("qr_get", { id: ID }), V.api("cuenta")]); }).then(function (x) {
+        cuenta = x[1];
+        // Suscripción lista pero el QR sigue apagado: se enciende desde aquí.
+        if (estado !== "prueba" || x[0].qr.estado === "activo" || cuenta.capacidad <= cuenta.usados) return x[0];
+        return V.api("activar", { id: ID }).then(function (c) { cuenta = c; return V.api("qr_get", { id: ID }); });
+      }).then(function (r) {
         qr.estado = r.qr.estado; qr.pago = r.qr.pago; qr.escaneos = r.qr.escaneos;
         pintarEstado(); dibujarQR(); refrescarVista();
-        if (estado !== "ok") return;
+        if (estado !== "ok" && estado !== "prueba") return;
         if (vivo()) { $("mp-form").classList.add("hidden"); $("mp-envio").innerHTML = qr.pagina.tipo ? envio() : ""; $("mp-hecho").classList.remove("hidden"); V.abrir("m-pago"); return; }
         if (++intentos < 6) setTimeout(mirar, 2500);
         else V.aviso("Tu pago se está procesando. Recarga la página en un minuto.", "ok");
       }).catch(function (e) { V.aviso(e.message, "bad"); });
     })();
-  }
-  function pagar(btn) {
-    btn.innerHTML = '<span class="spin"></span> Procesando…';
-    accionPlan("prueba", btn, function () { $("mp-form").classList.add("hidden"); $("mp-hecho").classList.remove("hidden"); })
-      .finally(function () { btn.textContent = "Empezar mi prueba gratis"; });
   }
 
   /* ---------------- Eventos ---------------- */
@@ -544,7 +556,13 @@
       var s = $("cx-pais"); if (s && !s.value) { V.aviso("Elige el país de tu negocio.", "bad"); s.focus(); return; }
       irAStripe("conectar", { pais: s ? s.value : conexion.pais }, e.target);
     });
-    $("mp-ok").addEventListener("click", function () { pagar(this); });
+    $("mp-ok").addEventListener("click", function () { irAStripe("probar", pintarPrueba(), this); });
+    $("mp-periodo").addEventListener("change", pintarPrueba);
+    $("mp-planes").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-plan]"); if (!b) return;
+      this.querySelectorAll("[data-plan]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); pintarPrueba();
+    });
+    window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
     document.addEventListener("click", enviar);
     $("mp-dl").addEventListener("click", function () { descargar("png"); });
     if (!INV) document.querySelector("[data-salir]").addEventListener("click", function () { guardar(); }, true);

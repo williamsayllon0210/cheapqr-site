@@ -129,11 +129,14 @@ export async function sincronizar(sub: Stripe.Subscription, duenoConocido?: stri
   const fin = s.current_period_end ?? it0.current_period_end;
   const vive = ["active", "trialing", "past_due"].includes(sub.status);
   const ahora = new Date().toISOString();
+  // Terminó la prueba y la tarjeta no pasó: nunca pagó, así que el QR se pausa hasta que pague.
+  // Se le dan 5 segundos y no cero para que quede en pausa (y no apagado): al pagar vuelve solo.
+  const sinPagar = sub.status === "past_due" && !!s.trial_end && inicio <= s.trial_end;
   const r = await admin.rpc("aplicar_suscripcion", {
     p_dueno: dueno, p_plan: plan, p_periodo: periodo, p_extras: extras,
     p_desde: inicio ? new Date(inicio * 1000).toISOString() : ahora,
-    p_hasta: vive && fin ? new Date(fin * 1000).toISOString() : ahora,
-    p_cliente: cliente, p_sub: vive ? sub.id : null, p_cancela: !!sub.cancel_at_period_end,
+    p_hasta: vive && fin && !sinPagar ? new Date(fin * 1000).toISOString() : sinPagar ? new Date(Date.now() + 5000).toISOString() : ahora,
+    p_cliente: cliente, p_sub: vive ? sub.id : null, p_cancela: !!sub.cancel_at_period_end || !!sub.cancel_at,
   });
   if (r.error) throw new Error(r.error.message);
   return dueno;

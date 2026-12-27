@@ -349,10 +349,10 @@
     },
     /* ---- Planes ---- */
     cuenta: function () { return usuario().then(function () { return sb.rpc("mi_cuenta").then(ok); }); },
-    prueba: function (d) { return usuario().then(function () { return sb.rpc("empezar_prueba", { p_id: d.id }).then(ok); }); },
     activar: function (d) { return usuario().then(function () { return sb.rpc("activar_qr", { p_id: d.id }).then(ok); }); },
     desactivar: function (d) { return usuario().then(function () { return sb.rpc("desactivar_qr", { p_id: d.id }).then(ok); }); },
     /* Cobros con Stripe: los hace el servidor de cobros, nunca la página. */
+    probar: function (d) { return cobro("probar", { qr: d.id || "", plan: d.plan, periodo: d.periodo }); },
     pagar: function (d) { return cobro("pagar", d); },
     cambiar: function (d) { return cobro("cambiar", d); },
     extra_mas: function () { return cobro("extra", { cambio: 1 }); },
@@ -419,6 +419,17 @@
   };
   V.PRECIO_ESPECIAL = 9; // Festivos y Fiestas: al mes, por cada QR
   V.MESES = { mes: 1, trimestre: 3, anual: 12 };
+  V.DIAS_PRUEBA = 3; // igual que en supabase/functions/pagos
+  /** Suscrito con tarjeta y todavía dentro de los 3 días para cancelar sin pagar. */
+  V.enPrueba = function (c) { return !!c && c.estado === "activa" && !!c.tarjeta && new Date(c.vigente_hasta) - new Date(c.vigente_desde) < 5 * 864e5; };
+  V.fechaHora = function (iso) {
+    return new Date(iso).toLocaleString(V.lang === "en" ? "en-US" : "es", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  };
+  /** Qué se cobra y cuándo, durante los 3 días. */
+  V.textoPrueba = function (c) {
+    return c.se_cancela ? "<span>Cancelaste: no se te cobrará nada. Tu QR funciona hasta el</span> <b>" + V.fechaHora(c.vigente_hasta) + "</b>" :
+      "<span>Prueba gratis. Primer cobro:</span> <b>" + V.usd(c.total_periodo) + " · " + V.fechaHora(c.vigente_hasta) + "</b>. <span>Cancela antes y no pagas nada.</span>";
+  };
   V.NOMBRE_PLAN = { normal: "Normal", plus: "Plus" };
   V.NOMBRE_PERIODO = { mes: "Mensual", trimestre: "Cada 3 meses", anual: "Anual" };
   V.usd = function (n) { n = Math.round(n * 100) / 100; return "$" + (n % 1 ? n.toFixed(2) : n); };
