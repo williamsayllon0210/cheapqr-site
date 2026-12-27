@@ -14,11 +14,9 @@
 <meta property="og:description" content="Regala un mensaje que se abre al escanear: un regalo con nieve, una carta de Papá Noel, un ramo o un álbum, con música y tus palabras.">
 <meta name="theme-color" content="#b4232f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h2v2h-2zM22 22h2v2h-2zM18 22h2v2h-2zM22 18h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
-<link rel="stylesheet" href="css/estilos.css?v=20270113">
-<link rel="stylesheet" href="css/presentaciones.css?v=20270113">
-<script defer src="js/i18n.js?v=20270113"></script>
-<script defer src="js/pixel.js?v=20270113"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270114">
+<script defer src="js/i18n.js?v=20270114"></script>
+<script defer src="js/pixel.js?v=20270114"></script>
 </head>
 <body data-tipo="festivo">
 <header class="top">
@@ -29,26 +27,19 @@
       <a class="l opc" href="index.html#precio">Planes</a>
       <a class="l opc" href="tutoriales.html">Tutoriales</a>
       <a class="l" href="entrar.html" data-zona="entrar">Entrar</a>
-      <a class="btn btn-p btn-sm" href="#creador" data-zona="crear">Crear mi QR</a>
+      <a class="btn btn-p btn-sm" href="#muestrario" data-zona="crear">Crear mi QR</a>
     </nav>
   </div>
-  <nav class="secs" aria-label="Secciones"><div class="in"><a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg>Negocios</a><a href="festivos.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S7 7 7 4.5 11 3 12 7zM12 7s5 0 5-2.5S13 3 12 7z"/></svg>Festivos</a><a href="fiestas.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a6 6.5 0 1 0 0-13 6 6.5 0 0 0 0 13zM12 15v7M10 17h4"/></svg>Fiestas</a><a href="cobrar.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg>Cobrar</a><a href="link.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Link QR</a></div></nav>
 </header>
 
 <main>
-<section class="crea"><div class="wrap">
-  <div>
-    <h1>Regala un mensaje que se abre al escanear</h1>
-    <p class="lead">Elige una presentación y una canción, escribe tu mensaje y pon el QR en el regalo, la tarjeta o el árbol.</p>
-    <div id="creador"></div>
-    <p class="nota" style="margin:0 0 14px">También puedes añadir hasta 5 fotos: las subes en el siguiente paso.</p>
-    <button type="button" class="btn btn-p btn-lg" id="crear-esp">Crear mi QR festivo</button>
-    <p class="nota">Sin prueba gratis: $9 al mes por cada QR. Lo armas gratis y pagas para encenderlo, descargarlo y enviarlo. Cancela cuando quieras; a los 3 meses del último pago se borran sus datos.</p>
-  </div>
-  <div class="lado"><div class="marco"><div id="tel"></div></div><button type="button" class="btn btn-s btn-sm" id="otra">Ver desde el principio</button></div>
+<section class="mues"><div class="wrap">
+  <h1>Regala un mensaje que se abre al escanear</h1>
+  <p class="lead">Tu mensaje con música y animación, en un QR para el regalo, la tarjeta o el árbol. Toca una fecha y mira cómo se abre.</p>
+  <div id="muestrario" data-ver="festivo"></div>
 </div></section>
 <section class="luego"><div class="wrap"><h2>Qué puedes hacer con tu QR festivo</h2><div class="fechas">
-  <div id="tile-leer" class="hidden"><b>Leer tu carta en voz alta</b><span>Eliges entre 8 voces cálidas y suena al abrirlo</span></div>
+  <div><b>Leer tu carta en voz alta</b><span>Eliges entre 8 voces cálidas y suena al abrirlo</span></div>
   <div><b>Añadir fotos</b><span>Salen a pantalla completa al abrirlo</span></div>
   <div><b>Cambiar el mensaje</b><span>El mismo QR impreso muestra lo nuevo</span></div>
   <div><b>Imprimirlo o enviarlo</b><span>En PNG para WhatsApp o SVG para imprenta</span></div>
@@ -59,6 +50,11 @@
 <footer class="pie">
   <div class="wrap">
     <span>© 2026 CheapQR</span>
+    <a href="./">Negocios</a>
+    <a href="festivos.html">Festivos</a>
+    <a href="fiestas.html">Fiestas</a>
+    <a href="cobrar.html">Cobrar</a>
+    <a href="link.html">Link QR</a>
     <a href="terminos.html">Términos</a>
     <a href="privacidad.html">Privacidad</a>
     <a href="terminos.html#reembolsos">Reembolsos</a>
@@ -67,12 +63,10 @@
 </footer>
 <div class="demo-badge">⚠️ MODO DEMO — los pagos son simulados, no se cobra nada</div>
 
-<script defer src="lib/supabase.js?v=20270113"></script>
-<script defer src="js/config.js?v=20270113"></script>
-<script defer src="js/comun.js?v=20270113"></script>
-<script defer src="js/presentaciones.js?v=20270113"></script>
-<script defer src="js/formulario.js?v=20270113"></script>
-<script defer src="js/invitado.js?v=20270113"></script>
-<script defer src="js/crear.js?v=20270113"></script>
+<script defer src="lib/supabase.js?v=20270114"></script>
+<script defer src="js/config.js?v=20270114"></script>
+<script defer src="js/comun.js?v=20270114"></script>
+<script defer src="js/invitado.js?v=20270114"></script>
+<script defer src="js/muestrario.js?v=20270114"></script>
 </body>
 </html>

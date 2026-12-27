@@ -30,6 +30,10 @@
     "Videos tutoriales de CheapQR: cómo instalar tu QR en tu troca o tu negocio, en español y en inglés.": "CheapQR video tutorials: how to install your QR code on your truck or business, in Spanish and English.",
     "¿Tienes dudas? Escríbenos a": "Questions? Write to us at",
     /* Festivos, Fiestas e invitados */
+    "Un QR para tu negocio, tus fiestas y tus regalos": "A QR code for your business, your parties and your gifts",
+    "Toca un tipo de QR y mira en el celular lo que se abre al escanearlo.": "Tap a type of QR code and see on the phone what opens when it's scanned.",
+    "Tu mensaje con música y animación, en un QR para el regalo, la tarjeta o el árbol. Toca una fecha y mira cómo se abre.": "Your message with music and animation, in a QR code for the gift, the card or the tree. Tap an occasion and see how it opens.",
+    "Tus invitados escanean, ven la fecha y el lugar, y confirman si van. Toca un tipo y mira cómo se abre.": "Your guests scan, see the date and place, and RSVP. Tap a type and see how it opens.",
     "Negocios": "Business",
     "Festivos": "Holidays",
     "Fiestas": "Parties",

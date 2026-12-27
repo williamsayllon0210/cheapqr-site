@@ -109,14 +109,6 @@ textarea.inp{resize:vertical;min-height:110px}
 @media (max-width:680px){.tutos{grid-template-columns:minmax(0,360px)}}
 
 /* ---------- Secciones: Negocios, Festivos y Fiestas ---------- */
-.secs{border-top:1px solid var(--ln)}
-.secs .in{max-width:1140px;margin:0 auto;padding:0 22px;display:flex;gap:4px}
-.secs a{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font:600 15px/1 var(--f);color:var(--mu);padding:14px 16px 12px;cursor:pointer;border-bottom:3px solid transparent}
-.secs a svg{width:18px;height:18px;flex:none}
-.secs a:hover{color:var(--tx)}
-.secs a[aria-current=page]{color:var(--ac-tx);border-bottom-color:var(--ac)}
-.secs a:focus-visible,.op:focus-visible,.toca:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
-@media (max-width:560px){.secs .in{width:100%;padding:0 6px;gap:0}.secs a{flex:1 1 0;min-width:0;flex-direction:column;padding:9px 1px 8px;font-size:12px;gap:5px;white-space:nowrap}}
 body[data-tipo=festivo]{--ac:#b4232f;--ac-bg:#fbeaea;--ac-tx:#94182a;--bg:#faf7f5}
 body[data-tipo=fiesta]{--ac:#0f7a6c;--ac-bg:#e2f3ef;--ac-tx:#0b5f54;--bg:#f6f9f8}
 body[data-tipo] .btn-p{box-shadow:none}
@@ -184,5 +176,46 @@ body[data-tipo=cobro]{--ac:#1f4e9e;--ac-bg:#e8effa;--ac-tx:#183f82;--bg:#f6f8fb}
 .cols{display:flex;gap:10px;height:45px;align-items:center}.col{width:30px;height:30px;border-radius:50%;border:0;padding:0;cursor:pointer}.col[aria-pressed=true]{outline:2px solid var(--tx);outline-offset:3px}.col:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 .pcs{margin-top:14px}.pc{display:grid;grid-template-columns:minmax(0,1fr) 96px auto;gap:8px;margin-bottom:8px}
 .pps{margin-top:16px}.pcts{display:flex;gap:10px}.pct{position:relative;width:82px}.pct .inp{padding-right:30px}.pct span{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--mu)}
-@media (max-width:360px){.secs a svg{display:none}}
 #especial .zona.logo{width:140px}
+
+/* ---------- Muestrario: los tipos de QR y el celular de ejemplo ---------- */
+.mues{padding:34px 0 56px;overflow:hidden}
+.mues h1{font-size:clamp(31px,3.6vw,44px);font-weight:800;text-align:center;text-wrap:balance;margin:0 auto 10px}
+.mues .lead{font-size:18px;color:var(--mu);text-align:center;max-width:56ch;margin:0 auto 24px;text-wrap:pretty}
+.mu-tipos{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 8px;scroll-margin-top:90px}
+.mu-tipos button{flex:none;display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--ln);border-radius:99px;padding:5px 14px 5px 6px;font:600 14.5px/1.2 var(--f);color:var(--tx);cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s}
+.mu-tipos svg{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--ac-bg);color:var(--ac)}
+.mu-tipos button:hover{border-color:var(--ac)}
+.mu-tipos button[aria-pressed=true]{border-color:var(--ac);background:var(--ac-bg);color:var(--ac-tx)}
+.mu-tipos button[aria-pressed=true] svg{background:var(--ac);color:#fff}
+.mu-tipos button:focus-visible,.mu-f:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.mu-esc{display:grid;grid-template-columns:48px minmax(0,1fr) 340px 48px;gap:40px;align-items:center;max-width:1010px;margin:26px auto 0}
+.mu-f{width:48px;height:48px;border-radius:50%;border:0;background:var(--tx);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.mu-f:hover{background:var(--ac)}.mu-f svg{width:22px;height:22px}
+.mu-tx{align-self:start;padding-top:84px}
+.mu-tx h2{font-size:clamp(26px,3vw,36px);font-weight:800;margin-bottom:12px}
+.mu-d{font-size:18px;color:var(--mu);margin:0 0 24px;max-width:46ch;text-wrap:pretty}
+.mu-p{font-size:14px;color:var(--mu);margin:14px 0 0;max-width:46ch}
+#mu-crear{min-width:210px}
+.mu-cel{display:flex;flex-direction:column;align-items:center;gap:10px}
+.mu-cel .marco{width:310px}
+.mu-cel .marco>div{height:610px;background:#fff}
+.mu-cel iframe,.mu-hoja{position:absolute;top:0;left:0;width:390px;height:832px;border:0;transform:scale(.7334);transform-origin:0 0;background:#fff}
+.mu-hoja{overflow-y:auto;scrollbar-width:none}
+@media (max-width:900px){
+  .mues{padding:28px 0 36px}.mues .lead{margin-bottom:20px;font-size:17px}
+  .mu-tipos button{padding:7px 16px 7px 8px;font-size:15px}.mu-tipos{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin:0 -22px;padding:4px 22px 8px;scrollbar-width:none;position:relative}.mu-tipos::-webkit-scrollbar{display:none}
+  .mu-esc{grid-template-columns:48px minmax(0,1fr) 48px;gap:22px 0;margin-top:20px}
+  .mu-tx{grid-column:1/-1;grid-row:1;text-align:center;padding-top:0}.mu-tx p{margin-left:auto;margin-right:auto}.mu-d{font-size:17px;margin-bottom:18px}
+  .mu-cel{grid-column:1/-1;grid-row:2}.mu-f{grid-row:2;z-index:2;width:40px;height:40px}.mu-f.ant{grid-column:1}.mu-f.sig{grid-column:3;justify-self:end}
+}
+@media (max-width:400px){.mu-f.ant{margin-left:-12px}.mu-f.sig{margin-right:-12px}}
+/* Páginas de ejemplo a las que lleva un Link QR */
+.mq{padding-bottom:24px;color:#1b1a24}.mq-c{display:block;width:100%;height:210px;object-fit:cover}
+.mq h3{font-size:26px;margin:18px 20px 2px}.mq-n{margin:0 20px 14px;color:#666377;font-size:16px}.mq i{font-style:normal;color:#e69500;letter-spacing:2px}
+.mq-p{display:grid;grid-template-columns:76px 1fr auto;gap:14px;align-items:center;margin:0 20px;padding:11px 0;border-top:1px solid #e9e8ef}
+.mq-p img{width:76px;height:76px;border-radius:14px;object-fit:cover}.mq-p span{display:block;color:#666377;font-size:14px}
+.mq-t{margin:0 20px 8px;padding:18px;border:1px solid #e0dfe8;border-radius:18px;text-align:center}.mq-t p{margin:0;font-weight:700;font-size:18px}
+.mq .mq-e{display:block;font-size:40px;line-height:1.35;letter-spacing:6px}.mq-i{text-align:left;border:1px solid #e0dfe8;border-radius:12px;padding:12px 14px 34px;color:#77748a;font-size:15px;margin:8px 0 12px}
+.mq-b{display:block;background:#1b1a24;color:#fff;border-radius:12px;padding:13px}
+.mq-o{margin:0 20px;padding:14px 0;border-bottom:1px solid #e9e8ef;font-size:15px}.mq-o i{margin-left:8px}.mq-o p{margin:4px 0 0}
