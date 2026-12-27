@@ -43,9 +43,15 @@ export function leerClave(k?: string | null): { tipo: "base" | "extra"; plan: Pl
 /** Devuelve el precio de Stripe para ese plan; si todavía no existe, lo crea (una sola vez). */
 export async function precio(tipo: "base" | "extra", plan: Plan, periodo: Periodo): Promise<string> {
   const k = clave(tipo, plan, periodo);
-  const hay = await stripe.prices.list({ lookup_keys: [k], active: true, limit: 1 });
-  if (hay.data[0]) return hay.data[0].id;
-  const nombre = tipo === "base" ? `CheapQR ${plan === "plus" ? "Plus" : "Normal"}` : `QR extra (${plan === "plus" ? "Plus" : "Normal"})`;
+  const visible = plan === "plus" ? "Business Plan" : "Normal";
+  const nombre = tipo === "base" ? `CheapQR ${visible}` : `QR extra (${visible})`;
+  const hay = await stripe.prices.list({ lookup_keys: [k], active: true, limit: 1, expand: ["data.product"] });
+  if (hay.data[0]) {
+    // El nombre es lo que lee el cliente al pagar y en su recibo. Si quedó uno antiguo («Plus»), se corrige; si falla, se cobra igual.
+    const pr = hay.data[0].product as Stripe.Product;
+    if (pr.name && pr.name !== nombre) await stripe.products.update(pr.id, { name: nombre }).catch((e) => console.error("nombre", e));
+    return hay.data[0].id;
+  }
   const p = await stripe.prices.create({
     currency: "usd",
     unit_amount: PRECIOS[plan][tipo][periodo],

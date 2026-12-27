@@ -30,7 +30,7 @@
 
   // [clave, nombre, explicación, precio, qué se crea, página de ejemplo (q/) o maqueta]
   var TIPOS = [
-    { k: "negocio", n: t("Negocio", "Business"), d: t("Tu página completa: fotos de tus trabajos, botones para llamarte, WhatsApp y mensajes, redes, horario y cómo llegar. La cambias cuando quieras y el QR impreso sigue siendo el mismo.", "Your full page: photos of your work, buttons to call, WhatsApp or text you, social media, hours and directions. Change it anytime and the printed QR code stays the same."), p: SUELTO, crear: null,
+    { k: "negocio", n: t("Negocio", "Business"), d: t("Una página con los datos de tu negocio: fotos de tus trabajos, botones para llamarte, WhatsApp y mensajes, redes, horario y cómo llegar. La cambias cuando quieras y el QR impreso sigue siendo el mismo.", "A page with your business details: photos of your work, buttons to call, WhatsApp or text you, social media, hours and directions. Change it anytime and the printed QR code stays the same."), p: SUELTO, crear: null,
       pagina: function () { return negocio({ nombre: t("Luz del Valle", "Valley Light Electric"), color: "#b45309", logo: "logo-luz", portada: "luz-2", eslogan: t("Electricistas para tu casa y tu negocio", "Electricians for your home and business"),
         descripcion: t("Instalamos luces, paneles y cargadores para autos eléctricos. Presupuesto gratis en todo Bakersfield.", "We install lighting, panels and EV chargers. Free estimates all over Bakersfield."),
         contacto: { telefono: "(661) 555-0118", whatsapp: "+1 661 555 0118", mensajes: true, direccion: "Bakersfield, CA", resenas: "https://g.page/r/ejemplo/review", horario: t("Lunes a sábado, 7:00 a 18:00", "Monday to Saturday, 7 am to 6 pm") },
