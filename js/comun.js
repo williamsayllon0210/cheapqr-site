@@ -192,10 +192,10 @@
       pagina: V.limpiarPagina(q.pagina), diseno: V.limpiarDiseno(q.diseno),
       escaneos: { total: q.escaneos || 0, hoy: hoy, ultimos7: u7, serie: serie } };
   }
-  /** ¿El pago de este QR está al día? Festivos y Fiestas pagan cada uno lo suyo; los demás usan el plan. */
+  /** ¿El pago de este QR está al día? */
   V.FOTOS_ESPECIAL = 5;   // Igual que en supabase/10-fotos-especial.sql
-  /** El Business Plan incluye los QR para cobrar: usan un lugar del plan en vez de pagarse aparte. */
-  V.enPlan = function (q, cuenta) { return q.pagina.tipo === "cobro" && !!cuenta && !!cuenta.cobro_incluido && !(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date()); };
+  /** Con un plan al día, Cobrar, Festivos y Fiestas usan un lugar del plan en vez de pagarse aparte. */
+  V.enPlan = function (q, cuenta) { return !!q.pagina.tipo && !!cuenta && !!cuenta.cobro_incluido && !(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date()); };
   V.pagado = function (q, cuenta) {
     if (V.enPlan(q, cuenta)) return true;
     if (q.pagina.tipo) return !!(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date());

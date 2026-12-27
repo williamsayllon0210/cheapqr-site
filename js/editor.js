@@ -131,7 +131,7 @@
     return new Date(iso).toLocaleString(window.CheapQR && window.CheapQR.lang === "en" ? "en-US" : "es", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   }
 
-  /** Tarjeta de estado de Festivos y Fiestas: cada QR se paga aparte, sin prueba ni planes. */
+  /** Tarjeta de estado de Festivos y Fiestas: usan un lugar del plan o, sin plan, se pagan aparte. */
   function estadoEspecial() {
     var g = qr.pago || {}, pagado = V.pagado(qr, cuenta), precio = V.usd(V.PRECIO_ESPECIAL), borra = V.fechaBorrado(qr);
     function cab(t, ok) { return '<div class="fila-e"><strong>Estado</strong><span class="tag tag-' + (ok ? "ok" : "warn") + '">' + t + "</span></div>"; }
@@ -139,12 +139,12 @@
     var gestion = '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-facturas">Facturas y tarjeta</button>' +
       (g.cancela ? "" : '<button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-cancelar">Cancelar pago</button>') + "</div>";
     var sinConectar = !INV && qr.pagina.tipo === "cobro" && !(conexion && conexion.lista);
-    // Va incluido en el Business Plan: no se paga aparte.
+    // Va incluido en su plan: no se paga aparte.
     if (V.enPlan(qr, cuenta)) {
       var lugares = '<p class="ayuda" style="text-align:center;margin-top:8px"><span>QR encendidos</span> <b>' + cuenta.usados + "</b> <span>de</span> <b>" + cuenta.capacidad + "</b></p>";
-      if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + '<p class="ayuda" style="margin-top:-6px"><b>Incluido en tu Business Plan</b></p>' + numeros() +
+      if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + '<p class="ayuda" style="margin-top:-6px"><b>Incluido en tu plan</b></p>' + numeros() +
         '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>';
-      if (cuenta.usados < cuenta.capacidad) return cab("Apagado") + "<p>Este QR va incluido en tu Business Plan. Enciéndelo cuando quieras.</p>" +
+      if (cuenta.usados < cuenta.capacidad) return cab("Apagado") + "<p>Este QR va incluido en tu plan. Enciéndelo cuando quieras.</p>" +
         '<button class="btn btn-p btn-lg btn-block" type="button" id="encender"' + (sinConectar ? " disabled" : "") + ">Encender este QR</button>" + (sinConectar ? '<p class="ayuda"><b>Primero conecta tu cuenta para cobrar.</b></p>' : "") + lugares;
       return cab("Apagado") + "<p>Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro para encender este.</p>" + '<a class="btn btn-p btn-lg btn-block" href="planes.html">Ver planes</a>' + lugares;
     }
@@ -642,7 +642,7 @@
       if (sinIdioma) programar();
       if (QS.has("listo")) { // acaba de crear su cuenta para descargarlo: se le ofrece encenderlo
         history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(ID));
-        if (qr.pagina.tipo) { V.aviso(qr.pagina.tipo === "cobro" ? "Tu QR ya está en tu cuenta. Ahora conecta tu cuenta para cobrar." : "Tu QR ya está en tu cuenta. Paga para encenderlo.", "ok"); $(qr.pagina.tipo === "cobro" ? "conexion" : "estado").scrollIntoView({ block: "center" }); }
+        if (qr.pagina.tipo) { V.aviso(qr.pagina.tipo === "cobro" ? "Tu QR ya está en tu cuenta. Ahora conecta tu cuenta para cobrar." : V.pagado(qr, cuenta) ? "Tu QR ya está en tu cuenta. Enciéndelo para descargarlo." : "Tu QR ya está en tu cuenta. Paga para encenderlo.", "ok"); $(qr.pagina.tipo === "cobro" ? "conexion" : "estado").scrollIntoView({ block: "center" }); }
         else if (cuenta.estado === "nueva") { if (qr.pagina.nombre) abrirPrueba(); }
         else { V.aviso("Tu QR ya está en tu cuenta. Enciéndelo para descargarlo.", "ok"); $("estado").scrollIntoView({ block: "center" }); }
       }
