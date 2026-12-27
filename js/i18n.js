@@ -762,7 +762,6 @@
     "MÁS COMPLETO": "MOST COMPLETE",
     "Tu página, tus cobros y tus reseñas, todo junto.": "Your page, your payments and your reviews, all together.",
     "Todo lo del plan Normal": "Everything in the Normal plan",
-    "Video en tu página (YouTube, TikTok o Vimeo)": "A video on your page (YouTube, TikTok or Vimeo)",
     "Sin el texto «Página creada con CheapQR»": "No “Page created with CheapQR” text",
     "Escaneos por día de los últimos 30 días": "Scans per day for the last 30 days",
     "Elegir Normal": "Choose Normal",
