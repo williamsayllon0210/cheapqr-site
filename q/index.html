@@ -65,8 +65,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 <body>
 <div id="app" class="estado"><div class="spin" aria-label="Cargando"></div></div>
 
-<script src="../lib/supabase.js?v=20270114"></script>
-<script src="../js/config.js?v=20270114"></script>
+<script src="../lib/supabase.js?v=20270113"></script>
+<script src="../js/config.js?v=20270113"></script>
 <script>
 (function () {
   "use strict";
@@ -79,11 +79,6 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   // Vista previa de un QR armado sin cuenta: sus datos están en el editor que contiene esta página.
   var LOCAL = null;
   try { if (preview && qs.has("local") && parent !== window) LOCAL = parent.VQR.Invitado; } catch (e) {}
-  // Muestrario del inicio: una página de ejemplo, con las fotos de img/muestras/.
-  var MUESTRA = null;
-  try { if (preview && qs.has("muestra") && parent !== window) MUESTRA = parent.VQR.muestra(qs.get("muestra")); } catch (e) {}
-  var LOGOS = { "logo-luz": '<rect width="96" height="96" fill="#b45309"/><path d="M54 14L26 54h18l-4 28 30-42H51z" fill="#fff"/>', "logo-piscinas": '<rect width="96" height="96" fill="#0b76b7"/><path d="M18 40c10-9 20 9 30 0s20 9 30 0M18 56c10-9 20 9 30 0s20 9 30 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>' };
-  function imgMuestra(k) { return LOGOS[k] ? "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">' + LOGOS[k] + "</svg>") : /^[a-z0-9-]+$/.test(k || "") ? "../img/muestras/" + k + ".webp" : ""; }
 
   var NAV_EN = !/^es\b/i.test(navigator.language || "");
   var TX = {
@@ -122,7 +117,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   /** ¿El enlace de reseñas es de Google? Si es de otro sitio (Yelp…), el botón no dice «en Google». */
   function esGoogle(v) { return /^https?:\/\/([\w-]+\.)*(google(\.[a-z]{2,3}){1,2}|g\.page|goo\.gl|g\.co|share\.google)\//i.test(v); }
   function ruta(v) { return typeof v === "string" && /^[0-9a-f-]{36}\/[a-z0-9]{4,16}\/[a-z0-9]{20}\.(jpg|png|webp|gif)$/.test(v) ? v : ""; }
-  function img(r) { if (MUESTRA) return imgMuestra(r); r = ruta(r); if (LOCAL) return LOCAL.img(r); return r ? sb.storage.from("fotos").getPublicUrl(r).data.publicUrl : ""; }
+  function img(r) { r = ruta(r); if (LOCAL) return LOCAL.img(r); return r ? sb.storage.from("fotos").getPublicUrl(r).data.publicUrl : ""; }
   function voz(r) { return typeof r === "string" && /^[0-9a-f-]{36}\/[a-z0-9]{4,16}\/[a-z0-9]{20}\.mp3$/.test(r) ? sb.storage.from("voces").getPublicUrl(r).data.publicUrl : ""; }
   function color(v) { return /^#[0-9a-fA-F]{6}$/.test(v || "") ? v : "#5b3df5"; }
 
@@ -156,7 +151,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 
   /** Festivos y Fiestas: su presentación vive aparte y solo se carga cuando hace falta. */
   function especial(q) {
-    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270114";
+    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270113";
     T = TX[lg]; document.documentElement.lang = lg;
     function hoja(u) { return new Promise(function (si) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = si; document.head.appendChild(l); }); }
     hoja("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap");
@@ -164,21 +159,15 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
       document.title = p.nombre || "CheapQR";
       app.className = ""; app.style.cssText = "position:fixed;inset:0";
       var activo = q.estado === "activo";
-      var ops = { idioma: lg, img: img, voz: voz, base: "../", id: activo ? id : "", previa: !activo && !qs.has("abierto"), abierto: preview && qs.has("abierto"), credito: !q.plus,
+      window.Presenta.montar(app, p, { idioma: lg, img: img, voz: voz, base: "../", id: activo ? id : "", previa: !activo && !qs.has("abierto"), abierto: preview && qs.has("abierto"), credito: !q.plus,
         confirmar: activo && !preview ? function (d) {
           return sb.rpc("confirmar_asistencia", { p_qr: id, p_clave: d.clave, p_nombre: d.nombre, p_personas: d.personas, p_asiste: d.asiste }).then(function (r) { if (r.error) throw r.error; });
-        } : null };
-      window.Presenta.montar(app, p, ops);
-      if (!MUESTRA) return;
-      // En el muestrario se abre sola y sin sonido, salvo que la persona la toque antes.
-      ops.id = "";
-      var solo = setTimeout(function () { ops.abierto = true; window.Presenta.montar(app, p, ops); }, 2600);
-      app.addEventListener("click", function () { clearTimeout(solo); }, true);
+        } : null });
     }).catch(function () { mensaje("📶", T.sinRed[0], T.sinRed[1]); });
   }
   /** QR para cobrar: el cliente elige cuánto y paga en la página segura de Stripe, directo al negocio. */
   function cobro(q) {
-    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270114", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
+    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270113", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
     T = TX[lg]; document.documentElement.lang = lg;
     var DICHO = en ? { precio: "The price has just changed. Reload the page and try again.", ritmo: "Too many attempts. Please wait a minute.", no_cobra: "This business can't take payments right now.", x: "Couldn't open the payment. Nothing was charged; try again in a moment." }
       : { precio: "El precio acaba de cambiar. Recarga la página e inténtalo de nuevo.", ritmo: "Demasiados intentos. Espera un minuto.", no_cobra: "Este negocio no puede cobrar en este momento.", x: "No pudimos abrir el pago. No se cobró nada; inténtalo en un momento." };
@@ -249,7 +238,6 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
     if (p.descripcion) h += '<section class="sec"><h2>' + T.sobre + '</h2><p class="desc">' + esc(p.descripcion) + "</p></section>";
     var vid = q.plus ? videoEmbed(p.video) : "";
     if (vid) h += '<section class="sec"><h2>' + T.video + '</h2><div class="vid"><iframe src="' + esc(vid) + '" title="' + esc(T.video) + '" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>';
-    if (MUESTRA && p.video) h += '<section class="sec"><h2>' + T.video + '</h2><div class="vid"><video src="../img/muestras/' + p.video + '.mp4" poster="../img/muestras/' + p.video + '.webp" autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover"></video></div></section>';
     var rs = Object.keys(NOMBRES).filter(function (k) { return url(redes[k]); });
     if (rs.length) h += '<section class="sec"><h2>' + T.siguenos + '</h2><div class="redes">' + rs.map(function (k) {
       return '<a class="red" style="--rc:' + COLORES[k] + '" href="' + esc(url(redes[k])) + '" target="_blank" rel="noopener">' + svg(k, 20) + NOMBRES[k] + "</a>";
@@ -276,9 +264,6 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
     if (!q.plus) h += '<p class="pie">' + T.creada + ' <a href="../">CheapQR</a></p>';
     app.className = "wrap";
     app.innerHTML = h;
-
-    // El ejemplo de video empieza donde está el video.
-    if (MUESTRA && p.video) setTimeout(function () { window.scrollTo(0, app.querySelector(".vid").closest(".sec").offsetTop - 210); }, 500);
 
     // Guardar contacto (.vcf)
     var bv = document.getElementById("vcard");
@@ -315,10 +300,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   }
 
   if (!/^[a-z0-9]{4,16}$/.test(id)) { mensaje("🔍", T.noExiste[0], T.noExiste[1]); return; }
-  // Los botones del ejemplo no llaman ni abren nada.
-  if (MUESTRA) document.documentElement.style.scrollbarWidth = "none";
-  if (MUESTRA) document.addEventListener("click", function (e) { if (e.target.closest("a,#vcard")) { e.preventDefault(); e.stopPropagation(); } }, true);
-  (MUESTRA ? Promise.resolve({ data: MUESTRA }) : LOCAL ? Promise.resolve({ data: LOCAL.datos() }) : sb.rpc("ver_qr", { p_id: id, p_contar: !preview && !qs.has("pago") && !qs.has("volver") })).then(function (r) {
+  (LOCAL ? Promise.resolve({ data: LOCAL.datos() }) : sb.rpc("ver_qr", { p_id: id, p_contar: !preview && !qs.has("pago") && !qs.has("volver") })).then(function (r) {
     if (r.error) throw r.error;
     var d = r.data || {};
     if (d.error === "no_existe") return mensaje("🔍", T.noExiste[0], T.noExiste[1]);

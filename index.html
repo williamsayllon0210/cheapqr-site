@@ -21,10 +21,41 @@
 <meta property="og:description" content="Fotos, redes sociales, contacto y ubicación en un solo QR que puedes editar siempre. Prueba gratis 3 días.">
 <meta name="theme-color" content="#5b3df5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h2v2h-2zM22 22h2v2h-2zM18 22h2v2h-2zM22 18h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/estilos.css?v=20270114">
-<script defer src="js/i18n.js?v=20270114"></script>
-<script defer src="js/pixel.js?v=20270114"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270113">
+<script defer src="js/i18n.js?v=20270113"></script>
+<script defer src="js/pixel.js?v=20270113"></script>
 <style>
+.hero{padding:70px 0 40px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:8px;background:var(--ac-bg);color:var(--ac-tx);font-weight:700;font-size:13px;padding:6px 12px;border-radius:99px}
+.hero h1{font-size:clamp(36px,5.4vw,60px);margin:18px 0 18px;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--ac)}
+.hero p.lead{font-size:19px;color:var(--mu);max-width:540px;margin:0 0 28px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero .mini{display:flex;gap:18px;margin-top:22px;color:var(--mu);font-size:14px;flex-wrap:wrap}
+.hero .mini span{display:flex;align-items:center;gap:6px}
+.hero .mini svg{color:var(--ok)}
+/* Teléfono de muestra */
+.escena{position:relative;display:flex;justify-content:center}
+.telefono{width:290px;border-radius:44px;background:#14121c;padding:12px;box-shadow:0 40px 80px rgba(40,20,120,.25),0 0 0 1px rgba(255,255,255,.06) inset;position:relative;z-index:2}
+.pantalla{border-radius:34px;overflow:hidden;background:#f5f5f8;height:560px;position:relative}
+.pantalla .cv{height:120px;background:linear-gradient(135deg,#d9480f,#f08c00)}
+.pantalla .lg{width:72px;height:72px;border-radius:20px;background:#fff;border:3px solid #fff;margin:-36px auto 0;display:grid;place-items:center;font-size:30px;box-shadow:0 6px 16px rgba(0,0,0,.12);position:relative}
+.pantalla h4{text-align:center;margin:8px 0 0;font-size:18px}
+.pantalla .es{text-align:center;color:#6b6880;font-size:12px;margin:2px 0 10px}
+.pantalla .ac{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px}
+.pantalla .ac div{background:#fff;border:1px solid #ebeaf0;border-radius:12px;padding:8px 0;text-align:center;font-size:10px;font-weight:600}
+.pantalla .ac i{display:block;width:26px;height:26px;border-radius:8px;background:#fdebd9;margin:0 auto 4px}
+.pantalla .bl{margin:10px 12px 0;background:#fff;border:1px solid #ebeaf0;border-radius:14px;padding:10px}
+.pantalla .bl b{display:block;font-size:9px;letter-spacing:.08em;color:#8a879a;margin-bottom:6px}
+.pantalla .rd{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.pantalla .rd span{border-radius:9px;color:#fff;font-size:10px;font-weight:600;padding:7px 8px}
+.pantalla .gl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.pantalla .gl span{aspect-ratio:1;border-radius:8px}
+.qr-flota{position:absolute;left:-10px;bottom:40px;z-index:3;background:#fff;border-radius:20px;padding:14px;box-shadow:0 20px 50px rgba(30,20,90,.18);width:140px;text-align:center;font-size:12px;font-weight:600;color:var(--mu)}
+.qr-flota div{width:112px;height:112px;margin:0 auto 6px}
+.blob{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(124,92,255,.35),rgba(124,92,255,0) 70%);top:50%;left:50%;transform:translate(-50%,-50%);z-index:1}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.escena{margin-top:20px}.qr-flota{left:4%}}
 /* Secciones */
 .sec{padding:70px 0}
 .sec h2{font-size:clamp(28px,3.6vw,40px);text-align:center;margin-bottom:12px;font-weight:800}
@@ -79,17 +110,45 @@
       <a class="l opc" href="#precio">Planes</a>
       <a class="l opc" href="tutoriales.html">Tutoriales</a>
       <a class="l" href="entrar.html" data-zona="entrar">Entrar</a>
-      <a class="btn btn-p btn-sm" href="#muestrario" data-zona="crear">Crear mi QR</a>
+      <a class="btn btn-p btn-sm" href="editor.html?nuevo=1" data-zona="crear">Crear mi QR</a>
     </nav>
   </div>
+  <nav class="secs" aria-label="Secciones"><div class="in"><a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg>Negocios</a><a href="festivos.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S7 7 7 4.5 11 3 12 7zM12 7s5 0 5-2.5S13 3 12 7z"/></svg>Festivos</a><a href="fiestas.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a6 6.5 0 1 0 0-13 6 6.5 0 0 0 0 13zM12 15v7M10 17h4"/></svg>Fiestas</a><a href="cobrar.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg>Cobrar</a><a href="link.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Link QR</a></div></nav>
 </header>
 
 <main>
-<section class="mues"><div class="wrap">
-  <h1>Un QR para tu negocio, tus fiestas y tus regalos</h1>
-  <p class="lead">Toca un tipo de QR y mira en el celular lo que se abre al escanearlo.</p>
-  <div id="muestrario" data-ver="negocio"></div>
-</div></section>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker">✨ Un QR, toda tu información</span>
+      <h1>Tu negocio entero en <em>un código QR</em></h1>
+      <p class="lead">Quien lo escanee verá una página con tus fotos, tus trabajos, tu WhatsApp, tus redes sociales y cómo llegar, y podrá llamarte directo con un solo toque. Y tú la cambias cuando quieras, sin imprimir un QR nuevo.</p>
+      <div class="ctas">
+        <a class="btn btn-p btn-lg" href="editor.html?nuevo=1">Crear mi QR</a>
+        <a class="btn btn-s btn-lg" href="#ejemplo" id="ver-ejemplo">Ver un ejemplo</a>
+      </div>
+      <div class="mini">
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Prueba gratis de 3 días</span>
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Desde $5 al mes</span>
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Cancela cuando quieras</span>
+      </div>
+    </div>
+    <div class="escena" id="ejemplo" aria-label="Ejemplo de página de un negocio">
+      <div class="blob"></div>
+      <div class="telefono"><div class="pantalla">
+        <div class="cv"></div>
+        <div class="lg">🥐</div>
+        <h4>Panadería Aurora</h4>
+        <p class="es">Pan artesanal recién horneado cada mañana</p>
+        <div class="ac"><div><i></i>Llamar</div><div><i></i>WhatsApp</div><div><i></i>Cómo llegar</div></div>
+        <div class="bl"><b>SÍGUENOS</b><div class="rd"><span style="background:#d62976">Instagram</span><span style="background:#1877f2">Facebook</span><span style="background:#111">TikTok</span><span style="background:#ff0000">YouTube</span></div></div>
+        <div class="bl"><b>NUESTROS TRABAJOS</b><div class="gl"><span style="background:#f4c48c"></span><span style="background:#e8a35e"></span><span style="background:#c97b3a"></span><span style="background:#f1d3a8"></span><span style="background:#d99a5b"></span><span style="background:#b7682c"></span></div></div>
+        <div class="bl"><b>CONTACTO</b><div style="font-size:11px;color:#555">📍 Av. Central 245<br>🕗 Lun a Sáb · 7:00 – 20:00</div></div>
+      </div></div>
+      <div class="qr-flota"><div id="qr-muestra"></div>Escanéame</div>
+    </div>
+  </div>
+</section>
 
 <section class="sec" id="como">
   <div class="wrap">
@@ -165,12 +224,12 @@
     <div class="tutos" id="tutos">
       <figure class="tuto card" data-tuto="es">
         <span class="et">En español</span>
-        <video controls playsinline preload="none" poster="videos/tutorial-instalar-qr-es.jpg?v=20270114"><source src="videos/tutorial-instalar-qr-es.mp4?v=20270114" type="video/mp4"></video>
+        <video controls playsinline preload="none" poster="videos/tutorial-instalar-qr-es.jpg?v=20270113"><source src="videos/tutorial-instalar-qr-es.mp4?v=20270113" type="video/mp4"></video>
         <figcaption>Cómo instalar tu QR en tu troca o tu negocio</figcaption>
       </figure>
       <figure class="tuto card" data-tuto="en" data-no-tr>
         <span class="et">In English</span>
-        <video controls playsinline preload="none" poster="videos/tutorial-install-qr-en.jpg?v=20270114"><source src="videos/tutorial-install-qr-en.mp4?v=20270114" type="video/mp4"></video>
+        <video controls playsinline preload="none" poster="videos/tutorial-install-qr-en.jpg?v=20270113"><source src="videos/tutorial-install-qr-en.mp4?v=20270113" type="video/mp4"></video>
         <figcaption>How to install your QR code on your truck or business</figcaption>
       </figure>
     </div>
@@ -208,11 +267,6 @@
 <footer class="pie">
   <div class="wrap">
     <span>© 2026 CheapQR</span>
-    <a href="./">Negocios</a>
-    <a href="festivos.html">Festivos</a>
-    <a href="fiestas.html">Fiestas</a>
-    <a href="cobrar.html">Cobrar</a>
-    <a href="link.html">Link QR</a>
     <a href="terminos.html">Términos</a>
     <a href="privacidad.html">Privacidad</a>
     <a href="terminos.html#reembolsos">Reembolsos</a>
@@ -221,10 +275,25 @@
 </footer>
 <div class="demo-badge">⚠️ MODO DEMO — los pagos son simulados, no se cobra nada</div>
 
-<script defer src="lib/supabase.js?v=20270114"></script>
-<script defer src="js/config.js?v=20270114"></script>
-<script defer src="js/comun.js?v=20270114"></script>
-<script defer src="js/invitado.js?v=20270114"></script>
-<script defer src="js/muestrario.js?v=20270114"></script>
+<script defer src="lib/qrcode.js?v=20270113"></script>
+<script defer src="lib/supabase.js?v=20270113"></script>
+<script defer src="js/config.js?v=20270113"></script>
+<script defer src="js/comun.js?v=20270113"></script>
+<script defer src="js/qr-dibujo.js?v=20270113"></script>
+<script defer>
+document.addEventListener("DOMContentLoaded", function () {
+  VQR.safe(function () {
+    document.getElementById("qr-muestra").innerHTML = VQR.qrSVG(location.origin + "/", { color: "#3a22c7", estilo: "redondo" });
+  });
+  VQR.safe(function () {
+    VQR.api("yo").then(function (yo) {
+      if (!yo.sesion) return;
+      var e = document.querySelector('[data-zona="entrar"]'), c = document.querySelector('[data-zona="crear"]');
+      e.textContent = "Mis QR"; e.href = "panel.html";
+      c.textContent = "Ir a mi panel"; c.href = "panel.html";
+    }).catch(function () {});
+  });
+});
+</script>
 </body>
 </html>
