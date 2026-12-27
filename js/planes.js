@@ -3,6 +3,8 @@
   "use strict";
   var V = window.VQR, P = V.PLANES, M = V.MESES, usd = V.usd;
   var $ = function (id) { return document.getElementById(id); };
+  var elegido = new URLSearchParams(location.search).get("elegir"); // desde un correo: ya viene con su plan
+  if (!P[elegido]) elegido = "";
   var periodo = "anual", cuenta = null, sesion = false, accion = null;
   var STRIPE = V.COBROS !== "demo";
   var SUF = { mes: "/mes", trimestre: "/3 meses", anual: "/año" };
@@ -74,7 +76,7 @@
   function fila(et, val, clase) { return '<div' + (clase ? ' class="' + clase + '"' : "") + "><span>" + et + "</span><span>" + val + "</span></div>"; }
 
   function abrirPlan(plan) {
-    if (!sesion) { location.href = "entrar.html?modo=registro&volver=" + encodeURIComponent("planes.html"); return; }
+    if (!sesion) { location.href = "entrar.html?" + (elegido ? "" : "modo=registro&") + "volver=" + encodeURIComponent(elegido ? "planes.html?periodo=" + periodo + "&elegir=" + plan : "planes.html"); return; }
     var c = cuenta || { extras: 0 }, base = P[plan].base[periodo], ex = c.extras || 0, exTot = ex * P[plan].extra[periodo];
     var cambio = STRIPE ? !!c.tarjeta : c.estado === "activa";
     var credito = cambio ? Math.round(c.total_periodo * c.restante * 100) / 100 : 0;
@@ -159,6 +161,7 @@
     var pedido = new URLSearchParams(location.search).get("periodo");
     if (M[pedido]) periodo = pedido;
     pintarPrecios();
+    if (elegido) document.querySelector('.plan[data-plan="' + elegido + '"]').scrollIntoView({ block: "center" });
     V.api("yo").then(function (yo) {
       sesion = yo.sesion;
       if (!sesion) { $("nav-panel").textContent = "Entrar"; $("nav-panel").href = "entrar.html"; return; }
@@ -167,6 +170,10 @@
       pintarCuenta(); pintarPrecios();
       var pago = new URLSearchParams(location.search).get("pago");
       if (pago) volverDePago(pago);
+      else if (elegido) {
+        history.replaceState(null, "", location.pathname); // al recargar no se vuelve a abrir
+        if (!document.querySelector('[data-elegir="' + elegido + '"]').disabled) abrirPlan(elegido);
+      }
     }).catch(function () {});
     if (STRIPE) {
       document.querySelectorAll("#m-pago .tarjeta-falsa").forEach(function (x) { x.remove(); });

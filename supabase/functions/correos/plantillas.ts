@@ -1,23 +1,24 @@
 // CheapQR — textos de los correos automáticos, en español e inglés.
 export type Tipo = "bienvenida" | "enciende" | "prueba_fin" | "prueba_vencio" | "recupera" | "gracias" | "empezada" | "sin_empezar" | "novedad" | "cobro_pronto"
-  | "gracias_normal" | "gracias_plus" | "gracias_cobro" | "gracias_festivo" | "gracias_fiesta";
+  | "gracias_normal" | "gracias_plus" | "gracias_cobro" | "gracias_festivo" | "gracias_fiesta" | "siete_planes" | "siete_business";
 export type Idioma = "es" | "en";
-type Texto = { asunto: string; previo: string; titulo: string; parrafos: string[]; pasos?: string[]; incluye?: string[]; boton: string; ruta: string; pie?: string;
+type Texto = { asunto: string; previo: string; titulo: string; parrafos: string[]; pasos?: string[]; incluye?: string[]; gratis?: string;
+  tarjetas?: { nombre: string; precio: string; otros: string; incluye: string[]; boton: string; ruta: string; fuerte?: boolean }[]; boton: string; ruta: string; pie?: string;
   fotos?: { cid: string; ruta: string; alt: string }[]; secciones?: { titulo: string; texto: string; boton: string; ruta: string; color: string }[] };
 
 export const SITIO = "https://cheapqr.online/";
 export const SOPORTE = "customservice@cheapqr.online";
 /** Estos llevan enlace de baja y dirección postal, y no salen a quien se dio de baja. */
-export const PROMO: Tipo[] = ["enciende", "prueba_fin", "prueba_vencio", "recupera", "empezada", "sin_empezar", "novedad"];
+export const PROMO: Tipo[] = ["enciende", "prueba_fin", "prueba_vencio", "recupera", "empezada", "sin_empezar", "novedad", "siete_planes", "siete_business"];
 export const TIPOS: Tipo[] = ["bienvenida", ...PROMO, "cobro_pronto", "gracias_normal", "gracias_plus", "gracias_cobro", "gracias_festivo", "gracias_fiesta"];
 
 /** Lo que el cliente tiene contratado, leído de la base de datos al momento de enviar (correos_datos). */
-export type Plan = { plan: "normal" | "plus"; periodo: "mes" | "trimestre" | "anual"; extras: number; total: number; prueba: boolean; hasta: string };
+export type Plan = { gratis?: boolean; plan?: "normal" | "plus"; periodo: "mes" | "trimestre" | "anual"; extras: number; total: number; prueba: boolean; hasta: string };
 const NOMBRE = { normal: { es: "plan Normal", en: "Normal plan" }, plus: { es: "Business Plan", en: "Business Plan" } };
 const CADA = { mes: { es: "al mes", en: "a month" }, trimestre: { es: "cada 3 meses", en: "every 3 months" }, anual: { es: "al año", en: "a year" } };
 /** Frase con el precio y la fecha reales. Sin datos no se inventa nada. */
 function cuenta(tipo: Tipo, i: Idioma, p?: Plan | null): string {
-  if (!p || (tipo !== "cobro_pronto" && tipo !== "gracias_" + p.plan)) return "";
+  if (!p?.plan || (tipo !== "cobro_pronto" && tipo !== "gracias_" + p.plan)) return "";
   const es = i === "es", precio = "$" + (p.total % 1 ? p.total.toFixed(2) : p.total) + " " + CADA[p.periodo][i];
   const dia = new Date(p.hasta).toLocaleDateString(es ? "es-US" : "en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Los_Angeles" });
   const mas = p.extras ? (es ? `, con ${p.extras} QR extra` : `, with ${p.extras} extra QR code${p.extras > 1 ? "s" : ""}`) : "";
@@ -161,6 +162,27 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       fotos: [{"cid": "qr-regalo-es", "ruta": "festivos.html", "alt": "Regalo de Navidad que se abre al escanear"}, {"cid": "qr-santa-es", "ruta": "festivos.html", "alt": "Carta de Santa"}, {"cid": "qr-invitacion-es", "ruta": "fiestas.html", "alt": "Invitación de boda"}],
       secciones: [{"titulo": "Festivos", "texto": "Al escanearlo se abre un regalo con tu mensaje, tus fotos y música. Hay para Navidad, carta de Santa, Año Nuevo, San Valentín, Día de la Madre y Día del Padre. También puedes usar uno para agradecer a tus clientes esta temporada.", "boton": "Ver los QR festivos", "ruta": "festivos.html", "color": "#b3202c"}, {"titulo": "Fiestas", "texto": "Una invitación completa en un código para bodas, bautizos y cumpleaños. Tus invitados ven la fecha y el lugar, y te confirman si van.", "boton": "Ver las invitaciones", "ruta": "fiestas.html", "color": "#0f7a68"}],
     },
+    siete_planes: {
+      asunto: "¿Qué plan de CheapQR te conviene?",
+      previo: "1 QR por $9 al mes o 3 QR por $19 al mes.",
+      titulo: "Elige el plan para tu negocio",
+      parrafos: ["Hace una semana creaste tu cuenta en CheapQR. Estos son los dos planes y lo que incluye cada uno:"],
+      tarjetas: [{"nombre":"Normal","precio":"$9 al mes","otros":"o $20 cada 3 meses, o $60 al año","incluye":["1 QR: Negocio, Reseñas de Google o un enlace","Hasta 12 fotos de tus trabajos","Llamada, WhatsApp, mensajes, redes, mapa y horario","QR con tus colores y tu logo"],"boton":"Elegir Normal","ruta":"planes.html?periodo=mes&elegir=normal"},{"nombre":"Business Plan","precio":"$19 al mes","otros":"o $45 cada 3 meses, o $150 al año","incluye":["3 QR: Negocio, Cobrar y Reseñas de Google","Pagos y propinas con tarjeta, directo a tu cuenta de Stripe","Hasta 30 fotos de tus trabajos","Tu página sin el texto «Página creada con CheapQR»","Escaneos por día de los últimos 30 días","Todo lo del plan Normal"],"boton":"Elegir Business Plan","ruta":"planes.html?periodo=mes&elegir=plus","fuerte":true}],
+      gratis: "Todavía tienes tus 3 días gratis: hoy pagas $0 y, si cancelas antes de que terminen, no se te cobra nada.",
+      boton: "Ver los planes",
+      ruta: "planes.html",
+      pie: "¿Tienes una duda? Responde a este correo y te ayudamos.",
+    },
+    siete_business: {
+      asunto: "3 QR para tu negocio por $19 al mes",
+      previo: "Tu página, tus cobros y tus reseñas en el Business Plan.",
+      titulo: "Conoce el Business Plan",
+      parrafos: ["Gracias por ser cliente de CheapQR. Con el Business Plan tienes tres QR para tu negocio: uno abre tu página, otro recibe pagos y propinas, y otro lleva a tus reseñas de Google."],
+      tarjetas: [{"nombre":"Business Plan","precio":"$19 al mes","otros":"o $45 cada 3 meses, o $150 al año","incluye":["3 QR: Negocio, Cobrar y Reseñas de Google","Pagos y propinas con tarjeta, directo a tu cuenta de Stripe","Hasta 30 fotos de tus trabajos","Tu página sin el texto «Página creada con CheapQR»","Escaneos por día de los últimos 30 días","Todo lo del plan Normal"],"boton":"Elegir Business Plan","ruta":"planes.html?periodo=mes&elegir=plus","fuerte":true}],
+      boton: "Elegir Business Plan",
+      ruta: "planes.html?periodo=mes&elegir=plus",
+      pie: "Si tienes el plan Normal, te descontamos lo que no usaste y el Business Plan empieza ese mismo día. Si pagas el QR de Cobrar aparte, puedes cancelar ese pago, porque va incluido. Los QR de Festivos y Fiestas se pagan aparte.",
+    },
   },
   en: {
     bienvenida: {
@@ -294,6 +316,27 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       fotos: [{"cid": "qr-regalo", "ruta": "festivos.html", "alt": "Christmas gift that opens when scanned"}, {"cid": "qr-santa", "ruta": "festivos.html", "alt": "Letter from Santa"}, {"cid": "qr-invitacion", "ruta": "fiestas.html", "alt": "Wedding invitation"}],
       secciones: [{"titulo": "Holidays", "texto": "They scan it and a gift opens with your message, your photos and music. There are scenes for Christmas, a letter from Santa, New Year, Valentine's Day, Mother's Day and Father's Day. You can also use one to thank your customers this season.", "boton": "See the holiday QR codes", "ruta": "festivos.html", "color": "#b3202c"}, {"titulo": "Parties", "texto": "A full invitation in one code for weddings, baptisms and birthdays. Your guests see the date and the place, get directions and tell you if they're coming.", "boton": "See the invitations", "ruta": "fiestas.html", "color": "#0f7a68"}],
     },
+    siete_planes: {
+      asunto: "Which CheapQR plan is right for you?",
+      previo: "1 QR code for $9 a month or 3 for $19 a month.",
+      titulo: "Choose the plan for your business",
+      parrafos: ["You created your CheapQR account a week ago. These are the two plans and what each one includes:"],
+      tarjetas: [{"nombre":"Normal","precio":"$9 a month","otros":"or $20 every 3 months, or $60 a year","incluye":["1 QR code: Business, Google reviews or a link","Up to 12 photos of your work","Calls, WhatsApp, texts, social media, map and hours","A QR code with your colors and logo"],"boton":"Choose Normal","ruta":"planes.html?periodo=mes&elegir=normal"},{"nombre":"Business Plan","precio":"$19 a month","otros":"or $45 every 3 months, or $150 a year","incluye":["3 QR codes: Business, Get paid and Google reviews","Card payments and tips, straight to your Stripe account","Up to 30 photos of your work","Your page without the “Page created with CheapQR” text","Scans per day for the last 30 days","Everything in the Normal plan"],"boton":"Choose Business Plan","ruta":"planes.html?periodo=mes&elegir=plus","fuerte":true}],
+      gratis: "You still have your 3 free days: you pay $0 today, and if you cancel before they end, you won't be charged.",
+      boton: "See the plans",
+      ruta: "planes.html",
+      pie: "Have a question? Reply to this email and we'll help.",
+    },
+    siete_business: {
+      asunto: "3 QR codes for your business for $19 a month",
+      previo: "Your page, your payments and your reviews in the Business Plan.",
+      titulo: "Meet the Business Plan",
+      parrafos: ["Thank you for being a CheapQR customer. The Business Plan gives you three QR codes for your business: one opens your page, one takes payments and tips, and one leads to your Google reviews."],
+      tarjetas: [{"nombre":"Business Plan","precio":"$19 a month","otros":"or $45 every 3 months, or $150 a year","incluye":["3 QR codes: Business, Get paid and Google reviews","Card payments and tips, straight to your Stripe account","Up to 30 photos of your work","Your page without the “Page created with CheapQR” text","Scans per day for the last 30 days","Everything in the Normal plan"],"boton":"Choose Business Plan","ruta":"planes.html?periodo=mes&elegir=plus","fuerte":true}],
+      boton: "Choose Business Plan",
+      ruta: "planes.html?periodo=mes&elegir=plus",
+      pie: "If you have the Normal plan, we credit what you haven't used and the Business Plan starts that same day. If you pay for the Get paid QR code separately, you can cancel that payment, because it's included. Holiday and Party QR codes are paid for separately.",
+    },
   },
 };
 
@@ -308,7 +351,7 @@ export function nombreSeguro(n?: string | null): string {
 export function armar(tipo: Tipo, idioma: Idioma, d: { nombre?: string | null; baja?: string; direccion?: string | null; plan?: Plan | null }) {
   const t = T[idioma][tipo], es = idioma === "es", promo = PROMO.includes(tipo);
   const n = nombreSeguro(d.nombre), saludo = (es ? "Hola" : "Hi") + (n ? " " + n : "") + ",";
-  const url = SITIO + t.ruta, precio = cuenta(tipo, idioma, d.plan);
+  const url = SITIO + t.ruta, precio = cuenta(tipo, idioma, d.plan) || (d.plan?.gratis && t.gratis) || "";
   const P = (x: string) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.55;color:#3c3a4a">${esc(x)}</p>`;
   const cuerpoSecciones = (x: Texto) =>
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 22px"><tr>${(x.fotos ?? []).map((g) => `<td width="33%"><a href="${SITIO + g.ruta}"><img src="cid:${g.cid}" width="160" alt="${esc(g.alt)}" style="display:block;width:100%;height:auto;border:0"></a></td>`).join("")}</tr></table>` +
@@ -316,6 +359,13 @@ export function armar(tipo: Tipo, idioma: Idioma, d: { nombre?: string | null; b
 <p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#3c3a4a">${esc(z.texto)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 8px"><tr><td style="background:${z.color};border-radius:10px"><a href="${SITIO + z.ruta}" style="display:inline-block;padding:14px 24px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${esc(z.boton)}</a></td></tr></table>
 <p style="margin:0 0 24px;font-size:14px"><a href="${SITIO + z.ruta}" style="color:${z.color}">${(SITIO + z.ruta).replace("https://", "")}</a></p>`).join("\n");
+  const cuerpoTarjetas = (x: Texto) => x.tarjetas!.map((z) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;border:${z.fuerte ? "2px solid #5b3df5" : "1px solid #dcd9ea"};border-radius:12px"><tr><td style="padding:20px 20px 22px">
+<p style="margin:0 0 2px;font-size:18px;font-weight:700;color:#16142a">${esc(z.nombre)}</p>
+<p style="margin:0;font-size:26px;font-weight:700;color:#16142a">${esc(z.precio)}</p>
+<p style="margin:2px 0 12px;font-size:14px;color:#625f73">${esc(z.otros)}</p>
+<ul style="margin:0 0 18px;padding-left:20px;font-size:15px;line-height:1.65;color:#3c3a4a">${z.incluye.map((y) => `<li>${esc(y)}</li>`).join("")}</ul>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${z.fuerte ? "#5b3df5" : "#16142a"};border-radius:10px"><a href="${esc(SITIO + z.ruta)}" style="display:inline-block;padding:13px 22px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${esc(z.boton)}</a></td></tr></table>
+</td></tr></table>`).join("\n");
   const bajaTxt = es ? "Dejar de recibir estos correos" : "Unsubscribe from these emails";
   const motivo = es ? "Recibes este correo porque creaste una cuenta en CheapQR." : "You're getting this email because you created a CheapQR account.";
   const html = `<!DOCTYPE html>
@@ -328,14 +378,14 @@ export function armar(tipo: Tipo, idioma: Idioma, d: { nombre?: string | null; b
 <tr><td style="padding:24px 28px 30px">
 <h1 style="margin:0 0 18px;font-size:25px;line-height:1.25;color:#16142a">${esc(t.titulo)}</h1>
 ${P(saludo)}${t.parrafos.map(P).join("")}${t.pasos ? `<ol style="margin:0 0 20px;padding-left:22px;font-size:16px;line-height:1.7;color:#3c3a4a">${t.pasos.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}${t.incluye ? `<ul style="margin:0 0 20px;padding-left:22px;font-size:16px;line-height:1.7;color:#3c3a4a">${t.incluye.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${precio ? P(precio) : ""}
-${t.secciones ? cuerpoSecciones(t) : `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px"><tr><td style="background:#5b3df5;border-radius:10px"><a href="${url}" style="display:inline-block;padding:14px 24px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${esc(t.boton)}</a></td></tr></table>`}
+${t.tarjetas ? cuerpoTarjetas(t) : t.secciones ? cuerpoSecciones(t) : `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px"><tr><td style="background:#5b3df5;border-radius:10px"><a href="${url}" style="display:inline-block;padding:14px 24px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none">${esc(t.boton)}</a></td></tr></table>`}
 ${t.pie ? `<p style="margin:0;font-size:14px;line-height:1.5;color:#625f73">${esc(t.pie)}</p>` : ""}
 </td></tr></table>
 <p style="max-width:540px;margin:18px auto 0;font-size:12px;line-height:1.6;color:#6b6880">${motivo}<br>CheapQR · <a href="mailto:${SOPORTE}" style="color:#6b6880">${SOPORTE}</a>${promo && d.direccion ? `<br>${esc(d.direccion)}` : ""}${promo && d.baja ? `<br><a href="${esc(d.baja)}" style="color:#6b6880">${bajaTxt}</a>` : ""}</p>
 </td></tr></table></body></html>`;
   const texto = [t.titulo, "", saludo, "", ...t.parrafos.flatMap((x) => [x, ""]), ...(t.pasos ?? []).map((x, i) => `${i + 1}. ${x}`), ...(t.pasos ? [""] : []),
     ...(t.incluye ?? []).map((x) => `- ${x}`), ...(t.incluye ? [""] : []), ...(precio ? [precio, ""] : []),
-    ...(t.secciones ? t.secciones.flatMap((z) => [z.titulo, z.texto, `${z.boton}: ${SITIO + z.ruta}`, ""]) : [`${t.boton}: ${url}`, ""]), ...(t.pie ? [t.pie, ""] : []), "--", motivo, `CheapQR · ${SOPORTE}`,
+    ...(t.tarjetas ? t.tarjetas.flatMap((z) => [`${z.nombre}: ${z.precio} (${z.otros})`, ...z.incluye.map((y) => `- ${y}`), `${z.boton}: ${SITIO + z.ruta}`, ""]) : t.secciones ? t.secciones.flatMap((z) => [z.titulo, z.texto, `${z.boton}: ${SITIO + z.ruta}`, ""]) : [`${t.boton}: ${url}`, ""]), ...(t.pie ? [t.pie, ""] : []), "--", motivo, `CheapQR · ${SOPORTE}`,
     ...(promo && d.direccion ? [d.direccion] : []), ...(promo && d.baja ? [`${bajaTxt}: ${d.baja}`] : [])].join("\n");
   return { asunto: t.asunto, html, texto, fotos: (t.fotos ?? []).map((g) => g.cid) };
 }

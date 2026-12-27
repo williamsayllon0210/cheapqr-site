@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
       let fallo: string | null = null;
       try {
         // Precio, periodo y fecha de su plan, para decir justo lo que contrató.
-        if (/^(gracias_(normal|plus)|cobro_pronto)$/.test(f.tipo)) {
+        if (/^(gracias_(normal|plus)|cobro_pronto|siete_planes)$/.test(f.tipo)) {
           const p = await admin.rpc("correos_datos", { p_id: f.id });
           if (p.error) console.error("datos", f.id, p.error.message); else f.plan = p.data as Plan | null;
         }
