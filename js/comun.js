@@ -74,7 +74,7 @@
       color: colorHex(p.color, "#5b3df5"), logo: ruta(p.logo), portada: ruta(p.portada),
       idioma: p.idioma === "en" || p.idioma === "es" ? p.idioma : "",
       contacto: {
-        telefono: telefono(c.telefono), whatsapp: telefono(c.whatsapp),
+        telefono: telefono(c.telefono), whatsapp: telefono(c.whatsapp), mensajes: c.mensajes === true,
         email: /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(texto(c.email, 120)) ? texto(c.email, 120) : "",
         direccion: texto(c.direccion, 200), horario: texto(c.horario, 300),
         mapa: urlSegura(c.mapa), web: urlSegura(c.web), resenas: urlSegura(c.resenas)

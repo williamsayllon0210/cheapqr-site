@@ -468,8 +468,8 @@
 
     /* Inicio */
     "CheapQR — Tu negocio entero en un código QR": "CheapQR — QR Code for Your Business Page | Editable, Free Trial",
-    "Crea un código QR que abre la página de tu negocio: fotos de tus trabajos, mensaje directo a tu número, WhatsApp, redes sociales, horario y ubicación. Lo editas cuando quieras. Prueba gratis 3 días.":
-      "Create a QR code that opens your business page: photos of your work, direct text messages, WhatsApp, social media, hours and location. Edit it anytime. Free 3-day trial.",
+    "Crea un código QR que abre la página de tu negocio: fotos de tus trabajos, botón para llamarte directo, WhatsApp, redes sociales, horario y ubicación. Lo editas cuando quieras. Prueba gratis 3 días.":
+      "Create a QR code that opens your business page: photos of your work, a one-tap call button, WhatsApp, social media, hours and location. Edit it anytime. Free 3-day trial.",
     "Fotos, redes sociales, contacto y ubicación en un solo QR que puedes editar siempre. Prueba gratis 3 días.":
       "Photos, social media, contact info and location in one QR code you can always edit. Free 3-day trial.",
     "Cómo funciona": "How it works", "Precio": "Pricing", "Crear mi QR": "Create my QR",
@@ -501,8 +501,8 @@
     "Todas tus redes": "All your social media",
     "Instagram, Facebook, TikTok, YouTube, X, LinkedIn y más, cada una con su botón.": "Instagram, Facebook, TikTok, YouTube, X, LinkedIn and more, each with its own button.",
     "Contacto en un toque": "One-tap contact",
-    "Botones para enviarte un mensaje, escribirte por WhatsApp o correo, y guardar tu contacto en el teléfono.":
-      "Buttons to text you, message you on WhatsApp or email, and save your contact to their phone.",
+    "Botones para llamarte, escribirte por WhatsApp, mensaje o correo, y guardar tu contacto en el teléfono.":
+      "Buttons to call you, message you on WhatsApp, text or email, and save your contact to their phone.",
     "Tu dirección y horario, con un botón que abre el mapa directamente.": "Your address and hours, with a button that opens the map directly.",
     "Edítalo cuando quieras": "Edit it anytime",
     "¿Nuevo horario, nuevas fotos, otra red social? Cámbialo y el mismo QR impreso muestra lo nuevo.":
@@ -517,7 +517,7 @@
     "PAGO ÚNICO": "ONE-TIME PAYMENT", "USD por QR": "USD per QR code", "Impuestos incluidos": "Taxes included",
     "Página completa de tu negocio": "A complete page for your business",
     "Galería de hasta 12 fotos de tus trabajos": "Gallery of up to 12 photos of your work",
-    "Mensaje directo, WhatsApp, redes, mapa y horario": "Direct text messages, WhatsApp, social media, map and hours",
+    "Llamada, WhatsApp, mensajes, redes, mapa y horario": "Calls, WhatsApp, texts, social media, map and hours",
     "Cambios ilimitados, para siempre": "Unlimited changes, forever",
     "QR con tus colores y tu logo, en PNG y SVG": "QR code with your colors and logo, in PNG and SVG",
     "Contador de escaneos": "Scan counter",
@@ -563,8 +563,8 @@
     "Nombre del negocio *": "Business name *", "Frase corta": "Tagline", "Sobre tu negocio": "About your business",
     "Color de tu página": "Your page color",
     "Idioma de tu página": "Your page language",
-    "Los botones y títulos de tu página (Mensaje, Síguenos…) se mostrarán en este idioma. Tus propios textos se muestran tal como los escribas.":
-      "Your page's buttons and headings (Message, Follow us…) will show in this language. Your own text appears exactly as you write it.",
+    "Los botones y títulos de tu página (Llamar, Síguenos…) se mostrarán en este idioma. Tus propios textos se muestran tal como los escribas.":
+      "Your page's buttons and headings (Call, Follow us…) will show in this language. Your own text appears exactly as you write it.",
     "Contacto": "Contact", "Rellena solo lo que quieras mostrar. Los campos vacíos no aparecen.": "Fill in only what you want to show. Empty fields won't appear.",
     "Con el código de país (+1 en EE. UU.).": "Include the country code (+1 in the US).",
     "Teléfono": "Phone", "Página web": "Website", "Dirección": "Address",
@@ -750,14 +750,14 @@
     "Incluye estos 3 QR": "Includes these 3 QR codes",
     "Reseñas de Google o enlace": "Google reviews or link",
     "Abre tus reseñas, tu menú, tu web…": "Opens your reviews, your menu, your website…",
-    "El botón «Mensaje» escribe a este número. Pon un celular que reciba mensajes.": "The “Message” button texts this number. Use a cell phone that receives texts.",
+    "Quiero recibir también mensajes directos a este número": "I also want to receive text messages at this number", "Añade el botón «Mensaje» junto a «Llamar». Tiene que ser un celular.": "Adds the “Message” button next to “Call”. It has to be a cell phone.",
     "CheapQR permite crear códigos QR que abren la página de tu negocio, un enlace, una página para cobrar, un mensaje festivo o una invitación. Puedes editar lo que abre tu QR en cualquier momento desde tu cuenta.": "CheapQR lets you create QR codes that open your business page, a link, a payment page, a holiday message or an invitation. You can edit what your QR code opens at any time from your account.",
     "Incluido en tu Business Plan": "Included in your Business Plan", "Este QR va incluido en tu Business Plan. Enciéndelo cuando quieras.": "This QR code is included in your Business Plan. Turn it on whenever you like.",
     "El Business Plan incluye este QR, el de tu negocio y el de tus reseñas por $19 al mes.": "The Business Plan includes this QR code, your business page and your reviews for $19 a month.",
     "Página completa de tu negocio": "A complete page for your business",
     "Hasta 12 fotos de tus trabajos": "Up to 12 photos of your work",
     "Hasta 30 fotos de tus trabajos": "Up to 30 photos of your work",
-    "Mensaje directo, WhatsApp, redes, mapa y horario": "Direct text messages, WhatsApp, social media, map and hours",
+    "Llamada, WhatsApp, mensajes, redes, mapa y horario": "Calls, WhatsApp, texts, social media, map and hours",
     "Escaneos totales y de los últimos 7 días": "Total scans and scans from the last 7 days",
     "MÁS COMPLETO": "MOST COMPLETE",
     "Tu página, tus cobros y tus reseñas, todo junto.": "Your page, your payments and your reviews, all together.",

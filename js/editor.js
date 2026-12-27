@@ -28,6 +28,7 @@
     var p = JSON.parse(JSON.stringify(qr.pagina));
     if (p.tipo) return p; // Festivos y Fiestas: el formulario ya escribió los cambios
     document.querySelectorAll("[data-k]").forEach(function (el) { ponerK(p, el.dataset.k, el.value); });
+    if (p.contacto) p.contacto.mensajes = $("f-sms").checked;
     p.enlaces = [];
     document.querySelectorAll("#enlaces .enl-fila").forEach(function (f) {
       var t = f.querySelector("[data-e=texto]").value.trim(), u = f.querySelector("[data-e=url]").value.trim();
@@ -361,6 +362,7 @@
     else if (esLink()) pintarLink();
     titulo();
     document.querySelectorAll("[data-k]").forEach(function (el) { el.value = leerK(qr.pagina, el.dataset.k); });
+    $("f-sms").checked = !!(qr.pagina.contacto && qr.pagina.contacto.mensajes);
     pintarColores(); pintarZona("logo"); pintarZona("portada"); pintarGaleria(); pintarEncabezado();
     $("enlaces").innerHTML = ""; qr.pagina.enlaces.forEach(function (e) { filaEnlace(e.texto, e.url); });
     pintarEstado(); pintarDiseno();

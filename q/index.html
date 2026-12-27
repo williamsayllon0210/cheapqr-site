@@ -22,6 +22,7 @@ a{color:inherit}
 h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 .eslogan{color:var(--mu);margin:0 0 4px;font-size:16px}
 .acciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;padding:18px 20px 4px}
+.acciones:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}
 .acc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;background:var(--card);border-radius:16px;text-decoration:none;font-size:13px;font-weight:600;border:1px solid var(--ln);transition:transform .15s}
 .acc:active{transform:scale(.97)}
 .acc span.i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
@@ -65,8 +66,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 <body>
 <div id="app" class="estado"><div class="spin" aria-label="Cargando"></div></div>
 
-<script src="../lib/supabase.js?v=20270116"></script>
-<script src="../js/config.js?v=20270116"></script>
+<script src="../lib/supabase.js?v=20270117"></script>
+<script src="../js/config.js?v=20270117"></script>
 <script>
 (function () {
   "use strict";
@@ -157,7 +158,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 
   /** Festivos y Fiestas: su presentación vive aparte y solo se carga cuando hace falta. */
   function especial(q) {
-    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270116";
+    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270117";
     T = TX[lg]; document.documentElement.lang = lg;
     function hoja(u) { return new Promise(function (si) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = si; document.head.appendChild(l); }); }
     hoja("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap");
@@ -179,7 +180,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   }
   /** QR para cobrar: el cliente elige cuánto y paga en la página segura de Stripe, directo al negocio. */
   function cobro(q) {
-    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270116", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
+    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270117", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
     T = TX[lg]; document.documentElement.lang = lg;
     var DICHO = en ? { precio: "The price has just changed. Reload the page and try again.", ritmo: "Too many attempts. Please wait a minute.", no_cobra: "This business can't take payments right now.", x: "Couldn't open the payment. Nothing was charged; try again in a moment." }
       : { precio: "El precio acaba de cambiar. Recarga la página e inténtalo de nuevo.", ritmo: "Demasiados intentos. Espera un minuto.", no_cobra: "Este negocio no puede cobrar en este momento.", x: "No pudimos abrir el pago. No se cobró nada; inténtalo en un momento." };
@@ -232,7 +233,9 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
     var md = document.createElement("meta"); md.name = "description"; md.content = p.eslogan || String(p.descripcion || "").slice(0, 150); document.head.appendChild(md);
 
     var acc = [];
-    if (tel) acc.push(["sms:" + tel, T.mensaje, "sms"]);
+    if (tel) acc.push(["tel:" + tel, T.llamar, "tel"]);
+    // Opcional: el negocio también quiere recibir mensajes de texto en ese número.
+    if (tel && c.mensajes === true) acc.push(["sms:" + tel, T.mensaje, "sms"]);
     if (wa) acc.push(["https://wa.me/" + wa, "WhatsApp", "wa"]);
     if (email) acc.push(["mailto:" + email, T.correo, "mail"]);
     if (mapa) acc.push([mapa, T.llegar, "pin"]);
