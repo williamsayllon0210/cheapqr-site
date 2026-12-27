@@ -636,8 +636,9 @@
     "Así se verá en el celular": "How it will look on a phone", "Actualizar": "Refresh", "Vista previa de la página": "Page preview",
     "Activar tu QR": "Activate your QR code", "pago único": "one-time payment", "Tarjeta de prueba": "Test card",
     "Simular pago": "Simulate payment", "Ahora no": "Not now", "¡Tu QR está activo!": "Your QR code is active!",
-    "Ya puedes descargarlo e imprimirlo. Todo lo que cambies en tu página se verá al escanearlo.":
-      "You can now download and print it. Everything you change on your page will show when it's scanned.",
+    "Cerrar": "Close",
+    "Ya puedes descargarlo, imprimirlo y compartirlo como enlace. Todo lo que cambies en tu página se verá al escanearlo.":
+      "You can now download it, print it and share it as a link. Everything you change on your page will show when it's scanned.",
     "Descargar mi QR": "Download my QR", "Otro color": "Other color", "Elegir otro color": "Choose another color",
     "Ej.: Barbería El Clásico": "E.g.: Classic Cuts Barbershop", "Ej.: Cortes clásicos y modernos desde 2010": "E.g.: Classic and modern cuts since 2010",
     "Cuenta qué haces, qué te hace especial, qué servicios ofreces…": "Tell people what you do, what makes you special, what services you offer…",
@@ -826,7 +827,7 @@
     "Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro para encender este.": "You're using all the QR codes in your plan. Add an extra one or turn another off to turn this one on.",
     "Tu prueba gratis incluye 1 QR. Elige un plan para encender más.": "Your free trial includes 1 QR code. Choose a plan to turn on more.",
     "Elige un plan para que tu QR funcione al escanearlo.": "Choose a plan so your QR code works when scanned.",
-    "Primero enciende tu QR (prueba gratis o plan) para descargarlo.": "Turn on your QR code first (free trial or plan) to download it.",
+    "Primero enciende tu QR (prueba gratis o plan) para descargarlo y compartirlo.": "Turn on your QR code first (free trial or plan) to download and share it.",
     "Ya usaste tu prueba gratis. Elige un plan para seguir.": "You've already used your free trial. Choose a plan to continue.",
     "Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro.": "You're using all the QR codes in your plan. Add an extra one or turn another off.",
     "Primero elige un plan.": "Choose a plan first.",

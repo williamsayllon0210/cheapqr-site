@@ -166,12 +166,12 @@
   /** Se envía solo el enlace, sin texto: la tarjeta ya dice qué es y así no se repite. */
   function datosEnvio() { var p = qr.pagina; return window.ENVIO[p.tipo === "fiesta" ? p.evento : p.escena][p.idioma === "en" ? "en" : "es"]; }
   /** Enlace para mensajes: abre lo mismo que el QR, se entiende al leerlo y llega como la imagen de un QR con su botón. */
-  function urlEnvio() { if (qr.pagina.tipo === "cobro") return qr.url; return qr.url.replace("/q/?id=", "/" + datosEnvio()[0] + "/?"); }
+  function urlEnvio() { if (!qr.pagina.tipo || qr.pagina.tipo === "cobro") return qr.url; return qr.url.replace("/q/?id=", "/" + datosEnvio()[0] + "/?"); }
   /** Compartir sin escanear: quien recibe el enlace lo toca y se abre lo mismo que con el QR. */
   function envio() {
     return '<button class="btn btn-p btn-block" type="button" data-enviar><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="5.500" r="2.500"/><circle cx="18" cy="18.500" r="2.500"/><path d="M8.300 10.800l7.400-4M8.300 13.200l7.400 4"/></svg> Compartir</button>';
   }
-  function pintarEnvio() { if (qr.pagina.tipo) $("compartir").innerHTML = envio(); }
+  function pintarEnvio() { $("compartir").innerHTML = envio(); }
   function copiarEnlace(u, dicho) {
     (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { V.aviso(dicho, "ok"); })
       .catch(function () { V.aviso(u); });
@@ -193,8 +193,9 @@
   }
 
   function pintarEstado() {
+    pintarEnvio();
     var e = $("estado"), c = cuenta || {}, libres = (c.capacidad || 0) - (c.usados || 0), h;
-    if (qr.pagina.tipo) { e.innerHTML = estadoEspecial(); pintarEnvio(); return; }
+    if (qr.pagina.tipo) { e.innerHTML = estadoEspecial(); return; }
     if (vivo()) {
       h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-ok">● Activo</span></div>' +
         '<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>' +
@@ -410,7 +411,7 @@
     return "qr-" + (n || "negocio") + "." + ext;
   }
   function avisarPago() {
-    V.aviso(!qr.pagina.tipo ? "Primero enciende tu QR (prueba gratis o plan) para descargarlo." :
+    V.aviso(!qr.pagina.tipo ? "Primero enciende tu QR (prueba gratis o plan) para descargarlo y compartirlo." :
       V.pagado(qr, cuenta) ? "Primero enciende tu QR para descargarlo y compartirlo." : "Primero paga tu QR para descargarlo y compartirlo.", "bad");
     $("estado").scrollIntoView({ behavior: "smooth", block: "center" });
   }
@@ -506,7 +507,7 @@
         qr.estado = r.qr.estado; qr.pago = r.qr.pago; qr.escaneos = r.qr.escaneos;
         pintarEstado(); dibujarQR(); refrescarVista();
         if (estado !== "ok" && estado !== "prueba") return;
-        if (vivo()) { $("mp-form").classList.add("hidden"); $("mp-envio").innerHTML = qr.pagina.tipo ? envio() : ""; $("mp-hecho").classList.remove("hidden"); V.abrir("m-pago"); return; }
+        if (vivo()) { $("mp-form").classList.add("hidden"); $("mp-envio").innerHTML = envio(); $("mp-hecho").classList.remove("hidden"); V.abrir("m-pago"); return; }
         if (++intentos < 6) setTimeout(mirar, 2500);
         else V.aviso("Tu pago se está procesando. Recarga la página en un minuto.", "ok");
       }).catch(function (e) { V.aviso(e.message, "bad"); });
@@ -594,7 +595,7 @@
     });
     window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
     document.addEventListener("click", enviar);
-    $("mp-dl").addEventListener("click", function () { descargar("png"); });
+    document.querySelectorAll("#mp-hecho [data-dl]").forEach(function (b) { b.addEventListener("click", function () { descargar(b.dataset.dl); }); });
     if (!INV) document.querySelector("[data-salir]").addEventListener("click", function () { guardar(); }, true);
   }
 

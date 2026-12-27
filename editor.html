@@ -210,7 +210,7 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
           <button class="btn btn-s btn-sm" type="button" id="dl-svg">Descargar SVG</button>
         </div>
         <p class="ayuda" style="text-align:center">PNG para redes y WhatsApp · SVG para imprenta</p>
-        <div id="compartir" class="hidden" data-especial></div>
+        <div id="compartir"></div>
       </div>
 
       <div class="vista-movil card">
@@ -241,9 +241,14 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
     <div id="mp-hecho" class="exito hidden">
       <div class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></div>
       <h3>¡Tu QR ya funciona!</h3>
-      <p style="color:var(--mu)">Ya puedes descargarlo e imprimirlo. Todo lo que cambies en tu página se verá al escanearlo.</p>
-      <button class="btn btn-p btn-lg btn-block" type="button" id="mp-dl" data-cerrar>Descargar mi QR</button>
+      <p style="color:var(--mu)">Ya puedes descargarlo, imprimirlo y compartirlo como enlace. Todo lo que cambies en tu página se verá al escanearlo.</p>
+      <div class="descargas">
+        <button class="btn btn-s" type="button" data-dl="png">Descargar PNG</button>
+        <button class="btn btn-s" type="button" data-dl="svg">Descargar SVG</button>
+      </div>
+      <p class="ayuda">PNG para redes y WhatsApp · SVG para imprenta</p>
       <div id="mp-envio"></div>
+      <button class="btn btn-g btn-block" type="button" data-cerrar style="margin-top:6px">Cerrar</button>
     </div>
   </div>
 </div>
