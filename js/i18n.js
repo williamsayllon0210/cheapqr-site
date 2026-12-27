@@ -745,7 +745,7 @@
     "1 QR incluido": "1 QR code included",
     "3 QR incluidos": "3 QR codes included", "3 QR: Negocio, Cobrar y Reseñas de Google": "3 QR codes: Business, Get paid and Google reviews",
     "Negocio, Cobrar y Reseñas": "Business, Get paid and Reviews",
-    "1 QR: Negocio, Reseñas o un enlace": "1 QR code: Business, Reviews or a link",
+    "1 QR, el que tú elijas": "1 QR code of your choice",
     "Una página con los datos de tu negocio, que se abre al escanear": "A page with your business details that opens when scanned",
     "Incluye estos 3 QR": "Includes these 3 QR codes",
     "Reseñas de Google o enlace": "Google reviews or link",
