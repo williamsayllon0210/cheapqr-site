@@ -72,13 +72,13 @@ document.addEventListener("DOMContentLoaded", function () {
   if (modo !== "nueva") VQR.api("yo").then(function (yo) { if (yo.sesion) location.replace(volver); }).catch(function () {});
 
   function hayBorrador() { try { return !!localStorage.getItem("cheapqr-borrador"); } catch (e) { return false; } }
-  var nuevo = volver === "editor.html?nuevo=1"; // viene de armar su QR sin cuenta
+  var nuevo = /^editor\.html\?nuevo=/.test(volver); // viene de armar su QR sin cuenta
   function poner(m) {
     modo = m;
     document.querySelectorAll(".tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.modo === m ? "true" : "false"); });
     var reg = m === "registro", olv = m === "olvido", nueva = m === "nueva";
     $("titulo").textContent = reg ? "Crea tu cuenta gratis" : olv ? "Recupera tu contraseña" : nueva ? "Crea una contraseña nueva" : "Bienvenido de nuevo";
-    $("subtitulo").textContent = reg ? (nuevo ? "Tu QR está guardado. Crea tu cuenta para descargarlo y pruébalo gratis 3 días, sin tarjeta." : hayBorrador() ? "Lo que preparaste está guardado. Crea tu cuenta para terminarlo." : "Arma la página de tu negocio y actívala cuando esté lista.") :
+    $("subtitulo").textContent = reg ? (nuevo ? "Tu QR está guardado. Crea tu cuenta para encenderlo y descargarlo." : hayBorrador() ? "Lo que preparaste está guardado. Crea tu cuenta para terminarlo." : "Arma la página de tu negocio y actívala cuando esté lista.") :
       olv ? "Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva." :
       nueva ? "Escribe tu contraseña nueva. Después entrarás directo a tus QR." : nuevo ? "Entra y tu QR pasará a tu cuenta." : "Entra para ver y editar tus QR.";
     document.querySelector(".tabs").classList.toggle("hidden", olv || nueva);

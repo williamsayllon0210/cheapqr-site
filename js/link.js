@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var p = { clase: "link", idioma: en ? "en" : "es", nombre: n, destino: u }; btn.disabled = true;
     V.api("yo").then(function (yo) {
       if (yo.sesion) return V.crearEspecial(p).then(function (id) { location.href = "editor.html?id=" + encodeURIComponent(id); });
-      V.guardarBorrador(p); location.href = "entrar.html?modo=registro";
+      return V.Invitado.llevar(p);
     }).catch(function (e) { V.aviso(e.message, "bad"); btn.disabled = false; });
   });
   window.addEventListener("pageshow", function () { $("crear-link").disabled = false; });

@@ -42,7 +42,7 @@
       window.Presenta.parar(); btn.disabled = true;
       V.api("yo").then(function (yo) {
         if (yo.sesion) return V.crearEspecial(q).then(function (id) { location.href = "editor.html?id=" + encodeURIComponent(id); });
-        V.guardarBorrador(q); location.href = "entrar.html?modo=registro";
+        return V.Invitado.llevar(q);
       }).catch(function (e) { V.aviso(e.message, "bad"); btn.disabled = false; });
     });
     window.addEventListener("pageshow", function () { document.getElementById("crear-esp").disabled = false; });

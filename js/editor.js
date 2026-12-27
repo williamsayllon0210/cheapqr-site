@@ -5,7 +5,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var QS = new URLSearchParams(location.search), ID = QS.get("id") || "";
   var INV = false; // sin cuenta: el QR se arma en este dispositivo (js/invitado.js)
-  var NUEVO = !ID && QS.has("nuevo");
+  var NUEVO = !ID && QS.has("nuevo"), CLASE = /^(link|festivo|fiesta|cobro)$/.test(QS.get("nuevo")) ? QS.get("nuevo") : "negocio";
+  var AQUI = "editor.html?nuevo=" + CLASE;
   var qr = null, cuenta = null;
   var tGuardar = null, guardando = null, pendiente = false, tVista = null;
   var logoCache = {}, conexion = null, F = null; // F: formulario de Festivos y Fiestas
@@ -66,7 +67,7 @@
     tVista = setTimeout(function () {
       var f = $("vista");
       try { var y = f.contentWindow.scrollY; f.onload = function () { try { f.contentWindow.scrollTo(0, y); } catch (e) {} }; } catch (e) {}
-      f.src = INV ? "q/?id=invitado&local=1&preview=1&t=" + Date.now() : "q/?id=" + encodeURIComponent(ID) + "&preview=1" + (qr.pagina.tipo ? "&abierto=1" : "") + "&t=" + Date.now();
+      f.src = INV ? "q/?id=invitado&local=1&preview=1" + (qr.pagina.tipo ? "&abierto=1" : "") + "&t=" + Date.now() : "q/?id=" + encodeURIComponent(ID) + "&preview=1" + (qr.pagina.tipo ? "&abierto=1" : "") + "&t=" + Date.now();
     }, 400);
   }
 
@@ -142,7 +143,7 @@
     var aviso = borra ? '<p class="ayuda"><b>Si no vuelves a pagar, sus datos se borrarán el ' + borra + "</b></p>" : "";
     if (g.sub) return cab("Pausado") + "<p>No pudimos cobrar la renovación. Actualiza tu tarjeta y el mismo QR volverá a funcionar.</p>" + aviso +
       '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-facturas">Actualizar mi tarjeta</button>';
-    var falta = qr.pagina.tipo === "cobro" && !(conexion && conexion.lista);
+    var falta = !INV && qr.pagina.tipo === "cobro" && !(conexion && conexion.lista);
     return cab(borra ? "Pausado" : "Borrador") +
       "<p>" + (borra ? "El pago de este QR terminó. Vuelve a pagar y funcionará el mismo QR impreso." : "Ahora solo tú puedes ver tu página. Al pagar, tu QR se enciende y puedes descargarlo y enviarlo.") + "</p>" + aviso +
       '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-pagar"' + (falta ? " disabled" : "") + ">Pagar " + precio + " y activar</button>" +
@@ -165,6 +166,7 @@
   /** Abre el menú de compartir del propio equipo (cada quien elige su app). Si no lo tiene, copia el link. */
   function enviar(e) {
     if (!e.target.closest("[data-enviar]")) return;
+    if (INV) { pedirCuenta(); return; }
     if (!vivo()) { avisarPago(); return; }
     var u = urlEnvio(), copiar = function () { copiarEnlace(u, "Link copiado. Pégalo en el chat que quieras."); };
     if (!navigator.share) return copiar();
@@ -280,13 +282,14 @@
     x.innerHTML = h;
   }
   function mirarConexion() {
+    if (INV) return; // se conecta después de crear la cuenta
     conexion = null; pintarConexion();
     return V.api("cobro_estado").catch(function () { return { error: true }; }).then(function (r) { conexion = r; pintarConexion(); pintarEstado(); });
   }
 
   function pintarCobro() {
     $("caja-fotos").classList.add("hidden"); $("caja-logo").classList.remove("hidden");
-    $("ir-cobros").href = "cobros.html?id=" + encodeURIComponent(ID); $("ir-cobros").classList.remove("hidden");
+    $("ir-cobros").href = "cobros.html?id=" + encodeURIComponent(ID); $("ir-cobros").classList.toggle("hidden", INV);
     window.Cobro.formulario($("especial"), qr.pagina, function () { titulo(); programar(); });
     var d = document.createElement("div"), l = document.createElement("span"); d.className = "campo"; l.className = "f-t"; l.textContent = "Logo";
     d.appendChild(l); d.appendChild($("zona-logo")); $("especial").querySelector(".grupo").appendChild(d);
@@ -300,11 +303,18 @@
     $("esp-caja").classList.remove("hidden");
     if (qr.pagina.tipo === "cobro") return pintarCobro();
     $("esp-fotos").classList.remove("hidden");
-    if (qr.pagina.tipo === "fiesta") { $("ir-invitados").href = "invitados.html?id=" + encodeURIComponent(ID); $("ir-invitados").classList.remove("hidden"); }
+    if (qr.pagina.tipo === "fiesta") { $("ir-invitados").href = "invitados.html?id=" + encodeURIComponent(ID); $("ir-invitados").classList.toggle("hidden", INV); }
     if (qr.pagina.tipo === "festivo") $("esp-cine").classList.remove("hidden");
     F = window.Formulario($("especial"), qr.pagina, { editor: true, lectura: function (caja) {
+      if (INV) return vozInvitado(caja);
       return window.Voz.lectura(caja, { id: ID, pagina: qr.pagina, guardar: guardar, listo: function () { marca("✓ Guardado", true); refrescarVista(); } });
     }, ocasion: function () { pintarCentros(); pintarDiseno(); }, cambio: function () { titulo(); programar(); } });
+  }
+
+  /** Sin cuenta no se puede crear el audio: se oyen las muestras y se prepara al entrar. */
+  function vozInvitado(caja) {
+    function pinta() { caja.textContent = ""; if (!qr.pagina.lector) return; var x = document.createElement("p"); x.className = "ayuda"; x.textContent = "La voz se prepara al crear tu cuenta. Arriba puedes escuchar cómo suena cada una."; caja.appendChild(x); }
+    pinta(); return pinta;
   }
 
   /** Link QR: solo nombre, enlace y logo; lo demás de la página de negocio no hace falta. */
@@ -384,7 +394,7 @@
   function pedirCuenta() {
     if (!nombreListo()) return;
     guardar().then(function () {
-      if (!pendiente) location.href = "entrar.html?modo=registro&volver=" + encodeURIComponent("editor.html?nuevo=1");
+      if (!pendiente) location.href = "entrar.html?modo=registro&volver=" + encodeURIComponent(AQUI);
     });
   }
   function descargar(tipo) {
@@ -518,7 +528,8 @@
     $("recargar").addEventListener("click", function () { guardar().then(refrescarVista); });
     $("estado").addEventListener("click", function (e) {
       if (e.target.id === "probar") abrirPrueba();
-      if (e.target.id === "esp-pagar" && nombreListo()) irAStripe("pagar_especial", {}, e.target);
+      if (e.target.id === "esp-pagar" && INV) pedirCuenta();
+      else if (e.target.id === "esp-pagar" && nombreListo()) irAStripe("pagar_especial", {}, e.target);
       if (e.target.id === "esp-facturas") irAStripe("portal", {}, e.target);
       if (e.target.id === "esp-cancelar") irAStripe("portal", { cancelar: true }, e.target);
       if (e.target.id === "encender" && nombreListo()) accionPlan("activar", e.target);
@@ -544,7 +555,7 @@
     V.api("yo").then(function (yo) {
       if (yo.sesion) {
         titulo0("Guardando tu QR en tu cuenta…");
-        return V.Invitado.pasarACuenta().then(function (id) {
+        return V.Invitado.pasarACuenta(CLASE).then(function (id) {
           location.replace(id ? "editor.html?id=" + encodeURIComponent(id) + "&listo=1" : "panel.html");
         }).catch(function (e) {
           try { sessionStorage.setItem("cheapqr-fallo", "1"); } catch (x) {}
@@ -553,9 +564,9 @@
           $("estado").scrollIntoView({ block: "center" });
         });
       }
-      return V.Invitado.empezar().then(function () {
+      return V.Invitado.empezar(CLASE).then(function () {
         INV = true; ID = "invitado"; cuenta = { estado: "nueva", fotos: 12, capacidad: 0, usados: 0 };
-        document.querySelectorAll('header [href="panel.html"]').forEach(function (a) { a.textContent = "Entrar"; a.href = "entrar.html?volver=" + encodeURIComponent("editor.html?nuevo=1"); });
+        document.querySelectorAll('header [href="panel.html"]').forEach(function (a) { a.textContent = "Entrar"; a.href = "entrar.html?volver=" + encodeURIComponent(AQUI); });
         document.querySelector("[data-salir]").classList.add("hidden"); $("ver-pagina").classList.add("hidden");
         return V.api("qr_get");
       }).then(function (r) {
@@ -583,7 +594,8 @@
       if (sinIdioma) programar();
       if (QS.has("listo")) { // acaba de crear su cuenta para descargarlo: se le ofrece encenderlo
         history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(ID));
-        if (cuenta.estado === "nueva") { if (qr.pagina.nombre) abrirPrueba(); }
+        if (qr.pagina.tipo) { V.aviso(qr.pagina.tipo === "cobro" ? "Tu QR ya está en tu cuenta. Ahora conecta tu cuenta para cobrar." : "Tu QR ya está en tu cuenta. Paga para encenderlo.", "ok"); $(qr.pagina.tipo === "cobro" ? "conexion" : "estado").scrollIntoView({ block: "center" }); }
+        else if (cuenta.estado === "nueva") { if (qr.pagina.nombre) abrirPrueba(); }
         else { V.aviso("Tu QR ya está en tu cuenta. Enciéndelo para descargarlo.", "ok"); $("estado").scrollIntoView({ block: "center" }); }
       }
     }).catch(function (e) {

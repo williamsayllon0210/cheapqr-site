@@ -388,7 +388,10 @@
     "Entra para ver y editar tus QR.": "Log in to see and edit your QR codes.",
     "Crea tu cuenta gratis": "Create your free account",
     /* Armar el QR sin cuenta */
-    "Tu QR está guardado. Crea tu cuenta para descargarlo y pruébalo gratis 3 días, sin tarjeta.": "Your QR code is saved. Create your account to download it and try it free for 3 days, no card needed.",
+    "Tu QR está guardado. Crea tu cuenta para encenderlo y descargarlo.": "Your QR code is saved. Create your account to turn it on and download it.",
+    "La voz se prepara al crear tu cuenta. Arriba puedes escuchar cómo suena cada una.": "The voice is prepared when you create your account. You can hear what each one sounds like above.",
+    "Tu QR ya está en tu cuenta. Paga para encenderlo.": "Your QR code is now in your account. Pay for it to turn it on.",
+    "Tu QR ya está en tu cuenta. Ahora conecta tu cuenta para cobrar.": "Your QR code is now in your account. Now connect your account to get paid.",
     "Entra y tu QR pasará a tu cuenta.": "Log in and your QR code will move to your account.",
     "No se pudo cargar": "Couldn't load",
     "✓ Guardado en este dispositivo": "✓ Saved on this device",
