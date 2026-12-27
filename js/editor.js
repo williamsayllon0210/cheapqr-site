@@ -128,11 +128,23 @@
 
   /** Tarjeta de estado de Festivos y Fiestas: cada QR se paga aparte, sin prueba ni planes. */
   function estadoEspecial() {
-    var g = qr.pago || {}, pagado = V.pagado(qr), precio = V.usd(V.PRECIO_ESPECIAL), borra = V.fechaBorrado(qr);
+    var g = qr.pago || {}, pagado = V.pagado(qr, cuenta), precio = V.usd(V.PRECIO_ESPECIAL), borra = V.fechaBorrado(qr);
     function cab(t, ok) { return '<div class="fila-e"><strong>Estado</strong><span class="tag tag-' + (ok ? "ok" : "warn") + '">' + t + "</span></div>"; }
     var renueva = '<p class="ayuda" style="margin-top:-6px"><b>' + (g.cancela ? "Cancelado: funciona hasta el " : "Se renueva el ") + V.fecha(g.hasta) + "</b></p>";
     var gestion = '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-facturas">Facturas y tarjeta</button>' +
       (g.cancela ? "" : '<button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-cancelar">Cancelar pago</button>') + "</div>";
+    // Plan Plus: el QR para cobrar usa un lugar del plan en vez de pagarse aparte.
+    if (V.cubre(qr, cuenta) && !V.pagadoAparte(qr) && !g.sub) {
+      var uso = '<p class="ayuda"><span>QR encendidos</span> <b>' + cuenta.usados + "</b> <span>de</span> <b>" + cuenta.capacidad + "</b></p>";
+      if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + '<p class="ayuda" style="margin-top:-6px"><b>Incluido en tu plan Plus</b></p>' + numeros() +
+        '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>';
+      if (cuenta.usados >= cuenta.capacidad) return cab("Apagado") + "<p>Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro para encender este.</p>" + uso +
+        '<a class="btn btn-p btn-lg btn-block" href="planes.html">Ver planes</a>';
+      var sin = !(conexion && conexion.lista);
+      return cab("Apagado") + "<p>Este QR está incluido en tu plan Plus. Enciéndelo cuando quieras, sin pagar aparte.</p>" + uso +
+        '<button class="btn btn-p btn-lg btn-block" type="button" id="encender"' + (sin ? " disabled" : "") + ">Encender este QR</button>" +
+        (sin ? '<p class="ayuda"><b>Primero conecta tu cuenta para cobrar.</b></p>' : "");
+    }
     if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + renueva + numeros() +
       '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>' + gestion;
     if (pagado) return cab("Apagado") + "<p>Este QR está pagado. Enciéndelo cuando quieras.</p>" + renueva +
@@ -145,7 +157,8 @@
       "<p>" + (borra ? "El pago de este QR terminó. Vuelve a pagar y funcionará el mismo QR impreso." : "Ahora solo tú puedes ver tu página. Al pagar, tu QR se enciende y puedes descargarlo y enviarlo.") + "</p>" + aviso +
       '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-pagar"' + (falta ? " disabled" : "") + ">Pagar " + precio + " y activar</button>" +
       (falta ? '<p class="ayuda"><b>Primero conecta tu cuenta para cobrar.</b></p>' : "") +
-      '<p class="ayuda" style="margin-top:10px">' + precio + " al mes por este QR. Se renueva cada mes y puedes cancelar cuando quieras. A los 3 meses del último pago se borran sus datos.</p>";
+      '<p class="ayuda" style="margin-top:10px">' + precio + " al mes por este QR. Se renueva cada mes y puedes cancelar cuando quieras. A los 3 meses del último pago se borran sus datos.</p>" +
+      (qr.pagina.tipo === "cobro" ? '<p class="ayuda">También está incluido en el plan Plus. <a href="planes.html">Ver planes</a></p>' : "");
   }
   /** Se envía solo el enlace, sin texto: la tarjeta ya dice qué es y así no se repite. */
   function datosEnvio() { var p = qr.pagina; return window.ENVIO[p.tipo === "fiesta" ? p.evento : p.escena][p.idioma === "en" ? "en" : "es"]; }
@@ -375,7 +388,7 @@
   }
   function avisarPago() {
     V.aviso(!qr.pagina.tipo ? "Primero enciende tu QR (prueba gratis o plan) para descargarlo." :
-      V.pagado(qr) ? "Primero enciende tu QR para descargarlo y compartirlo." : "Primero paga tu QR para descargarlo y compartirlo.", "bad");
+      V.pagado(qr, cuenta) || V.cubre(qr, cuenta) ? "Primero enciende tu QR para descargarlo y compartirlo." : "Primero paga tu QR para descargarlo y compartirlo.", "bad");
     $("estado").scrollIntoView({ behavior: "smooth", block: "center" });
   }
   function descargar(tipo) {
@@ -415,7 +428,7 @@
       cuenta = c;
       return V.api("qr_get", { id: ID });
     }).then(function (r) {
-      qr.estado = r.qr.estado; qr.escaneos = r.qr.escaneos;
+      qr.estado = r.qr.estado; qr.escaneos = r.qr.escaneos; qr.pago = r.qr.pago; qr.enPlan = r.qr.enPlan;
       pintarEstado(); dibujarQR(); refrescarVista();
       if (alTerminar) alTerminar();
     }).catch(function (e) { V.aviso(e.message, "bad"); })
@@ -439,7 +452,7 @@
     var intentos = 0;
     (function mirar() {
       V.api("revisar").catch(function () {}).then(function () { return V.api("qr_get", { id: ID }); }).then(function (r) {
-        qr.estado = r.qr.estado; qr.pago = r.qr.pago; qr.escaneos = r.qr.escaneos;
+        qr.estado = r.qr.estado; qr.pago = r.qr.pago; qr.enPlan = r.qr.enPlan; qr.escaneos = r.qr.escaneos;
         pintarEstado(); dibujarQR(); refrescarVista();
         if (estado !== "ok") return;
         if (vivo()) { $("mp-form").classList.add("hidden"); $("mp-envio").innerHTML = qr.pagina.tipo ? envio() : ""; $("mp-hecho").classList.remove("hidden"); V.abrir("m-pago"); return; }

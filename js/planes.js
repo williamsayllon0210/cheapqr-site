@@ -83,6 +83,7 @@
     if (credito) h += fila("<span>Descuento por lo que no usaste</span>", "−" + usd(credito), "menos");
     h += fila("<span>Total hoy</span>", (STRIPE && credito ? "≈ " : "") + usd(total), "tot");
     if (STRIPE && credito) h += '<p class="dato" style="margin:4px 0 0">El importe exacto lo calcula Stripe al momento, según los días que te quedan.</p>';
+    if (cambio && c.plan === "plus" && plan === "normal") h += '<p class="dato" style="margin:4px 0 0">Al pasar a Normal se apagan los QR para cobrar incluidos en Plus y los QR que ya no caben.</p>';
     $("mp-resumen").innerHTML = h;
     $("mp-t").textContent = "Confirmar plan";
     accion = { tipo: STRIPE ? (cambio ? "cambiar" : "pagar") : "plan", plan: plan, periodo: periodo };

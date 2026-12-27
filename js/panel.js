@@ -37,7 +37,7 @@
   }
 
   function tarjeta(q) {
-    var p = q.pagina, encendido = q.estado === "activo", vivo = encendido && V.pagado(q, cuenta), borra = p.tipo && !V.pagado(q, cuenta) ? V.fechaBorrado(q) : "";
+    var p = q.pagina, encendido = q.estado === "activo", vivo = encendido && V.pagado(q, cuenta), borra = p.tipo && !V.pagado(q, cuenta) && !V.cubre(q, cuenta) ? V.fechaBorrado(q) : "";
     var plus = cuenta && cuenta.estado === "activa" && cuenta.plan === "plus";
     var nombre = p.nombre || "QR sin nombre";
     return '<article class="item card" data-id="' + esc(q.id) + '">' +
@@ -47,7 +47,7 @@
       '<div class="url">' + esc(q.url.replace(/^https?:\/\//, "")) + "</div></div></div>" +
       (vivo || q.escaneos.total ? '<div class="stats"><div><b>' + q.escaneos.total + '</b><span>escaneos</span></div><div><b>' + q.escaneos.ultimos7 + '</b><span>últimos 7 días</span></div><div><b>' + q.escaneos.hoy + "</b><span>hoy</span></div></div>" +
         (plus ? grafico(q.escaneos.serie) : "")
-              : '<p style="margin:0;color:var(--mu);font-size:14px">' + (p.tipo ? (V.pagado(q, cuenta) ? "Ábrelo en el editor para encenderlo." : "Ábrelo en el editor para pagarlo y encenderlo.") : cuenta && cuenta.estado === "nueva" ? "Ábrelo en el editor para probarlo gratis 3 días." :
+              : '<p style="margin:0;color:var(--mu);font-size:14px">' + (p.tipo ? (V.pagado(q, cuenta) ? "Ábrelo en el editor para encenderlo." : V.cubre(q, cuenta) ? "Ábrelo en el editor para encenderlo con tu plan." : "Ábrelo en el editor para pagarlo y encenderlo.") : cuenta && cuenta.estado === "nueva" ? "Ábrelo en el editor para probarlo gratis 3 días." :
                   cuenta && cuenta.estado === "activa" ? "Ábrelo en el editor para encenderlo con tu plan." : "Elige un plan para encenderlo.") + "</p>") +
       (borra ? '<p style="margin:0;font-size:14px"><b>Si no vuelves a pagar, sus datos se borrarán el ' + borra + "</b></p>" : "") +
       '<div class="bt"><a class="btn btn-p btn-sm" href="editor.html?id=' + encodeURIComponent(q.id) + '">' + (vivo ? "Editar" : "Continuar") + "</a>" +

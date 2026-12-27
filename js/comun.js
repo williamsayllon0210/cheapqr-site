@@ -185,15 +185,18 @@
       if (i < 7) u7 += n;
       if (i === 0) hoy = n;
     }
-    return { id: q.id, estado: q.estado, creado: q.creado, pagado: q.pagado, url: V.urlQR(q.id),
+    return { id: q.id, estado: q.estado, creado: q.creado, pagado: q.pagado, enPlan: !!q.en_plan, url: V.urlQR(q.id),
       pago: q.especial ? { hasta: q.esp_hasta, sub: !!q.esp_sub, cancela: q.esp_cancela, ultimo: q.esp_ultimo_pago } : null,
       pagina: V.limpiarPagina(q.pagina), diseno: V.limpiarDiseno(q.diseno),
       escaneos: { total: q.escaneos || 0, hoy: hoy, ultimos7: u7, serie: serie } };
   }
   /** ¿El pago de este QR está al día? Festivos y Fiestas pagan cada uno lo suyo; los demás usan el plan. */
   V.FOTOS_ESPECIAL = 5;   // Igual que en supabase/10-fotos-especial.sql
+  V.pagadoAparte = function (q) { return !!(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date()); };
+  /** El plan Plus incluye los QR para cobrar: usan uno de sus lugares. */
+  V.cubre = function (q, cuenta) { return q.pagina.tipo === "cobro" && !!cuenta && !!cuenta.cobro_incluido; };
   V.pagado = function (q, cuenta) {
-    if (q.pagina.tipo) return !!(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date());
+    if (q.pagina.tipo) return V.pagadoAparte(q) || (q.enPlan && V.cubre(q, cuenta));
     return !!cuenta && cuenta.capacidad > 0;
   };
   /** Los datos de un QR de Festivos o Fiestas se borran a los 3 meses del último pago. */
