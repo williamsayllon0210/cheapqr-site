@@ -103,8 +103,13 @@
       .catch(function (e) { V.aviso(e.message, "bad"); btn.disabled = false; });
   }
 
+  /** ¿Dejó un QR de negocio armado sin cuenta? (al confirmar el correo se llega aquí) */
+  function armadoSinCuenta() { try { return !!localStorage.getItem("cheapqr-nuevo") && !sessionStorage.getItem("cheapqr-fallo"); } catch (e) { return false; } }
+
   document.addEventListener("DOMContentLoaded", function () {
-    V.exigirSesion().then(function (yo) { cuenta = yo.cuenta; banner(); pagos(yo);
+    V.exigirSesion().then(function (yo) {
+      if (armadoSinCuenta()) { location.replace("editor.html?nuevo=1"); return; }
+      cuenta = yo.cuenta; banner(); pagos(yo);
       // Lo que armó en Festivos o Fiestas antes de tener cuenta se crea ahora.
       var b = V.sacarBorrador();
       if (!b) return cargar();

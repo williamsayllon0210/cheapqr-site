@@ -71,8 +71,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 <body>
 <div id="app" class="estado"><div class="spin" aria-label="Cargando"></div></div>
 
-<script src="../lib/supabase.js?v=20270111"></script>
-<script src="../js/config.js?v=20270111"></script>
+<script src="../lib/supabase.js?v=20270112"></script>
+<script src="../js/config.js?v=20270112"></script>
 <script>
 (function () {
   "use strict";
@@ -82,6 +82,9 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   var qs = new URLSearchParams(location.search);
   var id = (qs.get("id") || (/^\?([a-z0-9]{4,16})(?=[=&]|$)/i.exec(location.search) || [])[1] || "").toLowerCase();
   var preview = qs.has("preview");
+  // Vista previa de un QR armado sin cuenta: sus datos están en el editor que contiene esta página.
+  var LOCAL = null;
+  try { if (preview && qs.has("local") && parent !== window) LOCAL = parent.VQR.Invitado; } catch (e) {}
 
   var NAV_EN = !/^es\b/i.test(navigator.language || "");
   var TX = {
@@ -120,7 +123,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   /** ¿El enlace de reseñas es de Google? Si es de otro sitio (Yelp…), el botón no dice «en Google». */
   function esGoogle(v) { return /^https?:\/\/([\w-]+\.)*(google(\.[a-z]{2,3}){1,2}|g\.page|goo\.gl|g\.co|share\.google)\//i.test(v); }
   function ruta(v) { return typeof v === "string" && /^[0-9a-f-]{36}\/[a-z0-9]{4,16}\/[a-z0-9]{20}\.(jpg|png|webp|gif)$/.test(v) ? v : ""; }
-  function img(r) { r = ruta(r); return r ? sb.storage.from("fotos").getPublicUrl(r).data.publicUrl : ""; }
+  function img(r) { r = ruta(r); if (LOCAL) return LOCAL.img(r); return r ? sb.storage.from("fotos").getPublicUrl(r).data.publicUrl : ""; }
   function voz(r) { return typeof r === "string" && /^[0-9a-f-]{36}\/[a-z0-9]{4,16}\/[a-z0-9]{20}\.mp3$/.test(r) ? sb.storage.from("voces").getPublicUrl(r).data.publicUrl : ""; }
   function color(v) { return /^#[0-9a-fA-F]{6}$/.test(v || "") ? v : "#5b3df5"; }
 
@@ -154,7 +157,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 
   /** Festivos y Fiestas: su presentación vive aparte y solo se carga cuando hace falta. */
   function especial(q) {
-    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270111";
+    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270112";
     T = TX[lg]; document.documentElement.lang = lg;
     function hoja(u) { return new Promise(function (si) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = si; document.head.appendChild(l); }); }
     hoja("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap");
@@ -170,7 +173,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   }
   /** QR para cobrar: el cliente elige cuánto y paga en la página segura de Stripe, directo al negocio. */
   function cobro(q) {
-    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270111", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
+    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270112", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
     T = TX[lg]; document.documentElement.lang = lg;
     var DICHO = en ? { precio: "The price has just changed. Reload the page and try again.", ritmo: "Too many attempts. Please wait a minute.", no_cobra: "This business can't take payments right now.", x: "Couldn't open the payment. Nothing was charged; try again in a moment." }
       : { precio: "El precio acaba de cambiar. Recarga la página e inténtalo de nuevo.", ritmo: "Demasiados intentos. Espera un minuto.", no_cobra: "Este negocio no puede cobrar en este momento.", x: "No pudimos abrir el pago. No se cobró nada; inténtalo en un momento." };
@@ -303,7 +306,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   }
 
   if (!/^[a-z0-9]{4,16}$/.test(id)) { mensaje("🔍", T.noExiste[0], T.noExiste[1]); return; }
-  sb.rpc("ver_qr", { p_id: id, p_contar: !preview && !qs.has("pago") && !qs.has("volver") }).then(function (r) {
+  (LOCAL ? Promise.resolve({ data: LOCAL.datos() }) : sb.rpc("ver_qr", { p_id: id, p_contar: !preview && !qs.has("pago") && !qs.has("volver") })).then(function (r) {
     if (r.error) throw r.error;
     var d = r.data || {};
     if (d.error === "no_existe") return mensaje("🔍", T.noExiste[0], T.noExiste[1]);

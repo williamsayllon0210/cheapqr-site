@@ -3,7 +3,9 @@
   "use strict";
   var V = window.VQR, esc = V.esc;
   var $ = function (id) { return document.getElementById(id); };
-  var ID = new URLSearchParams(location.search).get("id") || "";
+  var QS = new URLSearchParams(location.search), ID = QS.get("id") || "";
+  var INV = false; // sin cuenta: el QR se arma en este dispositivo (js/invitado.js)
+  var NUEVO = !ID && QS.has("nuevo");
   var qr = null, cuenta = null;
   var tGuardar = null, guardando = null, pendiente = false, tVista = null;
   var logoCache = {}, conexion = null, F = null; // F: formulario de Festivos y Fiestas
@@ -51,7 +53,7 @@
       if (!qr.pagina.tipo) qr.pagina.nombre = r.qr.pagina.nombre;
       qr.pagina.color = r.qr.pagina.color; qr.diseno = r.qr.diseno;
       qr.estado = r.qr.estado; qr.escaneos = r.qr.escaneos;
-      titulo(); marca("✓ Guardado", true); refrescarVista();
+      titulo(); marca(INV ? "✓ Guardado en este dispositivo" : "✓ Guardado", true); refrescarVista();
     }).catch(function (e) {
       pendiente = true; marca("No se pudo guardar"); V.aviso(e.message, "bad");
     }).finally(function () { guardando = null; });
@@ -64,7 +66,7 @@
     tVista = setTimeout(function () {
       var f = $("vista");
       try { var y = f.contentWindow.scrollY; f.onload = function () { try { f.contentWindow.scrollTo(0, y); } catch (e) {} }; } catch (e) {}
-      f.src = "q/?id=" + encodeURIComponent(ID) + "&preview=1" + (qr.pagina.tipo ? "&abierto=1" : "") + "&t=" + Date.now();
+      f.src = INV ? "q/?id=invitado&local=1&preview=1&t=" + Date.now() : "q/?id=" + encodeURIComponent(ID) + "&preview=1" + (qr.pagina.tipo ? "&abierto=1" : "") + "&t=" + Date.now();
     }, 400);
   }
 
@@ -357,7 +359,7 @@
     cadena.finally(function () {
       z.classList.remove("subiendo");
       pintarZona("logo"); pintarZona("portada"); pintarGaleria(); pintarDiseno(); refrescarVista();
-      marca("✓ Guardado", true);
+      marca(INV ? "✓ Guardado en este dispositivo" : "✓ Guardado", true);
     });
   }
 
@@ -378,7 +380,15 @@
       V.pagado(qr) ? "Primero enciende tu QR para descargarlo y compartirlo." : "Primero paga tu QR para descargarlo y compartirlo.", "bad");
     $("estado").scrollIntoView({ behavior: "smooth", block: "center" });
   }
+  /** Sin cuenta se puede armar todo; para encenderlo y descargarlo hace falta crearla. */
+  function pedirCuenta() {
+    if (!nombreListo()) return;
+    guardar().then(function () {
+      if (!pendiente) location.href = "entrar.html?modo=registro&volver=" + encodeURIComponent("editor.html?nuevo=1");
+    });
+  }
   function descargar(tipo) {
+    if (INV) { pedirCuenta(); return; }
     if (!vivo()) {
       avisarPago();
       return;
@@ -404,6 +414,7 @@
     return false;
   }
   function abrirPrueba() {
+    if (INV) { pedirCuenta(); return; }
     if (!nombreListo()) return;
     $("mp-form").classList.remove("hidden"); $("mp-hecho").classList.add("hidden");
     V.abrir("m-pago");
@@ -525,10 +536,41 @@
     $("mp-ok").addEventListener("click", function () { pagar(this); });
     document.addEventListener("click", enviar);
     $("mp-dl").addEventListener("click", function () { descargar("png"); });
-    document.querySelector("[data-salir]").addEventListener("click", function () { guardar(); }, true);
+    if (!INV) document.querySelector("[data-salir]").addEventListener("click", function () { guardar(); }, true);
   }
 
+  /** Crear mi QR desde la portada: sin cuenta se arma aquí mismo; con cuenta, lo armado pasa a ella. */
+  function empezarNuevo() {
+    V.api("yo").then(function (yo) {
+      if (yo.sesion) {
+        titulo0("Guardando tu QR en tu cuenta…");
+        return V.Invitado.pasarACuenta().then(function (id) {
+          location.replace(id ? "editor.html?id=" + encodeURIComponent(id) + "&listo=1" : "panel.html");
+        }).catch(function (e) {
+          try { sessionStorage.setItem("cheapqr-fallo", "1"); } catch (x) {}
+          titulo0("No se pudo guardar");
+          $("estado").innerHTML = '<div class="fila-e"><strong>Tu trabajo sigue guardado en este dispositivo.</strong></div><p>' + esc(e.message) + '</p><button class="btn btn-p btn-block" type="button" onclick="location.reload()">Reintentar</button>';
+          $("estado").scrollIntoView({ block: "center" });
+        });
+      }
+      return V.Invitado.empezar().then(function () {
+        INV = true; ID = "invitado"; cuenta = { estado: "nueva", fotos: 12, capacidad: 0, usados: 0 };
+        document.querySelectorAll('header [href="panel.html"]').forEach(function (a) { a.textContent = "Entrar"; a.href = "entrar.html?volver=" + encodeURIComponent("editor.html?nuevo=1"); });
+        document.querySelector("[data-salir]").classList.add("hidden"); $("ver-pagina").classList.add("hidden");
+        return V.api("qr_get");
+      }).then(function (r) {
+        qr = r.qr; if (!qr.pagina.idioma) qr.pagina.idioma = V.lang || "en";
+        // La vista previa lee la página del borrador: se guarda ya con su idioma.
+        return V.api("qr_guardar", { pagina: qr.pagina });
+      }).then(function () { pintarTodo(); eventos(); }, function () {
+        location.replace("entrar.html?modo=registro"); // navegador que no deja guardar nada: primero la cuenta, como antes
+      });
+    }).catch(function (e) { titulo0("No se pudo cargar"); V.aviso(e.message, "bad"); });
+  }
+  function titulo0(t) { $("titulo").textContent = t; }
+
   document.addEventListener("DOMContentLoaded", function () {
+    if (NUEVO) { pintarRedes(); empezarNuevo(); return; }
     if (!/^[a-z0-9]{4,16}$/.test(ID)) { location.replace("panel.html"); return; }
     pintarRedes();
     V.exigirSesion().then(function (yo) { cuenta = yo.cuenta; return V.api("qr_get", { id: ID }); }).then(function (r) {
@@ -539,6 +581,11 @@
       volverDeStripe(new URLSearchParams(location.search).get("pago"));
       if (/[?&]cobro=/.test(location.search)) history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(ID));
       if (sinIdioma) programar();
+      if (QS.has("listo")) { // acaba de crear su cuenta para descargarlo: se le ofrece encenderlo
+        history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(ID));
+        if (cuenta.estado === "nueva") { if (qr.pagina.nombre) abrirPrueba(); }
+        else { V.aviso("Tu QR ya está en tu cuenta. Enciéndelo para descargarlo.", "ok"); $("estado").scrollIntoView({ block: "center" }); }
+      }
     }).catch(function (e) {
       if (e.status === 404) { V.aviso(e.message, "bad"); setTimeout(function () { location.replace("panel.html"); }, 1500); }
       else if (e.message !== "sin sesión" && e.status !== 401) V.aviso(e.message, "bad");

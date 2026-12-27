@@ -21,9 +21,9 @@
 <meta property="og:description" content="Fotos, redes sociales, contacto y ubicación en un solo QR que puedes editar siempre. Prueba gratis 3 días.">
 <meta name="theme-color" content="#5b3df5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b3df5'/%3E%3Cpath d='M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h2v2h-2zM22 22h2v2h-2zM18 22h2v2h-2zM22 18h2v2h-2z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/estilos.css?v=20270111">
-<script defer src="js/i18n.js?v=20270111"></script>
-<script defer src="js/pixel.js?v=20270111"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270112">
+<script defer src="js/i18n.js?v=20270112"></script>
+<script defer src="js/pixel.js?v=20270112"></script>
 <style>
 .hero{padding:70px 0 40px;overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:50px;align-items:center}
@@ -110,7 +110,7 @@
       <a class="l opc" href="#precio">Planes</a>
       <a class="l opc" href="tutoriales.html">Tutoriales</a>
       <a class="l" href="entrar.html" data-zona="entrar">Entrar</a>
-      <a class="btn btn-p btn-sm" href="entrar.html?modo=registro" data-zona="crear">Crear mi QR</a>
+      <a class="btn btn-p btn-sm" href="editor.html?nuevo=1" data-zona="crear">Crear mi QR</a>
     </nav>
   </div>
   <nav class="secs" aria-label="Secciones"><div class="in"><a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg>Negocios</a><a href="festivos.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S7 7 7 4.5 11 3 12 7zM12 7s5 0 5-2.5S13 3 12 7z"/></svg>Festivos</a><a href="fiestas.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a6 6.5 0 1 0 0-13 6 6.5 0 0 0 0 13zM12 15v7M10 17h4"/></svg>Fiestas</a><a href="cobrar.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg>Cobrar</a><a href="link.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Link QR</a></div></nav>
@@ -124,7 +124,7 @@
       <h1>Tu negocio entero en <em>un código QR</em></h1>
       <p class="lead">Quien lo escanee verá una página con tus fotos, tus trabajos, tu WhatsApp, tus redes sociales y cómo llegar, y podrá llamarte directo con un solo toque. Y tú la cambias cuando quieras, sin imprimir un QR nuevo.</p>
       <div class="ctas">
-        <a class="btn btn-p btn-lg" href="entrar.html?modo=registro">Crear mi QR</a>
+        <a class="btn btn-p btn-lg" href="editor.html?nuevo=1">Crear mi QR</a>
         <a class="btn btn-s btn-lg" href="#ejemplo" id="ver-ejemplo">Ver un ejemplo</a>
       </div>
       <div class="mini">
@@ -155,8 +155,8 @@
     <h2>Listo en 3 pasos</h2>
     <p class="sub">No necesitas saber de diseño ni de páginas web. Rellenas lo que quieras mostrar y nosotros hacemos el resto.</p>
     <div class="pasos">
-      <div class="paso card"><div class="n">1</div><h3>Crea tu cuenta</h3><p>Solo con tu correo y una contraseña. Gratis.</p></div>
-      <div class="paso card"><div class="n">2</div><h3>Arma tu página</h3><p>Sube tu logo y fotos de tus trabajos, añade tu teléfono, WhatsApp, redes, horario y dirección. Ves cómo queda al momento.</p></div>
+      <div class="paso card"><div class="n">1</div><h3>Arma tu página</h3><p>Empieza sin crear cuenta. Sube tu logo y fotos de tus trabajos, añade tu teléfono, WhatsApp, redes, horario y dirección. Ves cómo queda al momento.</p></div>
+      <div class="paso card"><div class="n">2</div><h3>Crea tu cuenta</h3><p>Cuando te guste cómo quedó, crea tu cuenta gratis con tu correo y una contraseña. Lo que armaste se guarda en ella.</p></div>
       <div class="paso card"><div class="n">3</div><h3>Pruébalo y descárgalo</h3><p>Tu QR funciona gratis 3 días. Descárgalo en alta calidad, imprímelo y luego elige tu plan.</p></div>
     </div>
   </div>
@@ -195,7 +195,7 @@
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Llamada directa, WhatsApp, redes, mapa y horario</li>
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>QR con tus colores y tu logo, en PNG y SVG</li>
         </ul>
-        <a class="btn btn-s btn-lg btn-block" href="entrar.html?modo=registro">Probar gratis 3 días</a>
+        <a class="btn btn-s btn-lg btn-block" href="editor.html?nuevo=1">Probar gratis 3 días</a>
       </div>
       <div class="precio card dest">
         <span class="tag">MÁS COMPLETO</span>
@@ -210,7 +210,7 @@
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Escaneos por día de los últimos 30 días</li>
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12l5 5L20 7"/></svg>Todo lo del plan Normal</li>
         </ul>
-        <a class="btn btn-p btn-lg btn-block" href="entrar.html?modo=registro">Probar gratis 3 días</a>
+        <a class="btn btn-p btn-lg btn-block" href="editor.html?nuevo=1">Probar gratis 3 días</a>
       </div>
     </div>
     <p class="nota" style="text-align:center">¿Necesitas más QR? Añádelos cuando quieras desde $3 al mes cada uno. <a href="planes.html">Ver todos los detalles</a> · <a href="terminos.html#reembolsos">Cancelaciones y reembolsos</a></p>
@@ -224,12 +224,12 @@
     <div class="tutos" id="tutos">
       <figure class="tuto card" data-tuto="es">
         <span class="et">En español</span>
-        <video controls playsinline preload="none" poster="videos/tutorial-instalar-qr-es.jpg?v=20270111"><source src="videos/tutorial-instalar-qr-es.mp4?v=20270111" type="video/mp4"></video>
+        <video controls playsinline preload="none" poster="videos/tutorial-instalar-qr-es.jpg?v=20270112"><source src="videos/tutorial-instalar-qr-es.mp4?v=20270112" type="video/mp4"></video>
         <figcaption>Cómo instalar tu QR en tu troca o tu negocio</figcaption>
       </figure>
       <figure class="tuto card" data-tuto="en" data-no-tr>
         <span class="et">In English</span>
-        <video controls playsinline preload="none" poster="videos/tutorial-install-qr-en.jpg?v=20270111"><source src="videos/tutorial-install-qr-en.mp4?v=20270111" type="video/mp4"></video>
+        <video controls playsinline preload="none" poster="videos/tutorial-install-qr-en.jpg?v=20270112"><source src="videos/tutorial-install-qr-en.mp4?v=20270112" type="video/mp4"></video>
         <figcaption>How to install your QR code on your truck or business</figcaption>
       </figure>
     </div>
@@ -243,7 +243,7 @@
     <p class="sub"></p>
     <div class="faq">
       <details><summary>¿Cuánto cuesta?</summary><p>El plan Normal cuesta $9 al mes, $20 cada 3 meses o $60 al año. El plan Plus, $19 al mes, $45 cada 3 meses o $150 al año. Puedes editar tu página todas las veces que quieras sin coste extra.</p></details>
-      <details><summary>¿Cómo funciona la prueba gratis?</summary><p>Creas tu cuenta, armas tu página y pulsas «Probar gratis 3 días». Tu QR funciona al escanearlo durante 3 días, sin tarjeta. Después eliges un plan; si no, el QR se pausa y no se borra nada.</p></details>
+      <details><summary>¿Cómo funciona la prueba gratis?</summary><p>Armas tu página, pulsas «Probar gratis 3 días» y creas tu cuenta. Tu QR funciona al escanearlo durante 3 días, sin tarjeta. Después eliges un plan; si no, el QR se pausa y no se borra nada.</p></details>
       <details><summary>Si cambio mi información, ¿tengo que imprimir otro QR?</summary><p>No. El QR siempre lleva a tu página, y lo que cambies en ella se ve al momento. Imprimes una vez y listo.</p></details>
       <details><summary>¿Los QR de Festivos y Fiestas se pagan aparte?</summary><p>Sí. Cada QR de Festivos o Fiestas cuesta $9 al mes, no tiene prueba gratis y no gasta los QR de tu plan. Lo armas gratis y pagas para encenderlo, descargarlo y enviarlo. Si dejas de pagar, se apaga, y a los 3 meses del último pago se borran sus datos.</p></details>
       <details><summary>¿Puedo cancelar?</summary><p>Sí, cuando quieras. Tu QR sigue funcionando hasta el final del periodo que ya pagaste.</p></details>
@@ -258,7 +258,7 @@
     <div class="final">
       <h2>Haz que tu negocio se vea a un escaneo de distancia</h2>
       <p>Crea tu página gratis y actívala cuando esté lista.</p>
-      <a class="btn btn-lg" href="entrar.html?modo=registro">Empezar ahora</a>
+      <a class="btn btn-lg" href="editor.html?nuevo=1">Empezar ahora</a>
     </div>
   </div>
 </section>
@@ -275,11 +275,11 @@
 </footer>
 <div class="demo-badge">⚠️ MODO DEMO — los pagos son simulados, no se cobra nada</div>
 
-<script defer src="lib/qrcode.js?v=20270111"></script>
-<script defer src="lib/supabase.js?v=20270111"></script>
-<script defer src="js/config.js?v=20270111"></script>
-<script defer src="js/comun.js?v=20270111"></script>
-<script defer src="js/qr-dibujo.js?v=20270111"></script>
+<script defer src="lib/qrcode.js?v=20270112"></script>
+<script defer src="lib/supabase.js?v=20270112"></script>
+<script defer src="js/config.js?v=20270112"></script>
+<script defer src="js/comun.js?v=20270112"></script>
+<script defer src="js/qr-dibujo.js?v=20270112"></script>
 <script defer>
 document.addEventListener("DOMContentLoaded", function () {
   VQR.safe(function () {
