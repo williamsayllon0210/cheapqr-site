@@ -131,6 +131,50 @@
     return new Date(iso).toLocaleString(window.CheapQR && window.CheapQR.lang === "en" ? "en-US" : "es", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   }
 
+  /** Plan lleno: añadir un QR extra desde aquí, sin pasar por la página de planes. */
+  function botonExtra(falta) {
+    var c = cuenta || {}, puede = c.estado === "activa" && c.tarjeta && V.PLANES[c.plan];
+    if (!puede) return '<a class="btn btn-p btn-lg btn-block" href="planes.html">Ver planes</a>';
+    return '<button class="btn btn-p btn-lg btn-block" type="button" id="extra"' + (falta ? " disabled" : "") + "><span>Añadir QR extra</span> · " + V.usd(V.PLANES[c.plan].extra[c.periodo]) + "<span>" + { mes: "/mes", trimestre: "/3 meses", anual: "/año" }[c.periodo] + "</span></button>" +
+      (falta ? '<p class="ayuda"><b>Primero conecta tu cuenta para cobrar.</b></p>' : "") +
+      '<a class="btn btn-g btn-block" style="margin-top:6px" href="planes.html">Ver planes</a>';
+  }
+  function abrirExtra() {
+    if (!nombreListo()) return;
+    // Lo mismo que revisa el servidor al encender: nadie paga por un QR que luego no se puede encender.
+    if (qr.pagina.tipo === "cobro" && qr.pagina.modo === "fijo" && !(qr.pagina.precios || []).length) { V.aviso("Añade al menos un precio, o deja que tu cliente escriba el monto.", "bad"); return; }
+    var c = cuenta, prueba = V.enPrueba(c);
+    $("mx-hoy").textContent = prueba ? "$0" : "≈ " + V.usd(c.extra_ahora);
+    $("mx-cada").textContent = c.se_cancela ? "Precio del QR extra" : { mes: "Después, cada mes", trimestre: "Después, cada 3 meses", anual: "Después, cada año" }[c.periodo];
+    $("mx-precio").textContent = (c.se_cancela ? "" : "+") + V.usd(V.PLANES[c.plan].extra[c.periodo]);
+    $("mx-nota").textContent = prueba ? "Hoy no pagas nada por añadirlo: se suma a tu primer cobro." : "Hoy pagas solo los días que quedan de tu periodo. Se cobra a la tarjeta de tu plan.";
+    $("mx-ok").textContent = prueba ? "Añadir y encender" : "Pagar y encender";
+    V.abrir("m-extra");
+  }
+  function anadirExtra() {
+    var btn = $("mx-ok"), texto = btn.textContent, lleno = function (c) { cuenta = c; return c.usados >= c.capacidad; };
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Procesando…';
+    guardar().then(function () {
+      if (pendiente) throw new Error("No se pudo guardar");
+      return V.api("cuenta");
+    }).then(function (c) {
+      // Si ya hay lugar (lo pagó antes o apagó otro), no se cobra otra vez.
+      if (!lleno(c)) return;
+      return V.api("extra_mas").then(function () { return V.api("cuenta"); }).then(function (n) {
+        if (lleno(n)) return V.api("revisar").then(function () { return V.api("cuenta"); }).then(lleno);
+      });
+    }).then(function () { return V.api("activar", { id: ID }); }).then(function (c) {
+      cuenta = c; return V.api("qr_get", { id: ID });
+    }).then(function (r) {
+      qr.estado = r.qr.estado; qr.escaneos = r.qr.escaneos;
+      pintarEstado(); dibujarQR(); refrescarVista(); V.cerrar("m-extra");
+      if (vivo()) exito();
+    }).catch(function (e) { V.cerrar("m-extra"); pintarEstado(); V.aviso(e.message, "bad"); })
+      .finally(function () { btn.disabled = false; btn.textContent = texto; });
+  }
+  /** Ventana final: ya funciona, con las descargas y Compartir. */
+  function exito() { $("mp-form").classList.add("hidden"); $("mp-envio").innerHTML = envio(); $("mp-hecho").classList.remove("hidden"); V.abrir("m-pago"); }
+
   /** Tarjeta de estado de Festivos y Fiestas: usan un lugar del plan o, sin plan, se pagan aparte. */
   function estadoEspecial() {
     var g = qr.pago || {}, pagado = V.pagado(qr, cuenta), precio = V.usd(V.PRECIO_ESPECIAL), borra = V.fechaBorrado(qr);
@@ -146,7 +190,7 @@
         '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>';
       if (cuenta.usados < cuenta.capacidad) return cab("Apagado") + "<p>Este QR va incluido en tu plan. Enciéndelo cuando quieras.</p>" +
         '<button class="btn btn-p btn-lg btn-block" type="button" id="encender"' + (sinConectar ? " disabled" : "") + ">Encender este QR</button>" + (sinConectar ? '<p class="ayuda"><b>Primero conecta tu cuenta para cobrar.</b></p>' : "") + lugares;
-      return cab("Apagado") + "<p>Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro para encender este.</p>" + '<a class="btn btn-p btn-lg btn-block" href="planes.html">Ver planes</a>' + lugares;
+      return cab("Apagado") + "<p>Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro para encender este.</p>" + botonExtra(sinConectar) + lugares;
     }
     if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + renueva + numeros() +
       '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>' + gestion;
@@ -223,8 +267,8 @@
     } else {
       h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-warn">Apagado</span></div>' +
         "<p>" + (c.capacidad > 0 ? "Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro para encender este." :
-          c.estado === "prueba" ? "Tu prueba gratis incluye 1 QR. Elige un plan para encender más." : "Elige un plan para que tu QR funcione al escanearlo.") + "</p>" +
-        '<a class="btn btn-p btn-lg btn-block" href="planes.html">Ver planes</a>';
+          c.estado === "prueba" ? "Tu prueba gratis incluye 1 QR. Elige un plan para encender más." : "Elige un plan para que tu QR funcione al escanearlo.") + "</p>" + botonExtra() +
+        (c.capacidad > 0 ? '<p class="ayuda" style="text-align:center;margin-top:8px"><span>QR encendidos</span> <b>' + c.usados + "</b> <span>de</span> <b>" + c.capacidad + "</b></p>" : "");
     }
     e.innerHTML = h;
   }
@@ -507,7 +551,7 @@
         qr.estado = r.qr.estado; qr.pago = r.qr.pago; qr.escaneos = r.qr.escaneos;
         pintarEstado(); dibujarQR(); refrescarVista();
         if (estado !== "ok" && estado !== "prueba") return;
-        if (vivo()) { $("mp-form").classList.add("hidden"); $("mp-envio").innerHTML = envio(); $("mp-hecho").classList.remove("hidden"); V.abrir("m-pago"); return; }
+        if (vivo()) { exito(); return; }
         if (++intentos < 6) setTimeout(mirar, 2500);
         else V.aviso("Tu pago se está procesando. Recarga la página en un minuto.", "ok");
       }).catch(function (e) { V.aviso(e.message, "bad"); });
@@ -571,6 +615,7 @@
     $("recargar").addEventListener("click", function () { guardar().then(refrescarVista); });
     $("estado").addEventListener("click", function (e) {
       if (e.target.id === "probar") abrirPrueba();
+      if (e.target.closest("#extra")) abrirExtra();
       if (e.target.id === "esp-pagar" && INV) pedirCuenta();
       else if (e.target.id === "esp-pagar" && nombreListo()) irAStripe("pagar_especial", {}, e.target);
       if (e.target.id === "esp-facturas") irAStripe("portal", {}, e.target);
@@ -587,6 +632,7 @@
       var s = $("cx-pais"); if (s && !s.value) { V.aviso("Elige el país de tu negocio.", "bad"); s.focus(); return; }
       irAStripe("conectar", { pais: s ? s.value : conexion.pais }, e.target);
     });
+    $("mx-ok").addEventListener("click", anadirExtra);
     $("mp-ok").addEventListener("click", function () { irAStripe("probar", pintarPrueba(), this); });
     $("mp-periodo").addEventListener("change", pintarPrueba);
     $("mp-planes").addEventListener("click", function (e) {

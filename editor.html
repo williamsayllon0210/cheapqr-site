@@ -10,8 +10,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="css/estilos.css?v=20270122">
-<script defer src="js/i18n.js?v=20270122"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270123">
+<script defer src="js/i18n.js?v=20270123"></script>
 <style>
 .barra-ed{display:flex;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
 .barra-ed h1{font-size:24px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -221,6 +221,18 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
   </div>
 </main>
 
+<!-- QR extra: se cobra a la tarjeta del plan y este QR se enciende -->
+<div class="modal" id="m-extra" role="dialog" aria-modal="true" aria-labelledby="mx-t">
+  <div class="box">
+    <h3 id="mx-t">Añadir un QR extra</h3>
+    <p style="color:var(--mu);margin-bottom:0">Se añade a tu plan y este QR se enciende al momento.</p>
+    <div class="mp-cobro"><div><span>Hoy pagas</span><b id="mx-hoy"></b></div><div><span id="mx-cada"></span><b id="mx-precio"></b></div></div>
+    <p class="ayuda" id="mx-nota" style="margin-top:10px"></p>
+    <button class="btn btn-p btn-lg btn-block" type="button" id="mx-ok" style="margin-top:14px"></button>
+    <button class="btn btn-g btn-block" type="button" data-cerrar style="margin-top:6px">Ahora no</button>
+  </div>
+</div>
+
 <!-- Pago simulado -->
 <div class="modal" id="m-pago" role="dialog" aria-modal="true" aria-labelledby="mp-t">
   <div class="box">
@@ -254,17 +266,17 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 </div>
 
 
-<script defer src="lib/qrcode.js?v=20270122"></script>
-<script defer src="lib/supabase.js?v=20270122"></script>
-<script defer src="js/config.js?v=20270122"></script>
-<script defer src="js/comun.js?v=20270122"></script>
-<script defer src="js/qr-dibujo.js?v=20270122"></script>
-<script defer src="js/presentaciones.js?v=20270122"></script>
-<script defer src="js/envio.js?v=20270122"></script>
-<script defer src="js/formulario.js?v=20270122"></script>
-<script defer src="js/cobro.js?v=20270122"></script>
-<script defer src="js/voz.js?v=20270122"></script>
-<script defer src="js/invitado.js?v=20270122"></script>
-<script defer src="js/editor.js?v=20270122"></script>
+<script defer src="lib/qrcode.js?v=20270123"></script>
+<script defer src="lib/supabase.js?v=20270123"></script>
+<script defer src="js/config.js?v=20270123"></script>
+<script defer src="js/comun.js?v=20270123"></script>
+<script defer src="js/qr-dibujo.js?v=20270123"></script>
+<script defer src="js/presentaciones.js?v=20270123"></script>
+<script defer src="js/envio.js?v=20270123"></script>
+<script defer src="js/formulario.js?v=20270123"></script>
+<script defer src="js/cobro.js?v=20270123"></script>
+<script defer src="js/voz.js?v=20270123"></script>
+<script defer src="js/invitado.js?v=20270123"></script>
+<script defer src="js/editor.js?v=20270123"></script>
 </body>
 </html>
