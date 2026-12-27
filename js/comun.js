@@ -443,7 +443,7 @@
     var en = window.CheapQR && window.CheapQR.lang === "en";
     var per = en ? { mes: "Monthly", trimestre: "Every 3 months", anual: "Yearly" } : V.NOMBRE_PERIODO;
     var x = String(c || "").split(":");
-    if (x[0] === "plan") return (en ? "" : "Plan ") + V.NOMBRE_PLAN[x[1]] + (en ? " plan" : "") + " · " + per[x[2]] +
+    if (x[0] === "plan") return (en || x[1] === "plus" ? "" : "Plan ") + V.NOMBRE_PLAN[x[1]] + (en && x[1] !== "plus" ? " plan" : "") + " · " + per[x[2]] +
       (+x[3] ? " · +" + x[3] + (en ? " extra QR" : " QR extra") : "") + (+x[4] ? (en ? " · credit " : " · descuento ") + V.usd(+x[4]) : "");
     if (x[0] === "especial") return (x[1] === "cobro" ? (en ? "Payment QR code" : "QR para cobrar") : x[1] === "fiesta" ? (en ? "Party QR code" : "QR de Fiesta") : (en ? "Holiday QR code" : "QR de Festivo")) + " · " + per.mes;
     if (x[0] === "extra") return en ? "Extra QR (rest of the period)" : "QR extra (lo que queda del periodo)";

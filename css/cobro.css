@@ -18,3 +18,6 @@
 .cb,.cb *{box-sizing:border-box}.cb h2{margin:0;line-height:1.2}.cb .ini img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .cb .av{margin:0;padding:10px 16px;background:#fff4d6;color:#6b4e00;font-size:13.5px;text-align:center}
 @media (min-width:600px){.cb-pag{background:#eceff4}.cb-pag .cb{width:440px;left:50%;right:auto;margin-left:-220px;box-shadow:0 0 40px rgba(20,25,40,.12)}}
+
+.cb .por{flex:none;height:138px;background:var(--cb) center/cover}.cb .cab.con{background:none;color:inherit;flex-direction:column;gap:8px;padding:0 16px 4px;text-align:center}
+.cb .cab.con .ini{width:80px;height:80px;margin-top:-44px;border-radius:21px;border:4px solid #fff;box-shadow:0 6px 18px rgba(20,25,40,.16);font-size:34px;position:relative}.cb .cab.con .ini img{border-radius:17px}

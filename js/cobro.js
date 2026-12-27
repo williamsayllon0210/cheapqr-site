@@ -8,9 +8,9 @@
   var LIM = { MXN: [1000, 20000000], BRL: [100, 5000000] };
   var TX = {
     es: { pagar: "Pagar", solo: "Solo propina", cuanto: "¿Cuánto vas a pagar?", elige: "Elige qué vas a pagar", nota: "Mesa o factura (opcional)", propina: "¿Quieres dejar propina?", dejas: "¿Cuánta propina quieres dejar?",
-      sin: "Sin propina", otra: "Otra", otraM: "Otra cantidad", total: "Total", incl: "Incluye # de propina", boton: "Pagar #", botonP: "Dejar # de propina", seguro: "Pago seguro con Stripe", listo: "Pago recibido", gracias: "¡Gracias por tu propina!", para: "Para", otro: "Hacer otro pago", muestra: "Es una muestra: no se cobró nada.", negocio: "Tu negocio", min: "Escribe al menos #", max: "El máximo es #", falta: "Elige qué vas a pagar", yendo: "Abriendo el pago…", previa: "Vista previa. Solo tú ves esta página: paga tu QR para que funcione al escanearlo." },
+      sin: "Sin propina", otra: "Otra", otraM: "Otra cantidad", total: "Total", incl: "Incluye # de propina", boton: "Pagar #", botonP: "Dejar # de propina", seguro: "Pago seguro con Stripe", listo: "Pago recibido", gracias: "¡Gracias por tu propina!", para: "Para", otro: "Hacer otro pago", muestra: "Es una muestra: no se cobró nada.", negocio: "Tu negocio", min: "Escribe al menos #", max: "El máximo es #", falta: "Elige qué vas a pagar", yendo: "Abriendo el pago…", previa: "Vista previa. Solo tú ves esta página: enciende tu QR para que funcione al escanearlo." },
     en: { pagar: "Pay", solo: "Tip only", cuanto: "How much are you paying?", elige: "Choose what you're paying for", nota: "Table or invoice (optional)", propina: "Would you like to leave a tip?", dejas: "How much would you like to tip?",
-      sin: "No tip", otra: "Other", otraM: "Other amount", total: "Total", incl: "Includes # tip", boton: "Pay #", botonP: "Leave a # tip", seguro: "Secure payment with Stripe", listo: "Payment received", gracias: "Thank you for your tip!", para: "To", otro: "Make another payment", muestra: "This is a sample: nothing was charged.", negocio: "Your business", min: "Enter at least #", max: "The maximum is #", falta: "Choose what you're paying for", yendo: "Opening payment…", previa: "Preview. Only you can see this page: pay for your QR code so it works when scanned." }
+      sin: "No tip", otra: "Other", otraM: "Other amount", total: "Total", incl: "Includes # tip", boton: "Pay #", botonP: "Leave a # tip", seguro: "Secure payment with Stripe", listo: "Payment received", gracias: "Thank you for your tip!", para: "To", otro: "Make another payment", muestra: "This is a sample: nothing was charged.", negocio: "Your business", min: "Enter at least #", max: "The maximum is #", falta: "Choose what you're paying for", yendo: "Opening payment…", previa: "Preview. Only you can see this page: turn on your QR code so it works when scanned." }
   };
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function boton(c, x) { var b = el("button", c, x); b.type = "button"; return b; }
@@ -46,6 +46,8 @@
       var h = el("div", "cab"), nom = p.nombre || T.negocio; var ini = el("span", "ini", nom.trim().charAt(0).toUpperCase()), foto = p.logo && o.img ? o.img(p.logo) : "";
       if (foto) { ini.textContent = ""; var im = el("img"); im.src = foto; im.alt = ""; ini.appendChild(im); }
       if (o.previa) s.appendChild(el("p", "av", T.previa));
+      var por = p.portada && o.img ? o.img(p.portada) : "";
+      if (por) { var cu = el("div", "por"); cu.style.backgroundImage = 'url("' + por + '")'; s.appendChild(cu); h.className = "cab con"; }
       h.appendChild(ini); h.appendChild(el("h2", "", nom)); s.appendChild(h);
       var c = el("div", "cu"); s.appendChild(c);
       if (p.propina) {

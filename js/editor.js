@@ -7,6 +7,7 @@
   var INV = false; // sin cuenta: el QR se arma en este dispositivo (js/invitado.js)
   var NUEVO = !ID && QS.has("nuevo"), CLASE = /^(link|festivo|fiesta|cobro)$/.test(QS.get("nuevo")) ? QS.get("nuevo") : "negocio";
   var AQUI = "editor.html?nuevo=" + CLASE;
+  if (NUEVO) try { if (QS.get("plan") === "plus") localStorage.setItem("cheapqr-plan", "plus"); else if (QS.get("plan")) localStorage.removeItem("cheapqr-plan"); } catch (e) {}
   var qr = null, cuenta = null;
   var tGuardar = null, guardando = null, pendiente = false, tVista = null;
   var logoCache = {}, conexion = null, F = null; // F: formulario de Festivos y Fiestas
@@ -304,8 +305,7 @@
     $("caja-fotos").classList.add("hidden"); $("caja-logo").classList.remove("hidden");
     $("ir-cobros").href = "cobros.html?id=" + encodeURIComponent(ID); $("ir-cobros").classList.toggle("hidden", INV);
     window.Cobro.formulario($("especial"), qr.pagina, function () { titulo(); programar(); });
-    var d = document.createElement("div"), l = document.createElement("span"); d.className = "campo"; l.className = "f-t"; l.textContent = "Logo";
-    d.appendChild(l); d.appendChild($("zona-logo")); $("especial").querySelector(".grupo").appendChild(d);
+    $("especial").querySelector(".grupo legend").after(document.querySelector(".fotos-cab")); // logo y portada, arriba del todo
     F = { enfocar: function () { $("cb-nombre").focus(); } };
     mirarConexion();
   }
@@ -450,6 +450,9 @@
     if (!nombreListo()) return;
     $("mp-form").classList.remove("hidden"); $("mp-hecho").classList.add("hidden");
     $("mp-periodo").value = "mes"; // siempre se empieza viendo el pago mensual
+    // Si venía del botón del Business Plan, ya sale elegido.
+    var quiere = ""; try { quiere = localStorage.getItem("cheapqr-plan"); } catch (e) {}
+    if (quiere === "plus") document.querySelectorAll("#mp-planes [data-plan]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.plan === "plus" ? "true" : "false"); });
     pintarPrueba();
     V.abrir("m-pago");
   }

@@ -653,7 +653,7 @@
     "Última actualización: 15 de diciembre de 2026. Responsable:": "Last updated: December 15, 2026. Data controller:",
     "[Tu nombre o empresa]": "[Your name or company]", "[país]": "[country]", ". Contacto:": ". Contact:",
     "Última actualización: 17 de diciembre de 2026.": "Last updated: December 17, 2026.",
-    "Última actualización: 22 de diciembre de 2026.": "Last updated: December 22, 2026.",
+    "Última actualización: 26 de diciembre de 2026.": "Last updated: December 26, 2026.",
     "CheapQR (cheapqr.online) es un servicio operado por Williams Ayllon, persona física con domicilio en California, Estados Unidos.":
       "CheapQR (cheapqr.online) is a service operated by Williams Ayllon, an individual based in California, United States.",
     "Responsable de tus datos: Williams Ayllon, que opera CheapQR (cheapqr.online) desde California, Estados Unidos.":
@@ -700,8 +700,8 @@
     "Tus derechos": "Your rights",
     "Puedes pedir ver, corregir o borrar tus datos escribiendo a": "You can ask to see, correct or delete your data by writing to",
     "Cookies": "Cookies",
-    "Guardamos en tu navegador un dato técnico para mantener tu sesión iniciada. Además, en las páginas de inicio, planes y registro de CheapQR usamos el Pixel de Meta para medir nuestros anuncios en Facebook e Instagram: le avisa a Meta cuando alguien visita esas páginas o crea una cuenta. No se usa en tu panel, en el editor ni en las páginas de los negocios que abren los QR. Puedes bloquearlo con las opciones de privacidad de tu navegador o en la configuración de anuncios de tu cuenta de Meta.":
-      "We store a technical item in your browser to keep you logged in. In addition, on CheapQR's home, plans and sign-up pages we use the Meta Pixel to measure our ads on Facebook and Instagram: it tells Meta when someone visits those pages or creates an account. It is not used in your dashboard, the editor or the business pages that QR codes open. You can block it with your browser's privacy settings or in the ad settings of your Meta account.",
+    "Guardamos en tu navegador un dato técnico para mantener tu sesión iniciada. Además, en las páginas informativas de CheapQR (inicio, tipos de QR, planes, tutoriales, textos legales y registro) usamos el Pixel de Meta para medir nuestros anuncios en Facebook e Instagram: le avisa a Meta cuando alguien visita esas páginas o crea una cuenta. No se usa en tu panel, en el editor ni en las páginas de los negocios que abren los QR. Puedes bloquearlo con las opciones de privacidad de tu navegador o en la configuración de anuncios de tu cuenta de Meta.":
+      "We store a technical item in your browser to keep you logged in. In addition, on CheapQR's informational pages (home, QR code types, plans, tutorials, legal pages and sign-up) we use the Meta Pixel to measure our ads on Facebook and Instagram: it tells Meta when someone visits those pages or creates an account. It is not used in your dashboard, the editor or the business pages that QR codes open. You can block it with your browser's privacy settings or in the ad settings of your Meta account.",
     /* Planes, prueba gratis y Business Plan */
     "¿Olvidaste tu contraseña?": "Forgot your password?",
     "Recupera tu contraseña": "Reset your password",
@@ -745,6 +745,13 @@
     "1 QR incluido": "1 QR code included",
     "3 QR incluidos": "3 QR codes included", "3 QR: Negocio, Cobrar y Reseñas de Google": "3 QR codes: Business, Get paid and Google reviews",
     "Negocio, Cobrar y Reseñas": "Business, Get paid and Reviews",
+    "1 QR: Negocio, Reseñas o un enlace": "1 QR code: Business, Reviews or a link",
+    "Una página con los datos de tu negocio, que se abre al escanear": "A page with your business details that opens when scanned",
+    "Incluye estos 3 QR": "Includes these 3 QR codes",
+    "Reseñas de Google o enlace": "Google reviews or link",
+    "Abre tus reseñas, tu menú, tu web…": "Opens your reviews, your menu, your website…",
+    "El botón «Mensaje» escribe a este número. Pon un celular que reciba mensajes.": "The “Message” button texts this number. Use a cell phone that receives texts.",
+    "CheapQR permite crear códigos QR que abren la página de tu negocio, un enlace, una página para cobrar, un mensaje festivo o una invitación. Puedes editar lo que abre tu QR en cualquier momento desde tu cuenta.": "CheapQR lets you create QR codes that open your business page, a link, a payment page, a holiday message or an invitation. You can edit what your QR code opens at any time from your account.",
     "Incluido en tu Business Plan": "Included in your Business Plan", "Este QR va incluido en tu Business Plan. Enciéndelo cuando quieras.": "This QR code is included in your Business Plan. Turn it on whenever you like.",
     "El Business Plan incluye este QR, el de tu negocio y el de tus reseñas por $19 al mes.": "The Business Plan includes this QR code, your business page and your reviews for $19 a month.",
     "Página completa de tu negocio": "A complete page for your business",
