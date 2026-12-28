@@ -5,7 +5,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var elegido = new URLSearchParams(location.search).get("elegir"); // desde un correo: ya viene con su plan
   if (!P[elegido]) elegido = "";
-  var periodo = "anual", cuenta = null, sesion = false, accion = null;
+  var periodo = "anual", cuenta = null, soloFestivos = false, sesion = false, accion = null;
   var STRIPE = V.COBROS !== "demo";
   var SUF = { mes: "/mes", trimestre: "/3 meses", anual: "/año" };
 
@@ -55,7 +55,7 @@
     } else if (c.estado === "vencida") {
       h += '<div class="fila"><h2><span>Tu plan:</span> <strong>' + V.NOMBRE_PLAN[c.plan] + '</strong></h2><span class="tag tag-warn">Vencido</span></div><div class="dato">Tu plan venció el ' + V.fecha(c.vigente_hasta) + ". Renueva para que tus QR vuelvan a funcionar.</div>";
     } else {
-      h += '<div class="fila"><h2>Aún no tienes plan</h2></div><div class="dato">Empieza con la prueba gratis de 3 días: abre tu QR y pulsa «Probar gratis 3 días».</div>';
+      h += '<div class="fila"><h2>Aún no tienes plan</h2></div><div class="dato">' + (soloFestivos ? "Los QR de Festivos y Fiestas no tienen prueba gratis: se pagan el día que los enciendes." : "Empieza con la prueba gratis de 3 días: abre tu QR y pulsa «Probar gratis 3 días».") + "</div>";
     }
     if (c.capacidad > 0) {
       h += '<div><div class="fila dato" style="margin-bottom:6px"><span>QR encendidos</span><span><b>' + c.usados + "</b> <span>de</span> <b>" + c.capacidad + "</b></span></div>" +
@@ -80,7 +80,7 @@
     var c = cuenta || { extras: 0 }, base = P[plan].base[periodo], ex = c.extras || 0, exTot = ex * P[plan].extra[periodo];
     var cambio = STRIPE ? !!c.tarjeta : c.estado === "activa";
     var credito = cambio ? Math.round(c.total_periodo * c.restante * 100) / 100 : 0;
-    var total = Math.max(0, base + exTot - credito), enP = V.enPrueba(c), nueva = STRIPE && c.estado === "nueva";
+    var total = Math.max(0, base + exTot - credito), enP = V.enPrueba(c), nueva = STRIPE && c.estado === "nueva" && !soloFestivos;
     if (enP) credito = 0;
     var h = fila("<strong>" + V.NOMBRE_PLAN[plan] + "</strong> · <span>" + V.NOMBRE_PERIODO[periodo] + "</span>", usd(base));
     if (ex) h += fila("<span>QR extra × " + ex + "</span>", usd(exTot));
@@ -166,6 +166,10 @@
       sesion = yo.sesion;
       if (!sesion) { $("nav-panel").textContent = "Entrar"; $("nav-panel").href = "entrar.html"; return; }
       cuenta = yo.cuenta;
+      // Si todos sus QR son de Festivos o Fiestas no hay prueba gratis: paga hoy.
+      if (cuenta.estado === "nueva") return V.api("qr_lista").then(function (r) { soloFestivos = r.qrs.length > 0 && r.qrs.every(function (q) { return V.sinPrueba(q.pagina); }); });
+    }).then(function () {
+      if (!sesion) return;
       if (cuenta.periodo && !pedido) periodo = cuenta.periodo;
       pintarCuenta(); pintarPrecios();
       var pago = new URLSearchParams(location.search).get("pago");

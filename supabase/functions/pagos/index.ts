@@ -64,13 +64,33 @@ Deno.serve(async (req) => {
       const a = await stripe.checkout.sessions.list({ customer: cu, status: "open", limit: 100 });
       for (const x of a.data) if (!x.metadata?.qr) await stripe.checkout.sessions.expire(x.id).catch(() => {});
     }
+    /** El QR que se va a encender al pagar. Festivos y Fiestas no tienen prueba gratis: se cobran el mismo día. */
+    async function qrElegido(): Promise<{ id: string; festivo: boolean; error?: string }> {
+      const no = (error: string) => ({ id: "", festivo: false, error });
+      const r = await admin.from("qrs").select("id,pagina").eq("dueno", user.id);
+      if (r.error) throw new Error(r.error.message);
+      // deno-lint-ignore no-explicit-any
+      const esFestivo = (x: any) => ["festivo", "fiesta"].includes(x.pagina?.tipo);
+      if (!d.qr) return { id: "", festivo: r.data.length > 0 && r.data.every(esFestivo) };
+      const q = r.data.find((x) => x.id === d.qr);
+      if (!q) return no("no_encontrado");
+      if (!String(q.pagina?.nombre ?? "").trim()) return no("sin_nombre");
+      if (q.pagina?.tipo === "cobro") {
+        // Nadie paga ni empieza su prueba antes de poder cobrar con su QR.
+        const l = await admin.from("cuentas_cobro").select("lista").eq("dueno", user.id).maybeSingle();
+        if (l.error) throw new Error(l.error.message);
+        if (!l.data?.lista) return no("sin_conectar");
+        if (q.pagina.modo === "fijo" && !q.pagina.precios?.length) return no("sin_precios");
+      }
+      return { id: q.id, festivo: esFestivo(q) };
+    }
     const alEditor = (id: string, extra = "") => new URL("editor.html", volver).href + "?id=" + encodeURIComponent(id) + extra;
 
     switch (d.accion) {
       // Ya no se paga ningún QR aparte: comprar un QR es tener un plan. Queda por si alguien tiene abierta una página antigua.
       case "pagar_especial": return json({ error: "sin_plan" }, 409);
 
-      // Antes de borrar un QR del plan: se deja de cobrar. El último QR cancela el plan; los demás quitan un QR extra.
+      // Antes de borrar un QR del plan: si tenía un QR extra, se deja de cobrar. Nunca cancela el plan: para eso está «cancelar_plan».
       // La misma regla está en js/panel.js, que se la explica al cliente antes de confirmar.
       case "quitar_qr": {
         const r = await admin.from("qrs").select("id,estado").eq("dueno", user.id);
@@ -83,7 +103,7 @@ Deno.serve(async (req) => {
         const ex = s?.items.data.find((it) => /^cheapqr_extra_/.test(it.price.lookup_key ?? ""));
         const extras = ex?.quantity ?? 0, lugares = (/^cheapqr_plus_/.test(base?.price.lookup_key ?? "") ? 3 : 1) + extras;
         // Un borrador que no ocupaba lugar no cambia el cobro.
-        const efecto = !s ? "nada" : quedan === 0 ? "plan" : extras > 0 && (activo || quedan < lugares) ? "extra" : "nada";
+        const efecto = !s ? "nada" : extras > 0 && (activo || quedan < lugares) ? "extra" : "nada";
         // Si en otra ventana cambió algo, no se hace nada distinto de lo que el cliente leyó y aceptó.
         if (d.espera && d.espera !== efecto) return json({ error: "lista_cambio" }, 409);
         if (!s || efecto === "nada") return json({ ok: true, efecto });
@@ -95,17 +115,10 @@ Deno.serve(async (req) => {
         if (activo) await estado("borrador");
         let n: Stripe.Subscription;
         try {
-          if (efecto === "plan") {
-            // Con un cobro fallido se corta ya, para que no se siga intentando. Si no, funciona hasta el final de lo pagado.
-            n = s.status === "past_due"
-              ? await stripe.subscriptions.cancel(s.id, { expand: ["items.data.price"] })
-              : await stripe.subscriptions.update(s.id, { cancel_at_period_end: true, expand: ["items.data.price"] });
-          } else {
-            n = await stripe.subscriptions.update(s.id, {
-              items: [extras === 1 ? { id: ex!.id, deleted: true } : { id: ex!.id, quantity: extras - 1 }],
-              ...cobroDeCambio(s, false), expand: ["items.data.price"],
-            });
-          }
+          n = await stripe.subscriptions.update(s.id, {
+            items: [extras === 1 ? { id: ex!.id, deleted: true } : { id: ex!.id, quantity: extras - 1 }],
+            ...cobroDeCambio(s, false), expand: ["items.data.price"],
+          });
         } catch (e) {
           if (activo) await estado("activo");
           throw e;
@@ -131,21 +144,10 @@ Deno.serve(async (req) => {
         if (!PLANES.includes(d.plan) || !PERIODOS.includes(d.periodo)) return json({ error: "plan_invalido" }, 400);
         if (await suscripcion()) return json({ error: "ya_suscrito" }, 409);
         if (c.prueba_desde || c.vigente_desde) return json({ error: "prueba_usada" }, 409);
-        let qr = "";
-        if (d.qr) {
-          const r = await admin.from("qrs").select("id,pagina").eq("id", String(d.qr)).eq("dueno", user.id).maybeSingle();
-          if (r.error) throw new Error(r.error.message);
-          if (!r.data) return json({ error: "no_encontrado" }, 404);
-          if (!String(r.data.pagina?.nombre ?? "").trim()) return json({ error: "sin_nombre" }, 400);
-          if (r.data.pagina?.tipo === "cobro") {
-            // Nadie empieza su prueba antes de poder cobrar con su QR.
-            const l = await admin.from("cuentas_cobro").select("lista").eq("dueno", user.id).maybeSingle();
-            if (l.error) throw new Error(l.error.message);
-            if (!l.data?.lista) return json({ error: "sin_conectar" }, 409);
-            if (r.data.pagina.modo === "fijo" && !r.data.pagina.precios?.length) return json({ error: "sin_precios" }, 400);
-          }
-          qr = r.data.id;
-        }
+        const q = await qrElegido();
+        if (q.error) return json({ error: q.error }, 409);
+        if (q.festivo) return json({ error: "sin_prueba" }, 409);
+        const qr = q.id;
         const cu = await cliente();
         // Una sola prueba por cuenta, aunque el aviso de Stripe todavía no haya llegado a la base de datos.
         const previas = await stripe.subscriptions.list({ customer: cu, status: "all", limit: 100 });
@@ -175,6 +177,8 @@ Deno.serve(async (req) => {
           if (f.status === "open" && f.hosted_invoice_url) return json({ url: f.hosted_invoice_url });
         }
         if (viva) return json({ error: "ya_suscrito" }, 409);
+        const q = d.qr ? await qrElegido() : null;
+        if (q?.error) return json({ error: q.error }, 409);
         await cerrarAbiertas(await cliente());
         const plan = d.plan as Plan, periodo = d.periodo as Periodo;
         const items = [{ price: await precio("base", plan, periodo), quantity: 1 }];
@@ -184,11 +188,12 @@ Deno.serve(async (req) => {
           customer: await cliente(),
           client_reference_id: user.id,
           line_items: items,
+          metadata: { dueno: user.id, encender: q?.id ?? "" },
           subscription_data: { metadata: { dueno: user.id } },
           allow_promotion_codes: true,
           locale: d.idioma === "es" ? "es" : "en",
-          success_url: volver + "?pago=ok",
-          cancel_url: volver + "?pago=cancelado",
+          success_url: q ? alEditor(q.id, "&pago=ok") : volver + "?pago=ok",
+          cancel_url: q ? alEditor(q.id, "&pago=cancelado") : volver + "?pago=cancelado",
         });
         return json({ url: s.url });
       }
@@ -235,6 +240,18 @@ Deno.serve(async (req) => {
           items, ...cobroDeCambio(s, nuevo > actual),
           payment_behavior: "error_if_incomplete", expand: ["items.data.price"],
         });
+        await sincronizar(n, user.id);
+        return json({ ok: true });
+      }
+
+      // Cancelar el plan desde «Mis QR»: funciona hasta el final de lo pagado (o de la prueba) y no se vuelve a cobrar.
+      case "cancelar_plan": {
+        const s = await suscripcion();
+        if (!s) return json({ error: "sin_plan" }, 409);
+        // Con un cobro fallido se corta ya, para que no se siga intentando.
+        const n = s.status === "past_due"
+          ? await stripe.subscriptions.cancel(s.id, { expand: ["items.data.price"] })
+          : await stripe.subscriptions.update(s.id, { cancel_at_period_end: true, expand: ["items.data.price"] });
         await sincronizar(n, user.id);
         return json({ ok: true });
       }

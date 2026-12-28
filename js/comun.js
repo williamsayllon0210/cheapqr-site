@@ -145,6 +145,7 @@
       [/pago_vivo/, "No pudimos cancelar el pago de este QR. Inténtalo de nuevo en un momento."],
       [/lista_cambio/, "Tus QR o tu plan cambiaron en otra ventana. Recarga la página e inténtalo de nuevo."],
       [/prueba_usada/, "Ya usaste tu prueba gratis. Elige un plan para seguir."],
+      [/sin_prueba/, "Los QR de Festivos y Fiestas no tienen prueba gratis. Recarga la página para pagarlo hoy."],
       [/sin_lugar/, "Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro."],
       [/sin_plan/, "Primero elige un plan."],
       [/galeria_max/, "Llegaste al máximo de fotos de tu plan."],
@@ -196,6 +197,8 @@
   /** ¿El pago de este QR está al día? */
   V.FOTOS_ESPECIAL = 5;   // Igual que en supabase/10-fotos-especial.sql
   /** Con un plan al día, Cobrar, Festivos y Fiestas usan un lugar del plan como cualquier otro QR. */
+  /** Festivos y Fiestas no tienen prueba gratis: se pagan el mismo día que se encienden. */
+  V.sinPrueba = function (p) { return p.tipo === "festivo" || p.tipo === "fiesta"; };
   V.enPlan = function (q, cuenta) { return !!q.pagina.tipo && !!cuenta && !!cuenta.cobro_incluido && !(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date()); };
   V.pagado = function (q, cuenta) {
     if (V.enPlan(q, cuenta)) return true;
@@ -361,10 +364,11 @@
     desactivar: function (d) { return usuario().then(function () { return sb.rpc("desactivar_qr", { p_id: d.id }).then(ok); }); },
     /* Cobros con Stripe: los hace el servidor de cobros, nunca la página. */
     probar: function (d) { return cobro("probar", { qr: d.id || "", plan: d.plan, periodo: d.periodo }); },
-    pagar: function (d) { return cobro("pagar", d); },
+    pagar: function (d) { return cobro("pagar", { qr: d.id || "", plan: d.plan, periodo: d.periodo }); },
     cambiar: function (d) { return cobro("cambiar", d); },
     extra_mas: function () { return cobro("extra", { cambio: 1 }); },
     extra_menos: function () { return cobro("extra", { cambio: -1 }); },
+    cancelar_plan: function () { return cobro("cancelar_plan", {}); },
     portal: function (d) { return cobro("portal", d.id ? { qr: d.id, cancelar: !!d.cancelar } : {}); },
     /* QR para cobrar: la cuenta de Stripe del negocio y lo que le han pagado. */
     cobro_estado: function () { return cobro("estado", {}, "cobrar"); },

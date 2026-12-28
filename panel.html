@@ -10,8 +10,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="css/estilos.css?v=20270125">
-<script defer src="js/i18n.js?v=20270125"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270126">
+<script defer src="js/i18n.js?v=20270126"></script>
 <style>
 .cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:36px 0 24px}
 .cab h1{font-size:30px}
@@ -50,6 +50,7 @@
 .trio{display:grid;gap:8px;padding:12px;border-radius:20px;background:var(--ac-bg)}.trio p{margin:0 4px;font-size:14px}.trio p b{color:var(--ac-tx)}
 .item .clase{font-size:13px;color:var(--mu);margin:0 0 6px}
 </style>
+<style>.enl{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}</style>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -95,13 +96,25 @@
   </div>
 </div>
 
+<div class="modal" id="m-cancelar" role="dialog" aria-modal="true" aria-labelledby="mc-t">
+  <div class="box">
+    <h3 id="mc-t">¿Cancelar tu plan?</h3>
+    <p style="color:var(--mu)"><span>No se te cobrará más. Tus QR funcionan hasta el</span> <b id="mc-fecha"></b> <span>y después se apagan. Tus páginas se guardan por si quieres volver.</span></p>
+    <p style="margin-top:12px;padding:12px 14px;border-radius:12px;background:#faf9fd">Si solo quieres usar otro QR, no hace falta cancelar: apaga uno y enciende el otro.</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap">
+      <button class="btn btn-s" type="button" data-cerrar>Seguir con mi plan</button>
+      <button class="btn btn-d" type="button" id="mc-ok">Sí, cancelar plan</button>
+    </div>
+  </div>
+</div>
+
 <footer class="pie"><div class="wrap"><span>© 2026 CheapQR</span><a href="terminos.html">Términos</a><a href="privacidad.html">Privacidad</a></div></footer>
 
-<script defer src="lib/qrcode.js?v=20270125"></script>
-<script defer src="lib/supabase.js?v=20270125"></script>
-<script defer src="js/config.js?v=20270125"></script>
-<script defer src="js/comun.js?v=20270125"></script>
-<script defer src="js/qr-dibujo.js?v=20270125"></script>
-<script defer src="js/panel.js?v=20270125"></script>
+<script defer src="lib/qrcode.js?v=20270126"></script>
+<script defer src="lib/supabase.js?v=20270126"></script>
+<script defer src="js/config.js?v=20270126"></script>
+<script defer src="js/comun.js?v=20270126"></script>
+<script defer src="js/qr-dibujo.js?v=20270126"></script>
+<script defer src="js/panel.js?v=20270126"></script>
 </body>
 </html>

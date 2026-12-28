@@ -10,8 +10,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="css/estilos.css?v=20270125">
-<script defer src="js/i18n.js?v=20270125"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270126">
+<script defer src="js/i18n.js?v=20270126"></script>
 <style>
 .barra-ed{display:flex;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
 .barra-ed h1{font-size:24px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -245,8 +245,8 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
         <button type="button" data-plan="normal" aria-pressed="true"><span>Normal</span><b></b><small>1 QR incluido</small></button>
         <button type="button" data-plan="plus" aria-pressed="false"><span>Business Plan</span><b></b><small>Negocio, Cobrar y Reseñas</small></button>
       </div>
-      <div class="mp-cobro"><div><span>Hoy pagas</span><b>$0</b></div><div><span><span>Se cobra el</span> <span id="mp-fecha"></span></span><b id="mp-monto"></b></div></div>
-      <p style="font-size:14px;margin:10px 0 0"><strong>Tienes 3 días para cancelar.</strong> <span>Si cancelas antes de esa fecha, no se te cobra nada.</span> <span id="mp-cada"></span> <span>Cancelas cuando quieras desde tu cuenta.</span></p>
+      <div class="mp-cobro"><div><span>Hoy pagas</span><b id="mp-hoy">$0</b></div><div><span><span id="mp-luego">Se cobra el</span> <span id="mp-fecha"></span></span><b id="mp-monto"></b></div></div>
+      <p style="font-size:14px;margin:10px 0 0"><span id="mp-gratis"><strong>Tienes 3 días para cancelar.</strong> <span>Si cancelas antes de esa fecha, no se te cobra nada.</span></span> <span id="mp-cada"></span> <span>Cancelas cuando quieras desde tu cuenta.</span></p>
       <button class="btn btn-p btn-lg btn-block" type="button" id="mp-ok" style="margin-top:16px">Vincular tarjeta y empezar</button>
       <button class="btn btn-g btn-block" type="button" data-cerrar style="margin-top:6px">Ahora no</button>
     </div>
@@ -266,17 +266,17 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 </div>
 
 
-<script defer src="lib/qrcode.js?v=20270125"></script>
-<script defer src="lib/supabase.js?v=20270125"></script>
-<script defer src="js/config.js?v=20270125"></script>
-<script defer src="js/comun.js?v=20270125"></script>
-<script defer src="js/qr-dibujo.js?v=20270125"></script>
-<script defer src="js/presentaciones.js?v=20270125"></script>
-<script defer src="js/envio.js?v=20270125"></script>
-<script defer src="js/formulario.js?v=20270125"></script>
-<script defer src="js/cobro.js?v=20270125"></script>
-<script defer src="js/voz.js?v=20270125"></script>
-<script defer src="js/invitado.js?v=20270125"></script>
-<script defer src="js/editor.js?v=20270125"></script>
+<script defer src="lib/qrcode.js?v=20270126"></script>
+<script defer src="lib/supabase.js?v=20270126"></script>
+<script defer src="js/config.js?v=20270126"></script>
+<script defer src="js/comun.js?v=20270126"></script>
+<script defer src="js/qr-dibujo.js?v=20270126"></script>
+<script defer src="js/presentaciones.js?v=20270126"></script>
+<script defer src="js/envio.js?v=20270126"></script>
+<script defer src="js/formulario.js?v=20270126"></script>
+<script defer src="js/cobro.js?v=20270126"></script>
+<script defer src="js/voz.js?v=20270126"></script>
+<script defer src="js/invitado.js?v=20270126"></script>
+<script defer src="js/editor.js?v=20270126"></script>
 </body>
 </html>

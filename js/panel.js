@@ -12,9 +12,11 @@
     var b = document.getElementById("cuenta-banner"), c = cuenta;
     if (!c) return;
     var h = "", tipo = "ok";
+    // Festivos y Fiestas no tienen prueba gratis: no se le ofrece a quien solo tiene esos.
+    if (c.estado === "nueva" && lista.length && lista.every(function (q) { return V.sinPrueba(q.pagina); })) { b.innerHTML = ""; return; }
     if (c.estado === "activa") {
       h = V.enPrueba(c) ? "<p><strong>" + V.NOMBRE_PLAN[c.plan] + "</strong> · " + V.textoPrueba(c) + "</p>" : "<p><strong>" + V.NOMBRE_PLAN[c.plan] + "</strong> · <span>" + V.NOMBRE_PERIODO[c.periodo] + "</span> · <span>" + (c.se_cancela ? "Cancelado: funciona hasta el " : "Se renueva el ") + V.fecha(c.vigente_hasta) + "</span></p>";
-      h += '<p><span>QR encendidos</span> <b>' + c.usados + "</b> <span>de</span> <b>" + c.capacidad + '</b> · <a href="planes.html">Gestionar plan</a></p>';
+      h += '<p><span>QR encendidos</span> <b>' + c.usados + "</b> <span>de</span> <b>" + c.capacidad + '</b> · <a href="planes.html">Gestionar plan</a>' + (c.tarjeta && !c.se_cancela ? ' · <button class="enl" type="button" id="cancelar-plan">Cancelar plan</button>' : "") + "</p>";
     } else if (c.estado === "prueba") {
       h = "<p><strong>Prueba gratis: termina el " + fechaHora(c.prueba_hasta) + '</strong></p><a class="btn btn-p btn-sm" href="planes.html">Elegir un plan</a>';
     } else if (c.estado === "prueba_vencida") {
@@ -38,6 +40,8 @@
     var p = q.pagina, encendido = q.estado === "activo", vivo = encendido && V.pagado(q, cuenta), borra = p.tipo && !V.pagado(q, cuenta) ? V.fechaBorrado(q) : "";
     var plus = cuenta && cuenta.estado === "activa" && cuenta.plan === "plus";
     var nombre = p.nombre || "QR sin nombre";
+    // Con plan: apagar uno deja su lugar libre para encender otro, sin tocar el pago.
+    var conPlan = !!cuenta && cuenta.estado === "activa" && V.pagado(q, cuenta), cabe = conPlan && !vivo && cuenta.usados < cuenta.capacidad;
     return '<article class="item card" data-id="' + esc(q.id) + '">' +
       '<div class="arr"><div class="qr' + (vivo ? "" : " borr") + '" data-qr="' + esc(q.id) + '"></div><div style="min-width:0">' +
       (p.tipo ? '<p class="clase">' + (p.tipo === "cobro" ? "Cobrar" : p.tipo === "fiesta" ? "Fiesta" : "Festivo") + "</p>" : p.clase === "link" ? '<p class="clase">Link QR</p>' : "") + '<h3 data-no-tr>' + esc(nombre) + "</h3>" +
@@ -45,13 +49,15 @@
       '<div class="url">' + esc(q.url.replace(/^https?:\/\//, "")) + "</div></div></div>" +
       (vivo || q.escaneos.total ? '<div class="stats"><div><b>' + q.escaneos.total + '</b><span>escaneos</span></div><div><b>' + q.escaneos.ultimos7 + '</b><span>últimos 7 días</span></div><div><b>' + q.escaneos.hoy + "</b><span>hoy</span></div></div>" +
         (plus ? grafico(q.escaneos.serie) : "")
-              : '<p style="margin:0;color:var(--mu);font-size:14px">' + (cuenta && cuenta.estado === "nueva" ? "Ábrelo en el editor para probarlo gratis 3 días." :
-                  cuenta && cuenta.estado === "activa" ? "Ábrelo en el editor para encenderlo con tu plan." : "Elige un plan para encenderlo.") + "</p>") +
+              : '<p style="margin:0;color:var(--mu);font-size:14px">' + (cuenta && cuenta.estado === "nueva" && V.sinPrueba(p) ? "Ábrelo en el editor para encenderlo." : cuenta && cuenta.estado === "nueva" ? "Ábrelo en el editor para probarlo gratis 3 días." :
+                  cabe ? "Tienes lugar en tu plan para encender este QR." : conPlan ? "Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro para encender este." : "Elige un plan para encenderlo.") + "</p>") +
       (borra ? '<p style="margin:0;font-size:14px"><b>Si no vuelves a pagar, sus datos se borrarán el ' + borra + "</b></p>" : "") +
       '<div class="bt"><a class="btn btn-p btn-sm" href="editor.html?id=' + encodeURIComponent(q.id) + '">' + (vivo ? "Editar" : "Continuar") + "</a>" +
       '<a class="btn btn-s btn-sm" href="q/?id=' + encodeURIComponent(q.id) + '" target="_blank" rel="noopener">' + (vivo ? "Ver página" : "Vista previa") + "</a>" +
       (p.tipo === "fiesta" ? '<a class="btn btn-s btn-sm" href="invitados.html?id=' + encodeURIComponent(q.id) + '"><span>Invitados</span> <b data-inv="' + esc(q.id) + '"></b></a>' : "") +
       (p.tipo === "cobro" ? '<a class="btn btn-s btn-sm" href="cobros.html?id=' + encodeURIComponent(q.id) + '">Ver pagos</a>' : "") +
+      (vivo ? '<button class="btn btn-s btn-sm" type="button" data-apagar="' + esc(q.id) + '">Apagar QR</button>' :
+        cabe && p.nombre ? '<button class="btn btn-s btn-sm" type="button" data-encender="' + esc(q.id) + '">Encender QR</button>' : "") +
       '<button class="btn btn-g btn-sm" type="button" data-borrar="' + esc(q.id) + '" data-nombre="' + esc(nombre) + '" data-activo="' + (vivo ? 1 : 0) + '" data-cobra="' + (q.pago && q.pago.sub ? 1 : 0) + '">Eliminar</button></div>' +
       "</article>";
   }
@@ -105,13 +111,13 @@
   function alEliminar(id) {
     var c = cuenta, q = lista.filter(function (x) { return x.id === id; })[0], quedan = lista.length - 1;
     if (!q || !c || c.estado !== "activa" || !c.tarjeta || (q.pago && q.pago.sub)) return { efecto: "", html: "" };
-    var efecto = quedan === 0 ? "plan" : c.extras > 0 && (q.estado === "activo" || quedan < c.capacidad) ? "extra" : "nada";
+    var efecto = c.extras > 0 && (q.estado === "activo" || quedan < c.capacidad) ? "extra" : "nada";
     if (c.se_cancela) return { efecto: efecto, html: "<span>Tu plan ya está cancelado: no se te cobrará nada más.</span>" };
     var dia = "<b>" + V.fecha(c.vigente_hasta) + "</b>", total = c.total_periodo, queda = total - V.PLANES[c.plan].extra[c.periodo];
     return { efecto: efecto, html:
-      efecto === "plan" ? "<span>Es tu último QR, así que también se cancela tu plan. No se te cobrará nada el</span> " + dia + "." :
       efecto === "extra" ? "<span>También se quita ese QR extra de tu plan. Tu próximo pago, el</span> " + dia + ", <span>será de</span> <b>" + V.usd(queda) + "</b> <span>en vez de</span> <b>" + V.usd(total) + "</b>." :
-      "<span>Tu pago no cambia. Próximo pago:</span> <b>" + V.usd(total) + "</b>, " + dia + "." };
+      "<span>Tu plan sigue activo y tu pago no cambia. Próximo pago:</span> <b>" + V.usd(total) + "</b>, " + dia + "." +
+        (q.estado === "activo" ? " <span>Podrás encender otro QR en su lugar.</span>" : "") + (quedan === 0 ? " <span>Si ya no quieres usar ninguno, pulsa «Cancelar plan».</span>" : "") };
   }
 
   /** ¿Dejó un QR armado sin cuenta? Devuelve su clase. (al confirmar el correo se llega aquí) */
@@ -133,6 +139,20 @@
       if (c) return V.abrir("m-tipo");
       var n = e.target.closest("[data-nuevo]");
       if (n) return crear(n);
+      if (e.target.id === "cancelar-plan") {
+        document.getElementById("mc-fecha").textContent = V.fecha(cuenta.vigente_hasta);
+        return V.abrir("m-cancelar");
+      }
+      var a = e.target.closest("[data-apagar],[data-encender]");
+      if (a) {
+        a.disabled = true;
+        var on = !!a.dataset.encender;
+        return V.api(on ? "activar" : "desactivar", { id: a.dataset.encender || a.dataset.apagar }).then(function (c) {
+          cuenta = c;
+          V.aviso(on ? "¡Listo! Tu QR está encendido." : "QR apagado. Ya puedes encender otro en su lugar.", "ok");
+          return cargar();
+        }).catch(function (x) { V.aviso(x.message, "bad"); a.disabled = false; });
+      }
       var b = e.target.closest("[data-borrar]");
       if (!b) return;
       aBorrar = b.dataset.borrar;
@@ -144,6 +164,12 @@
       var x = alEliminar(aBorrar), cob = document.getElementById("mb-cobro");
       espera = x.efecto; cob.innerHTML = x.html; cob.classList.toggle("hidden", !x.html);
       V.abrir("m-borrar");
+    });
+    document.getElementById("mc-ok").addEventListener("click", function () {
+      var btn = this; btn.disabled = true;
+      V.api("cancelar_plan").then(function () { return V.api("cuenta"); }).then(function (c) {
+        cuenta = c; V.cerrar("m-cancelar"); V.aviso("Plan cancelado. No se te cobrará más.", "ok"); return cargar();
+      }).catch(function (e) { V.aviso(e.message, "bad"); }).finally(function () { btn.disabled = false; });
     });
     document.getElementById("mb-ok").addEventListener("click", function () {
       var btn = this; btn.disabled = true;

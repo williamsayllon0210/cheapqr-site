@@ -218,7 +218,11 @@
     var aviso = borra ? '<p class="ayuda"><b>Si no vuelves a pagar, sus datos se borrarán el ' + borra + "</b></p>" : "";
     if (g.sub) return cab("Pausado") + "<p>No pudimos cobrar la renovación. Actualiza tu tarjeta y el mismo QR volverá a funcionar.</p>" + aviso +
       '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-facturas">Actualizar mi tarjeta</button>';
-    // La primera vez: los mismos 3 días gratis que cualquier otro QR.
+    // La primera vez: Festivos y Fiestas se pagan hoy; Cobrar tiene sus 3 días gratis como cualquier otro QR.
+    if (cuenta && cuenta.estado === "nueva" && V.sinPrueba(qr.pagina)) return cab("Borrador") +
+      "<p>Ahora solo tú puedes ver tu página. Al pagar, tu QR se enciende y puedes descargarlo y enviarlo.</p>" +
+      '<button class="btn btn-p btn-lg btn-block" type="button" id="probar">Pagar y encender</button>' +
+      '<p class="ayuda" style="text-align:center;margin-top:8px">Plan Normal: $9 al mes. Se cobra hoy y cancelas cuando quieras.</p>';
     if (cuenta && cuenta.estado === "nueva") return cab("Borrador") +
       "<p>Ahora solo tú puedes ver tu página. Pruébala gratis 3 días: tu QR funcionará al escanearlo y podrás descargarlo.</p>" +
       '<button class="btn btn-p btn-lg btn-block" type="button" id="probar"' + (sinConectar ? " disabled" : "") + ">Probar gratis 3 días</button>" +
@@ -474,7 +478,7 @@
     return "qr-" + (n || "negocio") + "." + ext;
   }
   function avisarPago() {
-    V.aviso(V.pagado(qr, cuenta) ? "Primero enciende tu QR para descargarlo y compartirlo." : "Primero enciende tu QR (prueba gratis o plan) para descargarlo y compartirlo.", "bad");
+    V.aviso(V.pagado(qr, cuenta) || V.sinPrueba(qr.pagina) ? "Primero enciende tu QR para descargarlo y compartirlo." : "Primero enciende tu QR (prueba gratis o plan) para descargarlo y compartirlo.", "bad");
     $("estado").scrollIntoView({ behavior: "smooth", block: "center" });
   }
   /** Sin cuenta se puede armar todo; para encenderlo y descargarlo hace falta crearla. */
@@ -523,7 +527,13 @@
   }
   /** Antes de vincular la tarjeta: qué plan, cuánto se cobra y qué día. */
   function pintarPrueba() {
-    var plan = document.querySelector("#mp-planes [aria-pressed=true]").dataset.plan, per = $("mp-periodo").value, f = new Date(Date.now() + V.DIAS_PRUEBA * 864e5);
+    var plan = document.querySelector("#mp-planes [aria-pressed=true]").dataset.plan, per = $("mp-periodo").value, f = new Date(), hoy = V.sinPrueba(qr.pagina);
+    if (hoy) f.setMonth(f.getMonth() + V.MESES[per]); else f.setDate(f.getDate() + V.DIAS_PRUEBA);
+    $("mp-t").textContent = hoy ? "Enciende tu QR" : "Prueba gratis de 3 días";
+    $("mp-hoy").textContent = hoy ? V.usd(V.PLANES[plan].base[per]) : "$0";
+    $("mp-luego").textContent = hoy ? "Se renueva el" : "Se cobra el";
+    $("mp-gratis").classList.toggle("hidden", hoy);
+    $("mp-ok").textContent = hoy ? "Pagar y encender" : "Vincular tarjeta y empezar";
     document.querySelectorAll("#mp-planes [data-plan]").forEach(function (b) { b.querySelector("b").textContent = V.usd(V.PLANES[b.dataset.plan].base[per]); });
     $("mp-fecha").textContent = V.fecha(f.toISOString()); $("mp-monto").textContent = V.usd(V.PLANES[plan].base[per]);
     $("mp-cada").textContent = { mes: "Después se cobra cada mes.", trimestre: "Después se cobra cada 3 meses.", anual: "Después se cobra cada año." }[per];
@@ -563,7 +573,7 @@
       V.api("revisar").catch(function () {}).then(function () { return Promise.all([V.api("qr_get", { id: ID }), V.api("cuenta")]); }).then(function (x) {
         cuenta = x[1];
         // Suscripción lista pero el QR sigue apagado: se enciende desde aquí.
-        if (estado !== "prueba" || x[0].qr.estado === "activo" || cuenta.capacidad <= cuenta.usados) return x[0];
+        if ((estado !== "prueba" && estado !== "ok") || x[0].qr.estado === "activo" || cuenta.capacidad <= cuenta.usados) return x[0];
         return V.api("activar", { id: ID }).then(function (c) { cuenta = c; return V.api("qr_get", { id: ID }); });
       }).then(function (r) {
         qr.estado = r.qr.estado; qr.pago = r.qr.pago; qr.escaneos = r.qr.escaneos;
@@ -649,7 +659,7 @@
       irAStripe("conectar", { pais: s ? s.value : conexion.pais }, e.target);
     });
     $("mx-ok").addEventListener("click", anadirExtra);
-    $("mp-ok").addEventListener("click", function () { irAStripe("probar", pintarPrueba(), this); });
+    $("mp-ok").addEventListener("click", function () { irAStripe(V.sinPrueba(qr.pagina) ? "pagar" : "probar", pintarPrueba(), this); });
     $("mp-periodo").addEventListener("change", pintarPrueba);
     $("mp-planes").addEventListener("click", function (e) {
       var b = e.target.closest("[data-plan]"); if (!b) return;
