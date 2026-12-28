@@ -65,7 +65,7 @@
       h += '<div class="extras"><span class="dato">QR extra:</span> <b>' + c.extras + "</b>" +
         '<button class="btn btn-s btn-sm" type="button" id="b-extra">+ Añadir QR extra</button>' +
         (c.extras ? '<button class="btn btn-g btn-sm" type="button" id="b-quitar">Quitar uno</button>' : "") + "</div>" +
-        (prueba ? '<div class="dato">Hoy no pagas nada por añadirlo: se suma a tu primer cobro.</div>' : '<div class="dato">Agregar uno ahora cuesta ' + usd(c.extra_ahora) + " (lo que queda de tu periodo).</div>");
+        (prueba ? '<div class="dato">Podrás añadir QR extra después de tu primer cobro.</div>' : c.extras_libres > 0 ? '<div class="dato"><span>Tienes un lugar extra ya pagado. Añadirlo hoy cuesta $0, hasta el</span> ' + V.fecha(c.libres_hasta) + ".</div>" : '<div class="dato">Agregar uno ahora cuesta ' + usd(c.extra_ahora) + " (lo que queda de tu periodo).</div>");
     }
     if (STRIPE && c.tarjeta) {
       h += '<div><button class="btn btn-s btn-sm" type="button" id="b-portal">Facturas, tarjeta o cancelar</button></div>';
@@ -99,12 +99,11 @@
       '<p class="dato" style="margin:4px 0 0"><strong>Tienes 3 días para cancelar.</strong> <span>Si cancelas antes de esa fecha, no se te cobra nada.</span></p>';
   }
   function abrirExtra() {
+    if (V.enPrueba(cuenta)) return V.avisoPrueba(cuenta);
     var h = fila("<span>QR extra</span>", usd(P[cuenta.plan].extra[cuenta.periodo] / M[cuenta.periodo]) + "<span>/mes</span>");
-    if (V.enPrueba(cuenta)) h += fila("<span>Total hoy</span>", "$0", "tot") + primerCobro(cuenta.total_periodo + P[cuenta.plan].extra[cuenta.periodo], cuenta.vigente_hasta);
-    else {
-      h += fila("<span>Lo que queda de tu periodo</span>", Math.round(cuenta.restante * 100) + "%");
-      h += fila("<span>Total hoy</span>", (STRIPE ? "≈ " : "") + usd(cuenta.extra_ahora), "tot");
-    }
+    h += fila("<span>Lo que queda de tu periodo</span>", Math.round(cuenta.restante * 100) + "%");
+    h += cuenta.extras_libres > 0 ? fila("<span>Total hoy</span>", "$0", "tot") + '<p class="dato" style="margin:4px 0 0">Este lugar ya lo pagaste en este periodo: hoy no pagas nada.</p>' :
+      fila("<span>Total hoy</span>", (STRIPE ? "≈ " : "") + usd(cuenta.extra_ahora), "tot");
     $("mp-resumen").innerHTML = h;
     $("mp-t").textContent = "Añadir un QR extra";
     accion = { tipo: "extra" };
@@ -116,7 +115,7 @@
   function textoBoton() {
     if (!STRIPE) return "Simular pago";
     if (accion && accion.tipo === "probar") return "Vincular tarjeta y empezar";
-    if (V.enPrueba(cuenta)) return "Confirmar";
+    if (V.enPrueba(cuenta) || (accion && accion.tipo === "extra" && cuenta.extras_libres > 0)) return "Confirmar";
     return accion && accion.tipo === "pagar" ? "Ir a pagar con tarjeta" : "Confirmar y cobrar a mi tarjeta";
   }
 

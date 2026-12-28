@@ -59,6 +59,14 @@ Deno.serve(async (req) => {
     const cobroDeCambio = (s: Stripe.Subscription, cobrar: boolean) => s.status === "trialing" && s.trial_end
       ? { trial_end: s.trial_end, proration_behavior: "none" as const }
       : { proration_behavior: cobrar ? "always_invoice" as const : "none" as const };
+    /** Extras que ya se pagaron en este periodo: si elimina uno, su lugar se conserva hasta que termine. */
+    const pagados = () => c.pagados_hasta && new Date(c.pagados_hasta) > new Date() ? Number(c.extras_pagados) || 0 : 0;
+    /** Apunta los extras pagados antes de bajar la cantidad. En la prueba todavía no se ha pagado ninguno. */
+    async function conservarLugar(s: Stripe.Subscription, extras: number) {
+      if (s.status !== "active" || !c.vigente_hasta) return;
+      const r = await admin.from("cuentas").update({ extras_pagados: Math.max(pagados(), extras), pagados_hasta: c.vigente_hasta }).eq("dueno", user.id);
+      if (r.error) throw new Error(r.error.message);
+    }
     /** Cierra las páginas de pago del plan que dejó abiertas en otra ventana: así no se suscribe dos veces. */
     async function cerrarAbiertas(cu: string) {
       const a = await stripe.checkout.sessions.list({ customer: cu, status: "open", limit: 100 });
@@ -123,6 +131,7 @@ Deno.serve(async (req) => {
           if (activo) await estado("activo");
           throw e;
         }
+        await conservarLugar(s, extras);
         await sincronizar(n, user.id);
         return json({ ok: true, efecto });
       }
@@ -217,6 +226,8 @@ Deno.serve(async (req) => {
           items, ...cobroDeCambio(s, true), payment_behavior: "error_if_incomplete",
           cancel_at_period_end: false, expand: ["items.data.price"],
         });
+        // Plan nuevo, periodo nuevo: los lugares pagados del anterior ya no cuentan.
+        await admin.from("cuentas").update({ extras_pagados: 0, pagados_hasta: null }).eq("dueno", user.id);
         await sincronizar(n, user.id);
         return json({ ok: true });
       }
@@ -232,14 +243,18 @@ Deno.serve(async (req) => {
         const actual = ex?.quantity ?? 0, nuevo = actual + (d.cambio === -1 ? -1 : 1);
         if (nuevo < 0) return json({ error: "sin_extras" }, 409);
         if (nuevo > 50) return json({ error: "maximo" }, 409);
+        // En los 3 días gratis solo funcionan los QR que activó: los extras, después del primer cobro.
+        if (nuevo > actual && s.status === "trialing") return json({ error: "en_prueba" }, 409);
         const items = ex
           ? [nuevo === 0 ? { id: ex.id, deleted: true } : { id: ex.id, quantity: nuevo }]
           : [{ price: await precio("extra", m[1] as Plan, m[2] as Periodo), quantity: 1 }];
         // Añadir: se cobra al momento lo que queda del periodo. Quitar: sin reembolso del periodo actual.
+        // Si ese lugar ya se pagó en este periodo, hoy no se cobra otra vez: se suma desde el próximo pago.
         const n = await stripe.subscriptions.update(s.id, {
-          items, ...cobroDeCambio(s, nuevo > actual),
+          items, ...cobroDeCambio(s, nuevo > actual && pagados() <= actual),
           payment_behavior: "error_if_incomplete", expand: ["items.data.price"],
         });
+        if (nuevo < actual) await conservarLugar(s, actual);
         await sincronizar(n, user.id);
         return json({ ok: true });
       }

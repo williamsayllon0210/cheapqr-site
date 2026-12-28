@@ -146,6 +146,7 @@
       [/lista_cambio/, "Tus QR o tu plan cambiaron en otra ventana. Recarga la página e inténtalo de nuevo."],
       [/prueba_usada/, "Ya usaste tu prueba gratis. Elige un plan para seguir."],
       [/sin_prueba/, "Los QR de Festivos y Fiestas no tienen prueba gratis. Recarga la página para pagarlo hoy."],
+      [/en_prueba/, "Durante tus 3 días gratis solo puedes usar los QR que activaste. Los cambios se hacen después de tu primer cobro."],
       [/sin_lugar/, "Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro."],
       [/sin_plan/, "Primero elige un plan."],
       [/galeria_max/, "Llegaste al máximo de fotos de tu plan."],
@@ -432,6 +433,15 @@
   V.DIAS_PRUEBA = 3; // igual que en supabase/functions/pagos
   /** Suscrito con tarjeta y todavía dentro de los 3 días para cancelar sin pagar. */
   V.enPrueba = function (c) { return !!c && c.estado === "activa" && !!c.tarjeta && new Date(c.vigente_hasta) - new Date(c.vigente_desde) < 5 * 864e5; };
+  /** En los 3 días gratis solo funcionan los QR que activó: este aviso sale al querer apagar, cambiar o añadir otros. */
+  V.avisoPrueba = function (c) {
+    var m = document.getElementById("m-prueba");
+    if (!m) { m = document.createElement("div"); m.className = "modal"; m.id = "m-prueba"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-labelledby", "mpr-t"); document.body.appendChild(m); }
+    m.innerHTML = '<div class="box"><h3 id="mpr-t">Estás en tus 3 días gratis</h3><p style="color:var(--mu)">Por ahora solo puedes usar los QR que activaste. Sí puedes editarlos todo lo que quieras.</p>' +
+      (c.se_cancela ? "" : '<p style="margin-top:12px;padding:12px 14px;border-radius:12px;background:#faf9fd"><span>Después de tu primer cobro, el</span> <b>' + V.fechaHora(c.vigente_hasta) + "</b>, <span>podrás apagar, cambiar o añadir otros QR.</span></p>") +
+      '<button class="btn btn-p btn-block" type="button" data-cerrar style="margin-top:18px">Entendido</button></div>';
+    V.abrir("m-prueba");
+  };
   V.fechaHora = function (iso) {
     return new Date(iso).toLocaleString(V.lang === "en" ? "en-US" : "es", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   };

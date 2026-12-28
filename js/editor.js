@@ -134,10 +134,13 @@
   /** Plan lleno: añadir un QR extra desde aquí, sin pasar por la página de planes. */
   function botonExtra() {
     var c = cuenta || {}, puede = c.estado === "activa" && c.tarjeta && V.PLANES[c.plan];
+    if (V.enPrueba(c)) return botonLuego();
     if (!puede) return '<a class="btn btn-p btn-lg btn-block" href="planes.html">Ver planes</a>';
     return '<button class="btn btn-p btn-lg btn-block" type="button" id="extra"><span>Añadir QR extra</span> <span>· ' + V.usd(V.PLANES[c.plan].extra[c.periodo]) + "<span>" + { mes: "/mes", trimestre: "/3 meses", anual: "/año" }[c.periodo] + "</span></span></button>" +
       '<a class="btn btn-g btn-block" style="margin-top:6px" href="planes.html">Ver planes</a>';
   }
+  /** En los 3 días gratis no se encienden otros QR: el botón explica cuándo se puede. */
+  function botonLuego() { return '<button class="btn btn-s btn-lg btn-block" type="button" id="luego">¿Cuándo puedo encenderlo?</button>'; }
   /** QR de Cobrar sin la cuenta conectada: el extra se paga ya y el QR se enciende solo al conectarla. */
   function faltaConectar() { return qr.pagina.tipo === "cobro" && !!conexion && !conexion.lista && !conexion.error; }
   function abrirExtra() {
@@ -145,13 +148,14 @@
     if (qr.pagina.tipo === "cobro" && !conexion) { mirarConexion().then(abrirExtra); return; }
     // Lo mismo que revisa el servidor al encender: nadie paga por un QR que luego no se puede encender.
     if (qr.pagina.tipo === "cobro" && qr.pagina.modo === "fijo" && !(qr.pagina.precios || []).length) { V.aviso("Añade al menos un precio, o deja que tu cliente escriba el monto.", "bad"); return; }
-    var c = cuenta, prueba = V.enPrueba(c), falta = faltaConectar();
+    var c = cuenta, falta = faltaConectar();
+    if (V.enPrueba(c)) { V.avisoPrueba(c); return; }
     $("mx-que").textContent = falta ? "Se añade a tu plan. Este QR se enciende solo en cuanto conectes tu cuenta para cobrar." : "Se añade a tu plan y este QR se enciende al momento.";
-    $("mx-hoy").textContent = prueba ? "$0" : "≈ " + V.usd(c.extra_ahora);
+    $("mx-hoy").textContent = c.extras_libres > 0 ? "$0" : "≈ " + V.usd(c.extra_ahora);
     $("mx-cada").textContent = c.se_cancela ? "Precio del QR extra" : { mes: "Después, cada mes", trimestre: "Después, cada 3 meses", anual: "Después, cada año" }[c.periodo];
     $("mx-precio").textContent = (c.se_cancela ? "" : "+") + V.usd(V.PLANES[c.plan].extra[c.periodo]);
-    $("mx-nota").textContent = prueba ? "Hoy no pagas nada por añadirlo: se suma a tu primer cobro." : "Hoy pagas solo los días que quedan de tu periodo. Se cobra a la tarjeta de tu plan.";
-    $("mx-ok").textContent = falta ? (prueba ? "Añadir QR extra" : "Pagar QR extra") : prueba ? "Añadir y encender" : "Pagar y encender";
+    $("mx-nota").textContent = c.extras_libres > 0 ? "Este lugar ya lo pagaste en este periodo: hoy no pagas nada." : "Hoy pagas solo los días que quedan de tu periodo. Se cobra a la tarjeta de tu plan.";
+    $("mx-ok").textContent = c.extras_libres > 0 ? (falta ? "Añadir QR extra" : "Añadir y encender") : falta ? "Pagar QR extra" : "Pagar y encender";
     V.abrir("m-extra");
   }
   function anadirExtra() {
@@ -207,6 +211,7 @@
       var lugares = '<p class="ayuda" style="text-align:center;margin-top:8px"><span>QR encendidos</span> <b>' + cuenta.usados + "</b> <span>de</span> <b>" + cuenta.capacidad + "</b></p>";
       if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + '<p class="ayuda" style="margin-top:-6px"><b>Incluido en tu plan</b></p>' + numeros() +
         '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>';
+      if (V.enPrueba(cuenta) && (V.sinPrueba(qr.pagina) || cuenta.usados >= cuenta.capacidad)) return cab("Apagado") + "<p>Podrás encenderlo después de tu primer cobro.</p>" + botonLuego() + lugares;
       if (cuenta.usados < cuenta.capacidad) return cab("Apagado") + "<p>Este QR va incluido en tu plan. Enciéndelo cuando quieras.</p>" +
         '<button class="btn btn-p btn-lg btn-block" type="button" id="encender"' + (sinConectar ? " disabled" : "") + ">Encender este QR</button>" + (sinConectar ? '<p class="ayuda"><b>Primero conecta tu cuenta para cobrar.</b></p>' : "") + lugares;
       return cab("Apagado") + "<p>Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro para encender este.</p>" + botonExtra() + lugares;
@@ -289,7 +294,7 @@
         '<p class="ayuda" style="text-align:center;margin-top:8px"><span>QR encendidos</span> <b>' + c.usados + "</b> <span>de</span> <b>" + c.capacidad + "</b></p>";
     } else {
       h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-warn">Apagado</span></div>' +
-        "<p>" + (c.capacidad > 0 ? "Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro para encender este." :
+        "<p>" + (V.enPrueba(c) ? "Podrás encenderlo después de tu primer cobro." : c.capacidad > 0 ? "Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro para encender este." :
           c.estado === "prueba" ? "Tu prueba gratis incluye 1 QR. Elige un plan para encender más." : "Elige un plan para que tu QR funcione al escanearlo.") + "</p>" + botonExtra() +
         (c.capacidad > 0 ? '<p class="ayuda" style="text-align:center;margin-top:8px"><span>QR encendidos</span> <b>' + c.usados + "</b> <span>de</span> <b>" + c.capacidad + "</b></p>" : "");
     }
@@ -644,10 +649,12 @@
     $("estado").addEventListener("click", function (e) {
       if (e.target.id === "probar") abrirPrueba();
       if (e.target.closest("#extra")) abrirExtra();
+      if (e.target.id === "luego") V.avisoPrueba(cuenta);
       if (e.target.id === "esp-facturas") irAStripe("portal", {}, e.target);
       if (e.target.id === "esp-cancelar") irAStripe("portal", { cancelar: true }, e.target);
       if (e.target.id === "encender" && nombreListo()) accionPlan("activar", e.target);
-      if (e.target.id === "apagar") accionPlan("desactivar", e.target);
+      if (e.target.id === "apagar" && V.enPrueba(cuenta)) V.avisoPrueba(cuenta);
+      else if (e.target.id === "apagar") accionPlan("desactivar", e.target);
       if (e.target.id === "copiar") {
         copiarEnlace(qr.url, "Enlace copiado.");
       }
