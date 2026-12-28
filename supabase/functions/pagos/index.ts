@@ -1,7 +1,7 @@
 // CheapQR — servidor de cobros: lo llama la página cuando el cliente elige plan,
 // cambia de plan, añade o quita un QR extra, o quiere ver sus facturas / cancelar.
 import type Stripe from "npm:stripe@17.7.0";
-import { admin, CORS, json, precio, precioEspecial, sincronizar, SITIO, stripe, type Periodo, type Plan } from "../_shared/comun.ts";
+import { admin, CORS, json, precio, sincronizar, SITIO, stripe, type Periodo, type Plan } from "../_shared/comun.ts";
 
 const PLANES = ["normal", "plus"], PERIODOS = ["mes", "trimestre", "anual"], DIAS_PRUEBA = 3;
 
@@ -67,37 +67,51 @@ Deno.serve(async (req) => {
     const alEditor = (id: string, extra = "") => new URL("editor.html", volver).href + "?id=" + encodeURIComponent(id) + extra;
 
     switch (d.accion) {
-      // Festivos y Fiestas: $9 al mes por ese QR, sin prueba y aparte del plan.
-      case "pagar_especial": {
-        const q = await miEspecial();
+      // Ya no se paga ningún QR aparte: comprar un QR es tener un plan. Queda por si alguien tiene abierta una página antigua.
+      case "pagar_especial": return json({ error: "sin_plan" }, 409);
+
+      // Antes de borrar un QR del plan: se deja de cobrar. El último QR cancela el plan; los demás quitan un QR extra.
+      // La misma regla está en js/panel.js, que se la explica al cliente antes de confirmar.
+      case "quitar_qr": {
+        const r = await admin.from("qrs").select("id,estado").eq("dueno", user.id);
+        if (r.error) throw new Error(r.error.message);
+        const q = r.data.find((x) => x.id === d.qr);
         if (!q) return json({ error: "no_encontrado" }, 404);
-        const nombre = String(q.pagina?.nombre ?? "").trim(), tipo = ["fiesta", "cobro"].includes(q.pagina.tipo) ? q.pagina.tipo : "festivo";
-        if (!nombre) return json({ error: "sin_nombre" }, 400);
-        if (tipo === "cobro") {
-          // Nadie paga la cuota antes de poder cobrar con su QR.
-          const l = await admin.from("cuentas_cobro").select("lista").eq("dueno", user.id).maybeSingle();
-          if (l.error) throw new Error(l.error.message);
-          if (!l.data?.lista) return json({ error: "sin_conectar" }, 409);
-          if (q.pagina.modo === "fijo" && !q.pagina.precios?.length) return json({ error: "sin_precios" }, 400);
+        const s = await suscripcion();
+        const quedan = r.data.length - 1, activo = q.estado === "activo";
+        const base = s?.items.data.find((it) => /^cheapqr_(normal|plus)_/.test(it.price.lookup_key ?? ""));
+        const ex = s?.items.data.find((it) => /^cheapqr_extra_/.test(it.price.lookup_key ?? ""));
+        const extras = ex?.quantity ?? 0, lugares = (/^cheapqr_plus_/.test(base?.price.lookup_key ?? "") ? 3 : 1) + extras;
+        // Un borrador que no ocupaba lugar no cambia el cobro.
+        const efecto = !s ? "nada" : quedan === 0 ? "plan" : extras > 0 && (activo || quedan < lugares) ? "extra" : "nada";
+        // Si en otra ventana cambió algo, no se hace nada distinto de lo que el cliente leyó y aceptó.
+        if (d.espera && d.espera !== efecto) return json({ error: "lista_cambio" }, 409);
+        if (!s || efecto === "nada") return json({ ok: true, efecto });
+        // Se apaga primero: al bajar los lugares del plan no debe apagarse otro QR en vez de este.
+        const estado = async (v: string) => {
+          const x = await admin.from("qrs").update({ estado: v }).eq("id", q.id).eq("dueno", user.id);
+          if (x.error) throw new Error(x.error.message);
+        };
+        if (activo) await estado("borrador");
+        let n: Stripe.Subscription;
+        try {
+          if (efecto === "plan") {
+            // Con un cobro fallido se corta ya, para que no se siga intentando. Si no, funciona hasta el final de lo pagado.
+            n = s.status === "past_due"
+              ? await stripe.subscriptions.cancel(s.id, { expand: ["items.data.price"] })
+              : await stripe.subscriptions.update(s.id, { cancel_at_period_end: true, expand: ["items.data.price"] });
+          } else {
+            n = await stripe.subscriptions.update(s.id, {
+              items: [extras === 1 ? { id: ex!.id, deleted: true } : { id: ex!.id, quantity: extras - 1 }],
+              ...cobroDeCambio(s, false), expand: ["items.data.price"],
+            });
+          }
+        } catch (e) {
+          if (activo) await estado("activo");
+          throw e;
         }
-        if (q.esp_sub) {
-          const s = await stripe.subscriptions.retrieve(q.esp_sub).catch(() => null);
-          if (s && ["active", "trialing", "past_due"].includes(s.status)) return json({ error: "ya_activo" }, 409);
-        }
-        const cu = await cliente();
-        // Si dejó otra página de pago abierta para este QR, se cierra: así no se paga dos veces.
-        const abiertas = await stripe.checkout.sessions.list({ customer: cu, status: "open", limit: 100 });
-        for (const a of abiertas.data) if (a.metadata?.qr === q.id) await stripe.checkout.sessions.expire(a.id).catch(() => {});
-        const metadata = { dueno: user.id, qr: q.id, tipo };
-        const s = await stripe.checkout.sessions.create({
-          mode: "subscription", customer: cu, client_reference_id: user.id, metadata,
-          line_items: [{ price: await precioEspecial(tipo), quantity: 1 }],
-          subscription_data: { metadata, description: `QR: ${nombre}`.slice(0, 200) },
-          expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
-          locale: d.idioma === "es" ? "es" : "en",
-          success_url: alEditor(q.id, "&pago=ok"), cancel_url: alEditor(q.id, "&pago=cancelado"),
-        });
-        return json({ url: s.url });
+        await sincronizar(n, user.id);
+        return json({ ok: true, efecto });
       }
 
       // Antes de borrar el QR: se cancela su cobro al momento.
@@ -119,10 +133,17 @@ Deno.serve(async (req) => {
         if (c.prueba_desde || c.vigente_desde) return json({ error: "prueba_usada" }, 409);
         let qr = "";
         if (d.qr) {
-          const r = await admin.from("qrs").select("id,pagina,especial").eq("id", String(d.qr)).eq("dueno", user.id).maybeSingle();
+          const r = await admin.from("qrs").select("id,pagina").eq("id", String(d.qr)).eq("dueno", user.id).maybeSingle();
           if (r.error) throw new Error(r.error.message);
-          if (!r.data || r.data.especial) return json({ error: "no_encontrado" }, 404);
+          if (!r.data) return json({ error: "no_encontrado" }, 404);
           if (!String(r.data.pagina?.nombre ?? "").trim()) return json({ error: "sin_nombre" }, 400);
+          if (r.data.pagina?.tipo === "cobro") {
+            // Nadie empieza su prueba antes de poder cobrar con su QR.
+            const l = await admin.from("cuentas_cobro").select("lista").eq("dueno", user.id).maybeSingle();
+            if (l.error) throw new Error(l.error.message);
+            if (!l.data?.lista) return json({ error: "sin_conectar" }, 409);
+            if (r.data.pagina.modo === "fijo" && !r.data.pagina.precios?.length) return json({ error: "sin_precios" }, 400);
+          }
           qr = r.data.id;
         }
         const cu = await cliente();

@@ -1,9 +1,9 @@
 /* CheapQR — panel con la lista de QR del cliente */
 (function () {
   "use strict";
-  var V = window.VQR, esc = V.esc, aBorrar = null;
+  var V = window.VQR, esc = V.esc, aBorrar = null, espera = "", lista = [];
 
-  var cuenta = null, soloEspecial = false;
+  var cuenta = null;
   function fechaHora(iso) {
     return new Date(iso).toLocaleString(window.CheapQR && window.CheapQR.lang === "en" ? "en-US" : "es", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   }
@@ -12,8 +12,6 @@
     var b = document.getElementById("cuenta-banner"), c = cuenta;
     if (!c) return;
     var h = "", tipo = "ok";
-    // Quien solo tiene Festivos o Fiestas no usa planes ni prueba gratis.
-    if (soloEspecial && c.estado === "nueva") { b.innerHTML = ""; return; }
     if (c.estado === "activa") {
       h = V.enPrueba(c) ? "<p><strong>" + V.NOMBRE_PLAN[c.plan] + "</strong> · " + V.textoPrueba(c) + "</p>" : "<p><strong>" + V.NOMBRE_PLAN[c.plan] + "</strong> · <span>" + V.NOMBRE_PERIODO[c.periodo] + "</span> · <span>" + (c.se_cancela ? "Cancelado: funciona hasta el " : "Se renueva el ") + V.fecha(c.vigente_hasta) + "</span></p>";
       h += '<p><span>QR encendidos</span> <b>' + c.usados + "</b> <span>de</span> <b>" + c.capacidad + '</b> · <a href="planes.html">Gestionar plan</a></p>';
@@ -47,7 +45,7 @@
       '<div class="url">' + esc(q.url.replace(/^https?:\/\//, "")) + "</div></div></div>" +
       (vivo || q.escaneos.total ? '<div class="stats"><div><b>' + q.escaneos.total + '</b><span>escaneos</span></div><div><b>' + q.escaneos.ultimos7 + '</b><span>últimos 7 días</span></div><div><b>' + q.escaneos.hoy + "</b><span>hoy</span></div></div>" +
         (plus ? grafico(q.escaneos.serie) : "")
-              : '<p style="margin:0;color:var(--mu);font-size:14px">' + (p.tipo ? (V.pagado(q, cuenta) ? "Ábrelo en el editor para encenderlo." : "Ábrelo en el editor para pagarlo y encenderlo.") : cuenta && cuenta.estado === "nueva" ? "Ábrelo en el editor para probarlo gratis 3 días." :
+              : '<p style="margin:0;color:var(--mu);font-size:14px">' + (cuenta && cuenta.estado === "nueva" ? "Ábrelo en el editor para probarlo gratis 3 días." :
                   cuenta && cuenta.estado === "activa" ? "Ábrelo en el editor para encenderlo con tu plan." : "Elige un plan para encenderlo.") + "</p>") +
       (borra ? '<p style="margin:0;font-size:14px"><b>Si no vuelves a pagar, sus datos se borrarán el ' + borra + "</b></p>" : "") +
       '<div class="bt"><a class="btn btn-p btn-sm" href="editor.html?id=' + encodeURIComponent(q.id) + '">' + (vivo ? "Editar" : "Continuar") + "</a>" +
@@ -61,7 +59,7 @@
   function cargar() {
     return V.api("qr_lista").then(function (r) {
       var c = document.getElementById("contenido");
-      soloEspecial = r.qrs.length > 0 && r.qrs.every(function (q) { return q.pagina.tipo; });
+      lista = r.qrs;
       banner();
       if (!r.qrs.length) {
         c.innerHTML = '<div class="vacio card"><div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 18h3v3h-3zM18 14h3v3h-3z"/></svg></div>' +
@@ -103,6 +101,19 @@
       .catch(function (e) { V.aviso(e.message, "bad"); btn.disabled = false; });
   }
 
+  /** Qué pasa con su cobro si elimina este QR. La misma regla está en supabase/functions/pagos (quitar_qr). */
+  function alEliminar(id) {
+    var c = cuenta, q = lista.filter(function (x) { return x.id === id; })[0], quedan = lista.length - 1;
+    if (!q || !c || c.estado !== "activa" || !c.tarjeta || (q.pago && q.pago.sub)) return { efecto: "", html: "" };
+    var efecto = quedan === 0 ? "plan" : c.extras > 0 && (q.estado === "activo" || quedan < c.capacidad) ? "extra" : "nada";
+    if (c.se_cancela) return { efecto: efecto, html: "<span>Tu plan ya está cancelado: no se te cobrará nada más.</span>" };
+    var dia = "<b>" + V.fecha(c.vigente_hasta) + "</b>", total = c.total_periodo, queda = total - V.PLANES[c.plan].extra[c.periodo];
+    return { efecto: efecto, html:
+      efecto === "plan" ? "<span>Es tu último QR, así que también se cancela tu plan. No se te cobrará nada el</span> " + dia + "." :
+      efecto === "extra" ? "<span>También se quita ese QR extra de tu plan. Tu próximo pago, el</span> " + dia + ", <span>será de</span> <b>" + V.usd(queda) + "</b> <span>en vez de</span> <b>" + V.usd(total) + "</b>." :
+      "<span>Tu pago no cambia. Próximo pago:</span> <b>" + V.usd(total) + "</b>, " + dia + "." };
+  }
+
   /** ¿Dejó un QR armado sin cuenta? Devuelve su clase. (al confirmar el correo se llega aquí) */
   function armadoSinCuenta() { try { return !sessionStorage.getItem("cheapqr-fallo") && localStorage.getItem("cheapqr-nuevo") || ""; } catch (e) { return ""; } }
 
@@ -130,11 +141,13 @@
         : b.dataset.activo === "1"
         ? "«" + b.dataset.nombre + "» está activo. Si lo eliminas, el QR impreso dejará de funcionar y no se puede deshacer."
         : "Se borrará «" + b.dataset.nombre + "» y sus fotos. No se puede deshacer.";
+      var x = alEliminar(aBorrar), cob = document.getElementById("mb-cobro");
+      espera = x.efecto; cob.innerHTML = x.html; cob.classList.toggle("hidden", !x.html);
       V.abrir("m-borrar");
     });
     document.getElementById("mb-ok").addEventListener("click", function () {
       var btn = this; btn.disabled = true;
-      V.api("qr_borrar", { id: aBorrar }).then(function () {
+      V.api("qr_borrar", { id: aBorrar, espera: espera, plan: V.COBROS !== "demo" && !!cuenta && cuenta.estado !== "nueva" }).then(function () {
         V.cerrar("m-borrar"); V.aviso("QR eliminado.", "ok");
         return V.api("cuenta").then(function (c) { cuenta = c; banner(); return cargar(); });
       }).catch(function (e) { V.aviso(e.message, "bad"); }).finally(function () { btn.disabled = false; });

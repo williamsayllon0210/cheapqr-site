@@ -143,6 +143,7 @@
       [/falta_pago/, "Primero paga este QR para encenderlo."],
       [/tipo_fijo/, "Este QR no se puede cambiar de tipo. Crea uno nuevo."],
       [/pago_vivo/, "No pudimos cancelar el pago de este QR. Inténtalo de nuevo en un momento."],
+      [/lista_cambio/, "Tus QR o tu plan cambiaron en otra ventana. Recarga la página e inténtalo de nuevo."],
       [/prueba_usada/, "Ya usaste tu prueba gratis. Elige un plan para seguir."],
       [/sin_lugar/, "Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro."],
       [/sin_plan/, "Primero elige un plan."],
@@ -173,7 +174,7 @@
     return "Algo salió mal. Inténtalo de nuevo en un momento.";
   }
   V.humano = humano;
-  function falla(e, status) { var x = new Error(humano(e)); x.dicho = true; x.status = status; throw x; }
+  function falla(e, status) { var x = new Error(humano(e)); x.dicho = true; x.codigo = typeof e === "string" ? e : ""; x.status = status; throw x; }
   function ok(res) { if (res.error) falla(res.error, res.status); return res.data; }
 
   /* ---------------- Forma de un QR para las pantallas ---------------- */
@@ -194,7 +195,7 @@
   }
   /** ¿El pago de este QR está al día? */
   V.FOTOS_ESPECIAL = 5;   // Igual que en supabase/10-fotos-especial.sql
-  /** Con un plan al día, Cobrar, Festivos y Fiestas usan un lugar del plan en vez de pagarse aparte. */
+  /** Con un plan al día, Cobrar, Festivos y Fiestas usan un lugar del plan como cualquier otro QR. */
   V.enPlan = function (q, cuenta) { return !!q.pagina.tipo && !!cuenta && !!cuenta.cobro_incluido && !(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date()); };
   V.pagado = function (q, cuenta) {
     if (V.enPlan(q, cuenta)) return true;
@@ -300,7 +301,9 @@
       var u;
       return usuario().then(function (x) { u = x; return cargarQR(d.id); }).then(function (q) {
         // Si se sigue cobrando, primero se cancela el cobro; si eso falla, no se borra nada.
-        return q.pago && q.pago.sub ? cobro("soltar_especial", { qr: d.id }).catch(function () { falla("pago_vivo"); }) : null;
+        if (q.pago && q.pago.sub) return cobro("soltar_especial", { qr: d.id }).catch(function () { falla("pago_vivo"); });
+        if (!d.plan) return null;
+        return cobro("quitar_qr", { qr: d.id, espera: d.espera || "" }).catch(function (e) { falla(e.codigo === "lista_cambio" ? "lista_cambio" : "pago_vivo"); });
       }).then(function () {
         return Promise.all(["fotos", "voces"].map(function (c) {
           return sb.storage.from(c).list(u.id + "/" + d.id, { limit: 100 }).then(function (r) {
@@ -362,7 +365,6 @@
     cambiar: function (d) { return cobro("cambiar", d); },
     extra_mas: function () { return cobro("extra", { cambio: 1 }); },
     extra_menos: function () { return cobro("extra", { cambio: -1 }); },
-    pagar_especial: function (d) { return cobro("pagar_especial", { qr: d.id }); },
     portal: function (d) { return cobro("portal", d.id ? { qr: d.id, cancelar: !!d.cancelar } : {}); },
     /* QR para cobrar: la cuenta de Stripe del negocio y lo que le han pagado. */
     cobro_estado: function () { return cobro("estado", {}, "cobrar"); },
@@ -422,7 +424,6 @@
     normal: { incluidos: 1, fotos: 12, base: { mes: 9, trimestre: 20, anual: 60 }, extra: { mes: 7, trimestre: 15, anual: 42 } },
     plus:   { incluidos: 3, fotos: 30, base: { mes: 19, trimestre: 45, anual: 150 }, extra: { mes: 5, trimestre: 12, anual: 36 } }
   };
-  V.PRECIO_ESPECIAL = 9; // Festivos y Fiestas: al mes, por cada QR
   V.MESES = { mes: 1, trimestre: 3, anual: 12 };
   V.DIAS_PRUEBA = 3; // igual que en supabase/functions/pagos
   /** Suscrito con tarjeta y todavía dentro de los 3 días para cancelar sin pagar. */
