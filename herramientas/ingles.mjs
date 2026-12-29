@@ -1,0 +1,146 @@
+/* CheapQR — crea las páginas en inglés a partir de las españolas, y el sitemap.
+ *   node herramientas/ingles.mjs            las escribe
+ *   node herramientas/ingles.mjs --revisar  solo avisa si alguna quedó vieja (sale con error)
+ * Después de cambiar index, cobrar, link, fiestas, festivos o tutoriales hay que volver a ejecutarlo.
+ * Los textos salen de la lista EN de js/i18n.js y de TEXTOS, aquí abajo. Si falta alguno, no escribe nada y dice cuál. */
+import fs from "node:fs";
+const RAIZ = new URL("../", import.meta.url), leer = (f) => fs.readFileSync(new URL(f, RAIZ), "utf8").replace(/\r\n/g, "\n");
+const WEB = "https://cheapqr.online/";
+export const GEMELAS = { "index.html": "en.html", "cobrar.html": "payment-qr-code.html", "link.html": "google-review-qr-code.html",
+  "fiestas.html": "invitation-qr-codes.html", "festivos.html": "holiday-qr-codes.html", "tutoriales.html": "qr-code-tutorials.html" };
+/* Estas siguen en una sola dirección y cambian de idioma solas. */
+const SUELTAS = ["planes.html", "terminos.html", "privacidad.html"];
+
+const COSTO = "It costs $9 a month, $20 every 3 months or $60 a year, with a free 3-day trial. It's also included in the Business Plan.";
+const PAGO = "To turn it on, it costs $9 a month, $20 every 3 months or $60 a year. You pay that same day, with no free trial. You can cancel anytime.";
+const TEXTOS = {
+  /* Inicio */
+  "Código QR para tu negocio: página, fotos y contacto — CheapQR": "QR Code for Your Business: page, photos and contact — CheapQR",
+  "Crea un código QR que abre la página de tu negocio: fotos, botón para llamar, WhatsApp, redes, horario y ubicación. Lo editas cuando quieras. Prueba gratis de 3 días.": "Create a QR code that opens your business page: photos, one-tap calling, WhatsApp, social media, hours and location. Edit it anytime. Free 3-day trial.",
+  "Fotos, redes sociales, contacto y ubicación en un solo QR que puedes editar siempre. Prueba gratis 3 días.": "Photos, social media, contact and location in a single QR code you can always edit. Free 3-day trial.",
+  /* Cobrar */
+  "Código QR para cobrar y recibir propinas — CheapQR": "QR Code for Payments and Tips — CheapQR",
+  "Pon un código QR en tu negocio: tus clientes escanean, pagan con tarjeta y dejan propina desde el celular. Sin comisión de CheapQR. Pruébalo 3 días gratis.": "Put a QR code in your business: customers scan, pay by card and leave a tip from their phone. No CheapQR commission. Try it free for 3 days.",
+  "Para qué negocios sirve": "Which businesses it's for",
+  "Restaurantes y loncheras": "Restaurants and food trucks", "Tu cliente escribe el monto y el número de mesa, y paga sin esperar la cuenta": "Your customer enters the amount and table number, and pays without waiting for the check",
+  "Barberías y salones": "Barbershops and salons", "Pones cada corte o servicio con su precio y el cliente solo elige": "List each cut or service with its price and the customer just picks one",
+  "Contratistas y jardineros": "Contractors and landscapers", "Cobras al terminar el trabajo; el cliente anota el número de factura": "Get paid when the job is done; the customer notes the invoice number",
+  "Músicos y artistas": "Musicians and performers", "Con «Solo propina» te dejan dinero sin tener que comprar nada": "With “Tip only”, people can leave you money without buying anything",
+  "¿Cuánto cuesta un QR para cobrar?": "How much does a payment QR code cost?",
+  "Cuesta $9 al mes, $20 cada 3 meses o $60 al año, con 3 días de prueba gratis. También va incluido en el Business Plan. CheapQR no cobra comisión por venta; Stripe descuenta la suya de cada pago.": COSTO + " CheapQR takes no commission on sales; Stripe deducts its own fee from each payment.",
+  "Ver los planes": "See the plans",
+  "¿Mi cliente tiene que instalar algo?": "Does my customer have to install anything?",
+  "No. Escanea el QR con la cámara de su celular, se abre la página de pago y paga con tarjeta.": "No. They scan the QR code with their phone camera, the payment page opens and they pay by card.",
+  "¿Qué necesito para empezar?": "What do I need to get started?",
+  "Una cuenta de Stripe, que es la que recibe el dinero y lo envía a tu banco. La conectas desde CheapQR y Stripe te pide tus datos una sola vez.": "A Stripe account, which receives the money and sends it to your bank. You connect it from CheapQR, and Stripe asks for your details just once.",
+  "¿Puedo poner precios fijos?": "Can I set fixed prices?",
+  "Sí. Puedes añadir hasta 10 productos o servicios con su precio, o dejar que tu cliente escriba el monto.": "Yes. You can add up to 10 products or services with their prices, or let your customer enter the amount.",
+  "¿Cómo funcionan las propinas?": "How do tips work?",
+  "Tú eliges los porcentajes que se sugieren. Tu cliente puede tocar uno, escribir otra cantidad o no dejar propina.": "You choose the suggested percentages. Your customer can tap one, enter another amount or leave no tip.",
+  "¿Dónde veo lo que me pagaron?": "Where do I see what I've been paid?",
+  "En tu cuenta de CheapQR tienes la lista de pagos y propinas. Las devoluciones se hacen desde tu cuenta de Stripe.": "Your CheapQR account has the list of payments and tips. Refunds are made from your Stripe account.",
+  /* Reseñas */
+  "Código QR para reseñas de Google — CheapQR": "Google Review QR Code for Your Business — CheapQR",
+  "Crea un código QR que lleva a tus clientes directo a dejarte una reseña en Google. Ponlo en el mostrador, la factura o tu troca. Pruébalo 3 días gratis.": "Create a QR code that takes customers straight to your Google review page. Put it on the counter, the invoice or your truck. Try it free for 3 days.",
+  "Dónde ponerlo": "Where to put it",
+  "En el mostrador o la caja": "On the counter or register", "Lo ven justo cuando terminan de pagar": "They see it right when they finish paying",
+  "En la factura o el recibo": "On the invoice or receipt", "Para los clientes que atiendes en su casa": "For customers you serve at their home",
+  "En tu troca o tu van": "On your truck or van", "Quien te ve trabajar puede leer lo que dicen de ti": "People who see you working can read what others say about you",
+  "En tu tarjeta": "On your business card", "La persona la guarda y te deja la reseña después": "They keep it and leave you a review later",
+  "¿Cómo consigo el enlace de mis reseñas de Google?": "How do I get my Google review link?",
+  "Busca tu negocio en Google con tu cuenta, toca «Pedir reseñas» y copia el enlace. Después lo pegas en CheapQR.": "Search for your business on Google while signed in, tap “Ask for reviews” and copy the link. Then paste it into CheapQR.",
+  "Cuesta $9 al mes, $20 cada 3 meses o $60 al año, con 3 días de prueba gratis. También va incluido en el Business Plan.": COSTO,
+  "¿Puedo cambiar el enlace después de imprimir el QR?": "Can I change the link after printing the QR code?",
+  "Sí. Lo cambias desde tu cuenta y el mismo QR impreso abre el enlace nuevo.": "Yes. You change it from your account and the same printed QR code opens the new link.",
+  "¿Sirve para otros enlaces?": "Does it work with other links?",
+  "Sí. También puede abrir tu menú, tu página web o cualquier otro enlace.": "Yes. It can also open your menu, your website or any other link.",
+  "¿Puedo dar un descuento a cambio de una reseña?": "Can I offer a discount in exchange for a review?",
+  "No. Google no permite ofrecer regalos ni descuentos a cambio de reseñas. Pide una opinión sincera a todos tus clientes.": "No. Google doesn't allow gifts or discounts in exchange for reviews. Ask all your customers for their honest opinion.",
+  /* Fiestas */
+  "Invitaciones con código QR para bodas, bautizos y cumpleaños — CheapQR": "QR Code Invitations for Weddings, Baptisms and Birthdays — CheapQR",
+  "Crea una invitación con código QR para tu boda, bautizo o cumpleaños: fecha, lugar, mapa, música y confirmación de asistencia. Ármala gratis.": "Create a QR code invitation for your wedding, baptism or birthday: date, place, map, music and RSVP. Build it for free.",
+  "Cómo se hace": "How to make one",
+  "1. Eliges la fiesta": "1. Pick the party", "Boda, bautizo o cumpleaños, cada una con su diseño": "Wedding, baptism or birthday, each with its own design",
+  "2. Pones los datos": "2. Add the details", "Fecha, hora, lugar, foto, música y tu mensaje": "Date, time, place, photo, music and your message",
+  "3. Compartes el QR": "3. Share the QR code", "Lo imprimes en la tarjeta o lo mandas por WhatsApp": "Print it on the card or send it by text or WhatsApp",
+  "4. Ves quién va": "4. See who's coming", "Cada respuesta llega a tu lista de invitados": "Every reply goes to your guest list",
+  "¿Cuánto cuesta una invitación con QR?": "How much does a QR code invitation cost?",
+  "Armarla es gratis. Para encenderla cuesta $9 al mes, $20 cada 3 meses o $60 al año, y se paga ese mismo día, sin prueba gratis. Puedes cancelar cuando quieras.": "Building it is free. " + PAGO,
+  "¿Mis invitados tienen que instalar algo?": "Do my guests have to install anything?",
+  "No. Escanean el QR con la cámara o abren el enlace que les mandes.": "No. They scan the QR code with their camera or open the link you send them.",
+  "¿Cómo confirman si van?": "How do they RSVP?",
+  "Escriben su nombre y cuántas personas van. Tú ves la lista completa en tu cuenta.": "They enter their name and how many people are coming. You see the full list in your account.",
+  "¿Y si cambia la hora o el lugar?": "What if the time or place changes?",
+  "Lo corriges en tu cuenta y el mismo QR muestra los datos nuevos. No tienes que imprimir otra invitación.": "You update it in your account and the same QR code shows the new details. You don't have to print another invitation.",
+  "¿Cuánto tiempo funciona?": "How long does it work?",
+  "Mientras tu plan esté activo. Si cancelas, funciona hasta el final del periodo que ya pagaste.": "As long as your plan is active. If you cancel, it works until the end of the period you already paid for.",
+  /* Festivos */
+  "Código QR para Navidad, San Valentín y fechas especiales — CheapQR": "QR Codes for Christmas, Valentine's Day and Holidays — CheapQR",
+  "Crea un código QR que se abre como un regalo: tu mensaje con música, fotos y animación para Navidad, San Valentín, el Día de la Madre y más. Ármalo gratis.": "Create a QR code that opens like a gift: your message with music, photos and animation for Christmas, Valentine's Day, Mother's Day and more. Build it for free.",
+  "Una idea para cada fecha": "An idea for every holiday",
+  "Cae nieve, se abre el regalo y aparece tu mensaje": "Snow falls, the gift opens and your message appears", "Llega en trineo con una carta para tus hijos": "He arrives on his sleigh with a letter for your kids",
+  "Cuenta atrás, fuegos artificiales y tu brindis": "A countdown, fireworks and your toast", "Un sobre que se abre con tu carta de amor": "An envelope that opens with your love letter",
+  "Un ramo que florece en la pantalla": "A bouquet that blooms on the screen", "Un álbum de recuerdos con tus palabras": "An album of memories with your words",
+  "Armarlo es gratis. Para encenderlo cuesta $9 al mes, $20 cada 3 meses o $60 al año, y se paga ese mismo día, sin prueba gratis. Puedes cancelar cuando quieras.": "Building it is free. " + PAGO,
+  "¿Dónde pongo el QR?": "Where do I put the QR code?",
+  "Pégalo en la caja del regalo, en una tarjeta o en un ramo de flores. También puedes mandarlo por WhatsApp.": "Stick it on the gift box, a card or a bouquet of flowers. You can also send it by text or WhatsApp.",
+  "¿Puedo poner fotos y música?": "Can I add photos and music?", "Sí. Eliges la canción y añades hasta 5 fotos.": "Yes. You choose the song and add up to 5 photos.",
+  "¿Quien lo recibe tiene que instalar algo?": "Does the person who gets it have to install anything?", "No. Lo escanea con la cámara de su celular y se abre.": "No. They scan it with their phone camera and it opens.",
+  "¿Sirve para un negocio?": "Can a business use it?", "Sí. Puedes usarlo para dar las gracias a tus clientes en Navidad o en Año Nuevo.": "Yes. You can use it to thank your customers at Christmas or New Year.",
+  /* Tutoriales */
+  "Tutoriales — CheapQR": "How to Install Your QR Code: Video Tutorials — CheapQR"
+};
+const EN = Object.assign(new Function("return " + leer("js/i18n.js").match(/var EN = (\{[\s\S]*?\n  \});/)[1])(), TEXTOS);
+const IGUAL = /^(CheapQR|Normal|Business Plan|WhatsApp|English|© 2026 CheapQR|customservice@cheapqr\.online|[\d$.,×+→←·\s]+|\/)$/;
+const faltan = [];
+const texto = (s) => s.replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const html = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function traducir(t, donde) {
+  const k = texto(t).replace(/\s+/g, " ").trim();
+  if (!k || IGUAL.test(k)) return t;
+  let r = Object.hasOwn(EN, k) ? EN[k] : null;
+  const a = k.match(/^Ahorras (\d+)%$/), b = k.match(/^o (\$\d+) cada 3 meses$/);
+  if (a) r = `Save ${a[1]}%`; if (b) r = `or ${b[1]} every 3 months`;
+  if (r === null) { if (!/^[^A-Za-zÀ-ÿ]*$/.test(k)) faltan.push(donde + ": " + k); return t; }
+  return t.match(/^\s*/)[0] + html(r) + t.match(/\s*$/)[0];
+}
+function enlace(h) { const [f, r] = h.split(/(?=[#?])/); const n = f === "./" ? "index.html" : f; return GEMELAS[n] ? GEMELAS[n] + (r ?? "") : h; }
+
+function inglesa(es) {
+  const en = GEMELAS[es]; let salta = 0, pila = [];
+  const trozos = leer(es).match(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>|<[^>]+>|[^<]+/g), sale = [];
+  for (let z of trozos) {
+    if (/^<(!--|style|!doctype)/i.test(z)) { sale.push(z); continue; }
+    if (/^<script/.test(z)) { if (/ld\+json/.test(z)) z = z.replace(/("description": ")([^"]*)"/g, (_, p, d) => p + traducir(d, es) + '"'); sale.push(z); continue; }
+    if (z[0] !== "<") { sale.push(salta ? z : traducir(z, es)); continue; }
+    const cierra = z[1] === "/", nombre = z.match(/^<\/?([a-z0-9]+)/i)[1].toLowerCase(), vacia = /^(meta|link|img|br|input|source|path|rect|circle|hr)$/.test(nombre) || /\/>$/.test(z);
+    if (!cierra && !vacia) { const s = / data-no-tr/.test(z); pila.push([nombre, s]); if (s) salta++; }
+    if (cierra) { const p = pila.pop(); if (p[0] !== nombre) throw new Error(`${es}: etiquetas mal cerradas en ${z}`); if (p[1]) salta--; }
+    if (nombre === "html" && !cierra) z = '<html lang="en" data-idioma="en">';
+    if (nombre === "link" && /canonical/.test(z)) z = z.replace(/href="[^"]*"/, `href="${WEB}${en}"`);
+    if (nombre === "meta" && /og:url/.test(z)) z = z.replace(/content="[^"]*"/, `content="${WEB}${en}"`);
+    else if (nombre === "meta" && /(name="description"|og:title|og:description)/.test(z)) z = z.replace(/content="([^"]*)"/, (_, c) => `content="${traducir(c, es).replace(/"/g, "&quot;")}"`);
+    if (!salta) z = z.replace(/ (placeholder|title|aria-label|alt)="([^"]+)"/g, (_, a, v) => ` ${a}="${traducir(v, es).replace(/"/g, "&quot;")}"`);
+    if (nombre === "a" && !cierra) z = /hreflang="en"/.test(z) ? `<a href="${es === "index.html" ? "./" : es}" hreflang="es" lang="es" data-no-tr>` : z.replace(/href="([^"]*)"/, (_, h) => `href="${enlace(h)}"`);
+    sale.push(z);
+  }
+  return sale.join("").replace(/(hreflang="es" lang="es" data-no-tr>)English/, "$1Español").replace("<head>", `<head>\n<!-- No editar aquí: se crea desde ${es} con herramientas/ingles.mjs -->`);
+}
+function mapa() {
+  const hoy = process.argv.find((a) => /^\d{4}-\d\d-\d\d$/.test(a)) || new Date().toLocaleDateString("sv"), fila = (f, alt) => `  <url><loc>${WEB}${f === "index.html" ? "" : f}</loc><lastmod>${hoy}</lastmod>${alt}</url>`;
+  const u = (f) => WEB + (f === "index.html" ? "" : f);
+  const pares = Object.entries(GEMELAS).flatMap(([es, en]) => {
+    const alt = [["es", es], ["en", en], ["x-default", en]].map(([l, f]) => `<xhtml:link rel="alternate" hreflang="${l}" href="${u(f)}"/>`).join("");
+    return [fila(es, alt), fila(en, alt)];
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${pares.concat(SUELTAS.map((f) => fila(f, ""))).join("\n")}\n</urlset>\n`;
+}
+const salida = Object.fromEntries(Object.entries(GEMELAS).map(([es, en]) => [en, inglesa(es)]));
+if (faltan.length) { console.error("Faltan traducciones:\n" + [...new Set(faltan)].join("\n")); process.exit(1); }
+if (process.argv.includes("--revisar")) {
+  const viejas = Object.keys(salida).filter((f) => !fs.existsSync(new URL(f, RAIZ)) || leer(f) !== salida[f]);
+  console.log(viejas.length ? "Hay que volver a crear: " + viejas.join(", ") : "Las páginas en inglés están al día."); process.exit(viejas.length ? 1 : 0);
+}
+salida["sitemap.xml"] = mapa();
+for (const [f, t] of Object.entries(salida)) fs.writeFileSync(new URL(f, RAIZ), t.replace(/\n/g, "\r\n"));
+console.log("Creadas: " + Object.keys(salida).join(", "));

@@ -7,6 +7,9 @@
   var CLAVE = "cheapqr-lang";
 
   function idiomaInicial() {
+    // Páginas con versión propia en cada idioma (link.html / google-review-qr-code.html): mandan ellas. Ver js/idioma.js.
+    var fijo = document.documentElement.getAttribute("data-idioma");
+    if (fijo === "es" || fijo === "en") return fijo;
     try {
       var g = localStorage.getItem(CLAVE);
       if (g === "es" || g === "en") return g;
@@ -993,6 +996,7 @@
   /* ---------------- Botón ES / EN ---------------- */
   function cambiar(l) {
     try { localStorage.setItem(CLAVE, l); } catch (e) {}
+    if (window.CheapQR.irA && window.CheapQR.irA(l)) return;
     location.reload();
   }
   function ponerBoton() {
