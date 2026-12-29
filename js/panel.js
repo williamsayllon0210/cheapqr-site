@@ -46,7 +46,7 @@
       luego = conPlan && !vivo && V.enPrueba(cuenta) && (!cabe || V.sinPrueba(p));
     return '<article class="item card" data-id="' + esc(q.id) + '">' +
       '<div class="arr"><div class="qr' + (vivo ? "" : " borr") + '" data-qr="' + esc(q.id) + '"></div><div style="min-width:0">' +
-      (p.tipo ? '<p class="clase">' + (p.tipo === "cobro" ? "Cobrar" : p.tipo === "fiesta" ? "Fiesta" : "Festivo") + "</p>" : p.clase === "link" ? '<p class="clase">Link QR</p>' : "") + '<h3 data-no-tr>' + esc(nombre) + "</h3>" +
+      (p.tipo ? '<p class="clase">' + (p.tipo === "cobro" ? "Cobrar" : p.tipo === "fiesta" ? "Fiesta" : "Festivo") + "</p>" : p.clase === "link" ? '<p class="clase">Reseñas</p>' : "") + '<h3 data-no-tr>' + esc(nombre) + "</h3>" +
       (vivo ? '<span class="tag tag-ok">● Activo</span>' : encendido || borra ? '<span class="tag tag-warn">Pausado</span>' : '<span class="tag tag-warn">Apagado</span>') +
       '<div class="url">' + esc(q.url.replace(/^https?:\/\//, "")) + "</div></div></div>" +
       (vivo || q.escaneos.total ? '<div class="stats"><div><b>' + q.escaneos.total + '</b><span>escaneos</span></div><div><b>' + q.escaneos.ultimos7 + '</b><span>últimos 7 días</span></div><div><b>' + q.escaneos.hoy + "</b><span>hoy</span></div></div>" +

@@ -184,7 +184,7 @@ body[data-tipo=cobro]{--ac:#1f4e9e;--ac-bg:#e8effa;--ac-tx:#183f82;--bg:#f6f8fb}
 .mues .lead{font-size:18px;color:var(--mu);text-align:center;max-width:56ch;margin:0 auto 24px;text-wrap:pretty}
 .mu-tipos{scroll-margin-top:90px}.mu-mas,.mu-plan>div{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 8px}
 .mu-plan{width:max-content;max-width:100%;margin:0 auto 16px;padding:12px 18px 16px;border-radius:32px;background:var(--ac-bg);border:1.5px solid color-mix(in srgb,var(--ac) 28%,transparent)}
-.mu-plan p{margin:0 0 11px;text-align:center;font-size:15px;color:var(--tx)}.mu-plan p b{color:var(--ac-tx);font-size:17px;margin-right:4px}.mu-plan p a{font-weight:600;margin-left:4px}
+.mu-plan p{margin:0 0 11px;text-align:center;font-size:15px;color:var(--tx)}.mu-plan p b{display:block;color:var(--ac-tx);font-size:18px}.mu-plan p a{display:inline-block;margin-top:2px;font-size:13.5px}
 
 .mu-tipos button{flex:none;display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--ln);border-radius:99px;padding:5px 14px 5px 6px;font:600 14.5px/1.2 var(--f);color:var(--tx);cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s}
 .mu-tipos svg{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--ac-bg);color:var(--ac)}

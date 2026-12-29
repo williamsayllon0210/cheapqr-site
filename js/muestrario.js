@@ -1,5 +1,5 @@
 /* CheapQR — muestrario: todos los tipos de QR, con un celular que enseña lo que se abre al escanear cada uno.
- * Va en el inicio y en Festivos, Fiestas, Cobrar y Link QR (<div id="muestrario" data-ver="…">).
+ * Va en el inicio y en Festivos, Fiestas, Cobrar y Reseñas (<div id="muestrario" data-ver="…">).
  * El celular muestra la página pública de verdad (q/) con datos de ejemplo; no guarda ni cuenta nada. */
 (function () {
   "use strict";
@@ -14,7 +14,6 @@
   function fiesta(evento, musica, x) { return Object.assign({ tipo: "fiesta", idioma: L, evento: evento, musica: musica, contacto: {}, confirmar: true, programa: [], galeria: [] }, x); }
   var CASA = "https://cheapqr.online/";
 
-  var PRUEBA = t("Prueba gratis de 3 días. Después, desde $5 al mes pagando el año.", "Free 3-day trial. Then from $5 a month, billed yearly.");
   var SUELTO = t("Solo este QR: $9 al mes, $20 cada 3 meses o $60 al año, con 3 días de prueba gratis.", "This QR code alone: $9 a month, $20 every 3 months or $60 a year, with a free 3-day trial.");
   // Festivos y Fiestas: sin prueba gratis, se cobran el día que se encienden.
   var HOY = t("Solo este QR: $9 al mes, $20 cada 3 meses o $60 al año. Se paga el día que lo enciendes, sin prueba gratis.", "This QR code alone: $9 a month, $20 every 3 months or $60 a year. You pay the day you turn it on, with no free trial.");
@@ -22,7 +21,7 @@
   var JUNTOS = ["negocio", "cobro", "resenas"];
   var ICO = {
     negocio: "M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6", cobro: "M3 6h18v12H3zM3 10h18M7 15h4",
-    resenas: "M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.200 9.400l6.100-.8z", menu: "M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1",
+    resenas: "M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.200 9.400l6.100-.8z",
     regalo: "M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S7 7 7 4.500 11 3 12 7zM12 7s5 0 5-2.500S13 3 12 7z", noel: "M3 6h18v12H3zM3 7l9 7 9-7",
     nuevo: "M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3", amor: "M12 20C2 13 4 5 8.500 5 11 5 12 8 12 8s1-3 3.500-3C20 5 22 13 12 20z",
     madre: "M12 12v9M12 17c-4 0-5-2-5-4M12 12a4 4 0 0 1-4-4c0-2 1-4 1-4l3 2 3-2s1 2 1 4a4 4 0 0 1-4 4z", padre: "M5 3h14v18H5zM9 3v18M12.500 8h3.500M12.500 12h3.500",
@@ -39,7 +38,6 @@
     { k: "cobro", n: t("Cobrar", "Get paid"), d: t("Tu cliente escanea, paga con tarjeta y deja propina desde su celular, sin instalar nada. El dinero va directo a tu cuenta.", "Your customer scans, pays by card and leaves a tip from their phone, with nothing to install. The money goes straight to your account."), p: SUELTO + " " + t("CheapQR no cobra comisión por venta; Stripe descuenta la suya.", "CheapQR takes no commission; Stripe deducts its own fee."), crear: { tipo: "cobro" },
       pagina: function () { return { tipo: "cobro", idioma: L, nombre: "La Parrilla de Rosa", portada: "rest", logo: "logo-rosa", moneda: "USD", color: "#b4232f", modo: "fijo", propina: true, porcentajes: [10, 15, 20], precios: [{ que: t("Menú del día", "Daily special"), c: 1400 }, { que: t("Tacos de la casa", "House tacos"), c: 900 }, { que: t("Parrillada para dos", "Grill for two"), c: 3200 }] }; } },
     { k: "resenas", n: t("Reseñas de Google", "Google reviews"), d: t("Tu cliente escanea y llega directo a donde te deja sus estrellas. Ponlo en el mostrador o en la factura.", "Your customer scans and lands right where they leave you stars. Put it on the counter or the invoice."), p: SUELTO, crear: { clase: "link" }, maqueta: resenas },
-    { k: "menu", n: t("Menú o enlace", "Menu or link"), d: t("Abre tu menú, tu web, tus reservas o cualquier enlace que ya tengas. Si el enlace cambia, no hace falta imprimir otro QR.", "Opens your menu, website, bookings or any link you already have. If the link changes, there's no need to print a new QR code."), p: PRUEBA, crear: { clase: "link" }, maqueta: menu },
     { k: "regalo", n: t("Navidad", "Christmas"), d: t("Cae nieve, se abre el regalo y aparece tu mensaje con música. Pega el QR en la caja o en la tarjeta.", "Snow falls, the gift opens and your message appears with music. Stick the QR code on the box or the card."), p: HOY, crear: { tipo: "festivo", escena: "regalo", musica: "jingle" },
       pagina: function () { return festivo("regalo", "jingle", t("Mi familia", "My family"), t("Gracias por estar conmigo todo el año. Tenerlos cerca es mi mejor regalo. ¡Feliz Navidad!", "Thank you for being by my side all year. Having you close is my best gift. Merry Christmas!")); } },
     { k: "nuevo", n: t("Año Nuevo", "New Year"), d: t("Cuenta atrás, fuegos artificiales y tu brindis para quien no puede estar contigo esa noche.", "A countdown, fireworks and your toast for the people who can't be with you that night."), p: HOY, crear: { tipo: "festivo", escena: "nuevo", musica: "auld" },
@@ -69,12 +67,6 @@
       [["Marisol G.", t("Los tacos están buenísimos y te atienden con una sonrisa.", "The tacos are amazing and they serve you with a smile.")], ["Kevin R.", t("Vine por el menú del día y ya volví tres veces.", "Came for the daily special and I've been back three times.")]].map(function (x) {
         return '<div class="mq-o"><b>' + x[0] + "</b><i>★★★★★</i><p>" + x[1] + "</p></div>"; }).join("") + "</div>";
   }
-  function menu() {
-    return '<div class="mq"><img class="mq-c" src="' + foto("rest") + '" alt=""><h3>La Parrilla de Rosa</h3><p class="mq-n">' + t("Menú de hoy", "Today's menu") + "</p>" +
-      [["tacos", t("Tacos de la casa", "House tacos"), t("Tres, con cilantro y limón", "Three, with cilantro and lime"), "$9"], ["guacamole", "Guacamole", t("Con totopos recién hechos", "With fresh tortilla chips"), "$8"], ["pollo", t("Pollo a la parrilla", "Grilled chicken"), t("Con arroz y ensalada", "With rice and salad"), "$14"],
-        ["churros", "Churros", t("Con salsa de chocolate", "With chocolate sauce"), "$6"], ["jamaica", t("Agua de jamaica", "Hibiscus iced tea"), t("Vaso grande", "Large glass"), "$4"]].map(function (x) {
-        return '<div class="mq-p"><img src="' + foto(x[0]) + '" alt=""><div><b>' + x[1] + "</b><span>" + x[2] + "</span></div><b>" + x[3] + "</b></div>"; }).join("") + "</div>";
-  }
 
   /* La página pública (q/?preview&muestra=…) pide aquí sus datos. */
   V.muestra = function (k) { var x = TIPOS.filter(function (y) { return y.k === k; })[0]; return x && x.pagina ? { estado: "activo", plus: !!x.plus, cobra: true, pagina: x.pagina() } : null; };
@@ -92,7 +84,7 @@
     TIPOS.forEach(function (x, j) { if (x.k === pedido) i = j; });
     raiz.setAttribute("data-no-tr", "");
     function flecha(c, d, tx) { return '<button type="button" class="mu-f ' + c + '" aria-label="' + tx + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg></button>'; }
-    raiz.innerHTML = '<div class="mu-tipos" role="group" aria-label="' + t("Tipos de QR", "Types of QR codes") + '"><div class="mu-plan" role="group" aria-label="Business Plan"><p><b>Business Plan</b> <span>' + t("Los 3 juntos por $19 al mes", "All 3 together for $19 a month") + '</span> <a href="planes.html">' + t("Ver plan", "See plan") + '</a></p><div>' + TIPOS.map(function (x, j) {
+    raiz.innerHTML = '<div class="mu-tipos" role="group" aria-label="' + t("Tipos de QR", "Types of QR codes") + '"><div class="mu-plan" role="group" aria-labelledby="mu-neg"><p><b id="mu-neg">' + t("QR para negocios", "QR codes for businesses") + '</b><a href="planes.html">' + t("Obtén los 3 a menor costo con Business Plan", "Get all 3 for less with the Business Plan") + '</a></p><div>' + TIPOS.map(function (x, j) {
       return (j === JUNTOS.length ? '</div></div><div class="mu-mas">' : "") + '<button type="button" data-i="' + j + '" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICO[x.k] + '"/></svg>' + x.n + "</button>"; }).join("") + "</div></div>" +
       '<div class="mu-esc">' + flecha("ant", "M15 5l-7 7 7 7", t("Anterior", "Previous")) +
       '<div class="mu-tx" aria-live="polite"><h2></h2><p class="mu-d"></p><button type="button" class="btn btn-p btn-lg" id="mu-crear">' + t("Crear QR", "Create QR code") + '</button><p class="mu-p"></p></div>' +
