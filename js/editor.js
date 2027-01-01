@@ -34,6 +34,10 @@
       var t = f.querySelector("[data-e=texto]").value.trim(), u = f.querySelector("[data-e=url]").value.trim();
       if (t || u) p.enlaces.push({ texto: t, url: u });
     });
+    p.menu = [].map.call(document.querySelectorAll("#menu .men-sec"), function (s) {
+      return { titulo: s.querySelector("[data-m=titulo]").value.trim(), cosas: [].map.call(s.querySelectorAll(".men-it"), function (f) {
+        function v(k) { return f.querySelector("[data-m=" + k + "]").value.trim(); } return { que: v("que"), det: v("det"), precio: v("precio") }; }) };
+    });
     return p;
   }
 
@@ -122,6 +126,22 @@
       '<button type="button" class="btn btn-g btn-sm" data-quitar-enl aria-label="Quitar botón">Quitar</button>';
     $("enlaces").appendChild(d);
     return d;
+  }
+
+  /** Menú o lista de precios: cada sección lleva su título y sus filas. */
+  function filaMenu(caja, x) {
+    var d = document.createElement("div"); d.className = "men-it";
+    d.innerHTML = '<input class="inp" data-m="que" maxlength="80" placeholder="Ej.: Lavado completo" aria-label="Plato o servicio" value="' + esc(x.que || "") + '">' +
+      '<input class="inp" data-m="det" maxlength="200" placeholder="Descripción (opcional)" aria-label="Descripción" value="' + esc(x.det || "") + '">' +
+      '<input class="inp" data-m="precio" maxlength="24" placeholder="$25" aria-label="Precio" value="' + esc(x.precio || "") + '">' +
+      '<button type="button" class="btn btn-g btn-sm" data-quitar-it>Quitar</button>';
+    caja.appendChild(d); return d;
+  }
+  function seccionMenu(s) {
+    var d = document.createElement("div"); d.className = "men-sec";
+    d.innerHTML = '<div class="men-cab"><input class="inp" data-m="titulo" maxlength="60" placeholder="Sección (ej.: Bebidas)" aria-label="Nombre de la sección" value="' + esc(s.titulo || "") + '"><button type="button" class="btn btn-g btn-sm" data-quitar-sec>Quitar sección</button></div><div class="men-l"></div><button type="button" class="btn btn-s btn-sm" data-add-it>+ Añadir producto o servicio</button>';
+    var l = d.querySelector(".men-l"); (s.cosas && s.cosas.length ? s.cosas : [{}]).forEach(function (x) { filaMenu(l, x); });
+    $("menu").appendChild(d); return d;
   }
 
   function maxFotos() { return qr.pagina.tipo ? V.FOTOS_ESPECIAL : (cuenta && cuenta.fotos) || 12; }
@@ -400,7 +420,7 @@
 
   /** Sin cuenta no se puede crear el audio: se oyen las muestras y se prepara al entrar. */
   function vozInvitado(caja) {
-    function pinta() { caja.textContent = ""; if (!qr.pagina.lector) return; var x = document.createElement("p"); x.className = "ayuda"; x.textContent = "La voz se prepara al crear tu cuenta. Arriba puedes escuchar cómo suena cada una."; caja.appendChild(x); }
+    function pinta() { caja.textContent = ""; if (!qr.pagina.lector) return; var x = document.createElement("p"); x.className = "ayuda"; x.textContent = qr.pagina.lector === "propia" ? "Podrás grabarte o subir tu audio al crear tu cuenta gratis." : "La voz se prepara al crear tu cuenta. Arriba puedes escuchar cómo suena cada una."; caja.appendChild(x); }
     pinta(); return pinta;
   }
 
@@ -438,6 +458,7 @@
     $("f-sms").checked = !!(qr.pagina.contacto && qr.pagina.contacto.mensajes);
     pintarColores(); pintarZona("logo"); pintarZona("portada"); pintarGaleria(); pintarEncabezado();
     $("enlaces").innerHTML = ""; qr.pagina.enlaces.forEach(function (e) { filaEnlace(e.texto, e.url); });
+    $("menu").innerHTML = ""; (qr.pagina.menu || []).forEach(seccionMenu);
     pintarEstado(); pintarDiseno();
     $("ver-pagina").href = "q/?id=" + encodeURIComponent(ID);
     refrescarVista();
@@ -623,11 +644,21 @@
         var tmp = g[i]; g[i] = g[j]; g[j] = tmp;
         pintarGaleria(); programar(); return;
       }
+      if (e.target.closest("[data-add-it]")) {
+        if (document.querySelectorAll("#menu .men-it").length >= 120) { V.aviso("Puedes poner hasta 120 productos o servicios.", "bad"); return; }
+        filaMenu(e.target.closest(".men-sec").querySelector(".men-l"), {}).querySelector("input").focus(); return;
+      }
+      if (e.target.closest("[data-quitar-it]")) { e.target.closest(".men-it").remove(); programar(); return; }
+      if (e.target.closest("[data-quitar-sec]")) { e.target.closest(".men-sec").remove(); programar(); return; }
       if (e.target.closest("[data-quitar-enl]")) { e.target.closest(".enl-fila").remove(); programar(); }
     });
     $("add-enlace").addEventListener("click", function () {
       if (document.querySelectorAll("#enlaces .enl-fila").length >= 8) { V.aviso("Puedes poner hasta 8 botones.", "bad"); return; }
       filaEnlace("", "").querySelector("input").focus();
+    });
+    $("add-sec").addEventListener("click", function () {
+      if (document.querySelectorAll("#menu .men-sec").length >= 12) { V.aviso("Puedes poner hasta 12 secciones.", "bad"); return; }
+      seccionMenu({}).querySelector("input").focus();
     });
     // Zonas de fotos: clic, cambio y arrastrar
     document.querySelectorAll(".zona").forEach(function (z) {

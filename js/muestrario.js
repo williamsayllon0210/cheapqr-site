@@ -22,7 +22,10 @@
     negocio: { ver: ["negocio", "cobro", "resenas"], en: ["./", "en.html"] },
     festivo: { ver: ["regalo", "noel", "nuevo", "amor", "madre", "padre"], en: ["festivos.html", "holiday-qr-codes.html"] },
     fiesta: { ver: ["boda", "cumple", "bautizo"], en: ["fiestas.html", "invitation-qr-codes.html"] },
-    audio: { ver: ["amor", "madre", "padre", "noel", "cumple", "boda"], en: ["qr-con-audio.html", "audio-qr-code.html"] }
+    audio: { ver: ["amor", "madre", "padre", "noel", "cumple", "boda"], en: ["qr-con-audio.html", "audio-qr-code.html"] },
+    menu: { ver: ["menu"], en: ["qr-para-menu.html", "menu-qr-code.html"] },
+    tarjeta: { ver: ["tarjeta"], en: ["qr-tarjeta-de-presentacion.html", "business-card-qr-code.html"] },
+    troca: { ver: ["troca"], en: ["qr-para-troca.html", "truck-qr-code.html"] }
   };
   var ICO = {
     negocio: "M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6", cobro: "M3 6h18v12H3zM3 10h18M7 15h4",
@@ -60,7 +63,21 @@
     { k: "padre", n: t("Día del Padre", "Father's Day"), d: t("Un álbum de recuerdos que se abre con tu mensaje para papá.", "An album of memories that opens with your message for Dad."), p: HOY, crear: { tipo: "festivo", escena: "padre", musica: "companero" },
       pagina: function () { return festivo("padre", "companero", t("Papá", "Dad"), t("Gracias por todo lo que me enseñaste sin decir una palabra. ¡Feliz Día del Padre!", "Thank you for everything you taught me without saying a word. Happy Father's Day!")); } },
     { k: "noel", n: t("Carta de Papá Noel", "Letter from Santa"), d: t("Papá Noel llega en trineo con una carta para tus hijos, con el nombre y las palabras que tú escribas.", "Santa arrives on his sleigh with a letter for your kids, with the name and the words you write."), p: HOY, crear: { tipo: "festivo", escena: "noel", musica: "noche" },
-      pagina: function () { return festivo("noel", "noche", t("Los niños", "The kids"), t("Este año se portaron muy bien. Gracias por cada abrazo y cada risa. ¡Feliz Navidad!", "You have been so good this year. Thank you for every hug and every laugh. Merry Christmas!"), { de: "" }); } }
+      pagina: function () { return festivo("noel", "noche", t("Los niños", "The kids"), t("Este año se portaron muy bien. Gracias por cada abrazo y cada risa. ¡Feliz Navidad!", "You have been so good this year. Thank you for every hug and every laugh. Merry Christmas!"), { de: "" }); } },
+    /* Ejemplos del QR de Negocio para páginas de un solo tema. */
+    { k: "menu", n: t("Tu menú en un QR", "Your menu in a QR code"), d: t("Tus platos por secciones, con precio y descripción, más fotos, teléfono y cómo llegar. Cambias un precio y el QR de la mesa sigue siendo el mismo.", "Your dishes by section, with prices and descriptions, plus photos, phone and directions. Change a price and the QR code on the table stays the same."), p: SUELTO, crear: null,
+      pagina: function () { return negocio({ nombre: "La Parrilla de Rosa", color: "#b4232f", logo: "logo-rosa", portada: "rest", eslogan: t("Cocina mexicana de la casa", "Homestyle Mexican food"), menuNombre: "menu", contacto: { telefono: "(661) 555-0142", mensajes: true, direccion: "Bakersfield, CA" },
+        menu: [{ titulo: t("Para empezar", "Starters"), cosas: [{ que: t("Guacamole con totopos", "Guacamole & chips"), precio: "$8", det: t("Hecho al momento", "Made to order") }] },
+          { titulo: t("Platos", "Mains"), cosas: [{ que: t("Tacos de la casa", "House tacos"), precio: "$9", det: t("Tres, con cebolla y cilantro", "Three, with onion and cilantro") }, { que: t("Pollo a la parrilla", "Grilled chicken"), precio: "$14", det: t("Con arroz y frijoles", "With rice and beans") }] },
+          { titulo: t("Postres y bebidas", "Desserts & drinks"), cosas: [{ que: "Churros", precio: "$6" }, { que: t("Agua de jamaica", "Hibiscus agua fresca"), precio: "$4" }] }],
+        galeria: [{ img: "tacos", titulo: t("Tacos de la casa", "House tacos") }, { img: "guacamole", titulo: "Guacamole" }, { img: "pollo", titulo: t("Pollo a la parrilla", "Grilled chicken") }, { img: "churros", titulo: "Churros" }] }); } },
+    { k: "tarjeta", n: t("Tu tarjeta, con todo adentro", "Your card, with everything inside"), d: t("Escanean tu tarjeta y guardan tu contacto con un toque. También ven tus trabajos, tus redes y tu horario. Si cambias de número, no vuelves a imprimir.", "They scan your card and save your contact in one tap. They also see your work, your social media and your hours. If your number changes, there's no need to reprint."), p: SUELTO, crear: null,
+      pagina: function () { return negocio({ nombre: "Daniel Ortiz", color: "#b45309", logo: "logo-luz", portada: "luz-1", eslogan: t("Electricista · Luz del Valle", "Electrician · Valley Light Electric"), contacto: { telefono: "(661) 555-0118", mensajes: true, email: "daniel@example.com", direccion: "Bakersfield, CA", horario: t("Lunes a sábado, 7:00 a 18:00", "Monday to Saturday, 7 am to 6 pm") },
+        galeria: [{ img: "luz-0", titulo: t("Luces de cocina", "Kitchen lighting") }, { img: "luz-3", titulo: t("Cargador para auto", "EV charger") }] }); } },
+    { k: "troca", n: t("Tu troca trabaja estacionada", "Your truck works while it's parked"), d: t("Un vecino ve tu troca, escanea y encuentra fotos de tus trabajos, tus servicios y un botón para llamarte.", "A neighbor sees your truck, scans it and finds photos of your work, your services and a button to call you."), p: SUELTO, crear: null,
+      pagina: function () { return negocio({ nombre: t("Piscinas Agua Clara", "Clear Water Pools"), color: "#0b76b7", logo: "logo-piscinas", portada: "piscinas", eslogan: t("Limpieza y reparación de piscinas", "Pool cleaning and repair"), menuNombre: "servicios", contacto: { telefono: "(661) 555-0177", mensajes: true, direccion: "Bakersfield, CA" },
+        menu: [{ titulo: "", cosas: [{ que: t("Limpieza semanal", "Weekly cleaning"), precio: t("Desde $35", "From $35") }, { que: t("Cambio de filtro", "Filter replacement"), precio: "$90" }, { que: t("Revisión de bomba", "Pump check"), precio: t("Gratis", "Free") }] }],
+        galeria: [0, 1, 2, 3].map(function (i) { return { img: "piscina-" + i, titulo: "" }; }) }); } }
   ];
 
   /* ---------------- Páginas a las que puede llevar un enlace ---------------- */
@@ -99,6 +116,7 @@
       '<div class="mu-tx" aria-live="polite"><h2></h2><p class="mu-d"></p><button type="button" class="btn btn-p btn-lg" id="mu-crear">' + t("Crear QR", "Create QR code") + '</button><p class="mu-p"></p></div>' +
       '<div class="mu-cel"><div class="marco"><div id="mu-pan"></div></div><button type="button" class="btn btn-g btn-sm" id="mu-otra">' + t("Ver desde el principio", "Watch from the start") + "</button></div>" +
       flecha("sig", "M9 5l7 7-7 7", t("Siguiente", "Next")) + "</div>";
+    if (LISTA.length < 2) raiz.classList.add("mu-uno");
     var pan = $("#mu-pan"), tira = $(".mu-tipos"), mas = $(".mu-mas"), boton = $("#mu-crear");
 
     function pantalla() {
@@ -125,7 +143,7 @@
 
     /* Un solo botón: abre el editor completo, con el tipo ya elegido. */
     function crear() {
-      var p = LISTA[i].crear && Object.assign({ idioma: L }, LISTA[i].crear); if (p && raiz.dataset.voz) p.lector = raiz.dataset.voz; boton.disabled = true;
+      var p = LISTA[i].crear && Object.assign({ idioma: L }, LISTA[i].crear); if (p && raiz.dataset.voz && /^(festivo|fiesta)$/.test(p.tipo)) p.lector = raiz.dataset.voz; boton.disabled = true;
       V.api("yo").then(function (yo) {
         if (!yo.sesion) { if (p) return V.Invitado.llevar(p); location.href = "editor.html?nuevo=1"; return; }
         if (p && p.tipo === "cobro") Object.assign(p, { moneda: "USD", modo: "libre", propina: true, color: "#1f4e9e" });

@@ -12,10 +12,10 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CheapQR">
 <meta property="og:image" content="https://cheapqr.online/img/compartir.png">
-<title>Audio QR Code: your message read aloud — CheapQR</title>
-<meta name="description" content="Create an audio QR code: write your message, pick one of 8 voices and it plays when scanned. For gifts, cards, letters and invitations.">
-<meta property="og:title" content="Audio QR Code: your message read aloud — CheapQR">
-<meta property="og:description" content="Create an audio QR code: write your message, pick one of 8 voices and it plays when scanned. For gifts, cards, letters and invitations.">
+<title>Audio QR Code: record your voice or upload an MP3 — CheapQR</title>
+<meta name="description" content="Create an audio QR code: record your voice, upload an MP3 or pick one of 8 voices to read your message. For gifts, cards, letters and invitations.">
+<meta property="og:title" content="Audio QR Code: record your voice or upload an MP3 — CheapQR">
+<meta property="og:description" content="Create an audio QR code: record your voice, upload an MP3 or pick one of 8 voices to read your message. For gifts, cards, letters and invitations.">
 <meta name="theme-color" content="#b4232f">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
@@ -23,8 +23,8 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script src="js/idioma.js?v=20270201"></script>
-<link rel="stylesheet" href="css/estilos.css?v=20270202">
-<script defer src="js/i18n.js?v=20270201"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270203">
+<script defer src="js/i18n.js?v=20270203"></script>
 <script defer src="js/pixel.js?v=20270130"></script>
 </head>
 <body data-tipo="festivo">
@@ -48,11 +48,11 @@
 
 <main>
 <section class="mues"><div class="wrap">
-  <h1>An audio QR code that reads your message</h1>
-  <p class="lead">You write it, pick the voice and the music, and it plays when they scan it. Pick an occasion and see how it opens.</p>
+  <h1>An audio QR code with your voice, or one you pick</h1>
+  <p class="lead">Record yourself, upload audio or let a voice read your message. It plays when they scan it. Pick an occasion and see how it opens.</p>
   <div id="muestrario" data-grupo="audio" data-ver="amor" data-voz="elena"></div>
 </div></section>
-<section class="luego"><div class="wrap"><h2>Listen to the 8 voices</h2><p class="bajo">These are AI-generated voices. Tap one to hear a sample.</p><div class="oyes">
+<section class="luego"><div class="wrap"><h2>Don't want to record yourself? Listen to the 8 voices</h2><p class="bajo">These are AI-generated voices. Tap one to hear a sample.</p><div class="oyes">
   <button type="button" data-voz="mateo" aria-pressed="false"><i aria-hidden="true"></i><span><b data-no-tr>Mateo</b><small>Young man</small></span></button>
   <button type="button" data-voz="daniel" aria-pressed="false"><i aria-hidden="true"></i><span><b data-no-tr>Daniel</b><small>Young man</small></span></button>
   <button type="button" data-voz="andres" aria-pressed="false"><i aria-hidden="true"></i><span><b data-no-tr>Andrés</b><small>Man in his 40s</small></span></button>
@@ -64,8 +64,8 @@
 </div></div></section>
 <section class="luego"><div class="wrap"><h2>How to make one</h2><div class="fechas">
   <div><b>1. Write your message</b><span>A letter, a greeting or an invitation</span></div>
-  <div><b>2. Pick the voice</b><span>And the song that plays underneath</span></div>
-  <div><b>3. Listen first</b><span>The voice is prepared when you create your free account</span></div>
+  <div><b>2. Add the audio</b><span>Your recorded voice, a file or one of the 8 voices</span></div>
+  <div><b>3. Listen first</b><span>The audio is prepared when you create your free account</span></div>
   <div><b>4. Print the QR code</b><span>For the box, the card or the photo frame</span></div>
 </div></div></section>
 <section class="luego"><div class="wrap"><h2>Ways to use it</h2><div class="fechas">
@@ -74,10 +74,10 @@
   <div><b>Letter from Santa</b><span>Santa arrives on his sleigh and reads the letter to your kids</span></div>
 </div></div></section>
 <section class="luego"><div class="wrap"><h2>Frequently asked questions</h2><div class="pregs">
-  <details><summary>Can I record my own voice?</summary><p>Not yet. You write the message and one of the 8 voices reads it.</p></details>
+  <details><summary>Can I record my own voice?</summary><p>Yes. Record yourself on your phone or upload audio, such as an MP3, up to 3 minutes long.</p></details>
   <details><summary>How much does it cost?</summary><p>Building it is free. To turn it on, it costs $9 a month, $20 every 3 months or $60 a year. You pay that same day, with no free trial. You can cancel anytime. <a href="planes.html">See the plans</a></p></details>
   <details><summary>Does the person who gets it have to install anything?</summary><p>No. They scan it with their phone camera and it opens.</p></details>
-  <details><summary>Can I change the message later?</summary><p>Yes. Change it in your account, the voice reads it again and the printed QR code stays the same.</p></details>
+  <details><summary>Can I change the message later?</summary><p>Yes. Change the text or the audio in your account and the printed QR code stays the same.</p></details>
   <details><summary>How long does it work?</summary><p>As long as your plan is active. If you cancel, it works until the end of the period you already paid for.</p></details>
 </div></div></section>
 </main>
@@ -101,9 +101,9 @@
 
 <script defer src="lib/supabase.js?v=20270130"></script>
 <script defer src="js/config.js?v=20270130"></script>
-<script defer src="js/comun.js?v=20270130"></script>
-<script defer src="js/invitado.js?v=20270130"></script>
-<script defer src="js/muestrario.js?v=20270202"></script>
+<script defer src="js/comun.js?v=20270203"></script>
+<script defer src="js/invitado.js?v=20270203"></script>
+<script defer src="js/muestrario.js?v=20270203"></script>
 <script>
 (function () {
   var suena = null, boton = null, l = document.documentElement.getAttribute("data-idioma") === "en" ? "en" : "es";

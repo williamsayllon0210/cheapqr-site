@@ -52,6 +52,9 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 .dato .i{color:var(--c);flex:none;margin-top:1px}
 .dato a{text-decoration:none;word-break:break-word}
 .dato div{white-space:pre-line}
+.men h3{font-size:18px;margin:20px 0 4px;color:var(--c)}.men h2+h3{margin-top:0}
+.men .it{padding:11px 0;border-bottom:1px solid var(--ln)}.men .it:last-child{border-bottom:0;padding-bottom:0}
+.men .l1{display:flex;justify-content:space-between;gap:14px;font-weight:600}.men .l1 b{white-space:nowrap}.men p{margin:2px 0 0;color:var(--mu);font-size:14px}
 .guardar{display:flex;justify-content:center;align-items:center;gap:8px;margin:18px 20px 0;padding:15px;border-radius:16px;background:var(--tx);color:#fff;text-decoration:none;font-weight:700;border:0;font:inherit;font-weight:700;width:calc(100% - 40px);cursor:pointer}
 .pie{text-align:center;color:var(--mu);font-size:12px;margin-top:28px}
 .pie a{color:var(--mu)}
@@ -94,14 +97,14 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   var NAV_EN = !/^es\b/i.test(navigator.language || "");
   var TX = {
     es: { llamar: "Llamar", mensaje: "Mensaje", correo: "Correo", llegar: "Cómo llegar", sobre: "Sobre nosotros", siguenos: "Síguenos", trabajos: "Nuestros trabajos",
-      enlaces: "Enlaces", contacto: "Contacto", guardar: "Guardar contacto", creada: "Página creada con", rapido: "Contacto rápido", logo: "Logo de ",
+      menus: { menu: "Menú", servicios: "Servicios", precios: "Precios" }, enlaces: "Enlaces", contacto: "Contacto", guardar: "Guardar contacto", creada: "Página creada con", rapido: "Contacto rápido", logo: "Logo de ",
       verFoto: "Ver foto ", video: "Video", trabajo: "Trabajo ", minegocio: "Mi negocio", abre: "Al escanear tu QR se abre:", faltaLink: "Pega tu enlace para verlo aquí", probar: "Probar enlace", resena: "Déjanos una reseña", enGoogle: "en Google", cerrar: "Cerrar", anterior: "Anterior", siguiente: "Siguiente", ampliada: "Foto ampliada",
       previa: "<strong>Vista previa.</strong> Solo tú ves esta página. Actívala para que funcione al escanear el QR.",
       noExiste: ["Este QR no existe", "Puede que el enlace esté mal escrito o que el negocio lo haya eliminado."],
       inactivo: ["Este QR todavía no está activo", "El negocio aún está preparando su página. Vuelve a escanearlo más tarde."],
       sinRed: ["No se pudo cargar", "Revisa tu conexión a internet y vuelve a intentarlo."], cargando: "Cargando" },
     en: { llamar: "Call", mensaje: "Message", correo: "Email", llegar: "Directions", sobre: "About us", siguenos: "Follow us", trabajos: "Our work",
-      enlaces: "Links", contacto: "Contact", guardar: "Save contact", creada: "Page created with", rapido: "Quick contact", logo: "Logo of ",
+      menus: { menu: "Menu", servicios: "Services", precios: "Prices" }, enlaces: "Links", contacto: "Contact", guardar: "Save contact", creada: "Page created with", rapido: "Quick contact", logo: "Logo of ",
       verFoto: "View photo ", video: "Video", trabajo: "Work ", minegocio: "My business", abre: "Scanning your QR code opens:", faltaLink: "Paste your link to see it here", probar: "Test link", resena: "Leave us a review", enGoogle: "on Google", cerrar: "Close", anterior: "Previous", siguiente: "Next", ampliada: "Enlarged photo",
       previa: "<strong>Preview.</strong> Only you can see this page. Activate it so it works when the QR code is scanned.",
       noExiste: ["This QR code doesn't exist", "The link may be mistyped, or the business may have deleted it."],
@@ -163,7 +166,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 
   /** Festivos y Fiestas: su presentación vive aparte y solo se carga cuando hace falta. */
   function especial(q) {
-    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270130";
+    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270203";
     T = TX[lg]; document.documentElement.lang = lg;
     function hoja(u) { return new Promise(function (si) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = si; document.head.appendChild(l); }); }
     hoja("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap");
@@ -185,7 +188,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   }
   /** QR para cobrar: el cliente elige cuánto y paga en la página segura de Stripe, directo al negocio. */
   function cobro(q) {
-    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270130", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
+    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270203", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
     T = TX[lg]; document.documentElement.lang = lg;
     var DICHO = en ? { precio: "The price has just changed. Reload the page and try again.", ritmo: "Too many attempts. Please wait a minute.", no_cobra: "This business can't take payments right now.", x: "Couldn't open the payment. Nothing was charged; try again in a moment." }
       : { precio: "El precio acaba de cambiar. Recarga la página e inténtalo de nuevo.", ritmo: "Demasiados intentos. Espera un minuto.", no_cobra: "Este negocio no puede cobrar en este momento.", x: "No pudimos abrir el pago. No se cobró nada; inténtalo en un momento." };
@@ -256,6 +259,10 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
     }).join("") + "</nav>";
     if (resenas) h += '<a class="resena" href="' + esc(resenas) + '" target="_blank" rel="noopener"><span class="es" aria-hidden="true">☆☆☆☆☆</span><span>' + T.resena + (esGoogle(resenas) ? " " + T.enGoogle : "") + "</span></a>";
     if (p.descripcion) h += '<section class="sec"><h2>' + T.sobre + '</h2><p class="desc">' + esc(p.descripcion) + "</p></section>";
+    var men = (Array.isArray(p.menu) ? p.menu : []).filter(function (s) { return s && Array.isArray(s.cosas) && s.cosas.length; });
+    if (men.length) h += '<section class="sec men"><h2>' + (T.menus[p.menuNombre] || T.menus.menu) + "</h2>" + men.map(function (s) {
+      return (s.titulo ? "<h3>" + esc(s.titulo) + "</h3>" : "") + s.cosas.map(function (x) { return '<div class="it"><div class="l1"><span>' + esc(x.que) + "</span>" + (x.precio ? "<b>" + esc(x.precio) + "</b>" : "") + "</div>" + (x.det ? "<p>" + esc(x.det) + "</p>" : "") + "</div>"; }).join("");
+    }).join("") + "</section>";
     var vid = q.plus ? videoEmbed(p.video) : "";
     if (vid) h += '<section class="sec"><h2>' + T.video + '</h2><div class="vid"><iframe src="' + esc(vid) + '" title="' + esc(T.video) + '" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>';
     var rs = Object.keys(NOMBRES).filter(function (k) { return url(redes[k]); });

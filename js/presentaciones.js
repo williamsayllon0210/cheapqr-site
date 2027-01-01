@@ -24,16 +24,16 @@
       amor: ["Tienes una carta de amor", "Toca para abrirla"], madre: ["Un ramo para ti", "Toca para que florezca"], padre: ["Nuestro álbum", "Toca para abrirlo"],
       para: "Para ", boda: "Nos casamos", bautizo: "Te invitamos al bautizo de", cumple: "¡Estás en la lista!", inv: "Tienes una invitación", abrirInv: "Toca para abrirla",
       anos: ["cumple 1 año", "cumple # años"], dias: "días", horas: "horas", min: "min", hoy: "¡Es hoy!", confirmar: "Confirmar asistencia", cambiar: "Cambiar mi respuesta", llegar: "Cómo llegar",
-      regalos: "Mesa de regalos", programa: "Programa", tuNombre: "Tu nombre", cuantos: "¿Cuántas personas van, contigo?", si: "Sí, voy a ir", no: "No podré ir", cerrar: "Cerrar", menos: "Una persona menos", mas: "Una persona más",
+      agenda: "Añadir al calendario", evento: { boda: "Boda", bautizo: "Bautizo", cumple: "Cumpleaños" }, regalos: "Mesa de regalos", programa: "Programa", tuNombre: "Tu nombre", cuantos: "¿Cuántas personas van, contigo?", si: "Sí, voy a ir", no: "No podré ir", cerrar: "Cerrar", menos: "Una persona menos", mas: "Una persona más",
       falta: "Escribe tu nombre.", error: "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.", listoSi: "¡Gracias, #! Tu asistencia está confirmada.", listoNo: "Gracias por avisar, #.",
-      lugares: ["1 persona", "# personas"], previa: "Es una vista previa: esta respuesta no se guardó.", previa2: "Vista previa. Solo tú la ves hasta que enciendas el QR.", creada: "Creado con", saltar: "Ver el mensaje", otra: "Escuchar otra vez", oir: "Escuchar la carta", callar: "Detener la voz", ia: "Voz creada con IA", grande: "Ver las fotos en grande", sonido: "Silenciar la música", tuNom: "Nombre", fecha: "Fecha por confirmar" },
+      lugares: ["1 persona", "# personas"], previa: "Es una vista previa: esta respuesta no se guardó.", previa2: "Vista previa. Solo tú la ves hasta que enciendas el QR.", creada: "Creado con", saltar: "Ver el mensaje", otra: "Escuchar otra vez", oir: "Escuchar el mensaje", callar: "Detener la voz", ia: "Voz creada con IA", grande: "Ver las fotos en grande", sonido: "Silenciar la música", tuNom: "Nombre", fecha: "Fecha por confirmar" },
     en: { dia: { madre: ["Happy Mother's Day", "Tap to open"], padre: ["Happy Father's Day", "Tap to open"] }, regalo: ["You have a gift", "Tap to open it"], noel: ["You have a letter from Santa", "Tap to receive it"], nuevo: ["Midnight is almost here", "Tap to celebrate"],
       amor: ["You have a love letter", "Tap to open it"], madre: ["A bouquet for you", "Tap to make it bloom"], padre: ["Our album", "Tap to open it"],
       para: "For ", boda: "We're getting married", bautizo: "You're invited to the baptism of", cumple: "You're on the list!", inv: "You have an invitation", abrirInv: "Tap to open it",
       anos: ["turns 1", "turns #"], dias: "days", horas: "hours", min: "min", hoy: "It's today!", confirmar: "RSVP", cambiar: "Change my answer", llegar: "Get directions",
-      regalos: "Gift registry", programa: "Schedule", tuNombre: "Your name", cuantos: "How many people are coming, including you?", si: "Yes, I'll be there", no: "I can't make it", cerrar: "Close", menos: "One person less", mas: "One person more",
+      agenda: "Add to calendar", evento: { boda: "Wedding", bautizo: "Baptism", cumple: "Birthday" }, regalos: "Gift registry", programa: "Schedule", tuNombre: "Your name", cuantos: "How many people are coming, including you?", si: "Yes, I'll be there", no: "I can't make it", cerrar: "Close", menos: "One person less", mas: "One person more",
       falta: "Please enter your name.", error: "Couldn't send it. Check your connection and try again.", listoSi: "Thank you, #! You're on the list.", listoNo: "Thanks for letting us know, #.",
-      lugares: ["1 person", "# people"], previa: "This is a preview: this answer was not saved.", previa2: "Preview. Only you can see it until you turn the QR code on.", creada: "Created with", saltar: "See the message", otra: "Listen again", oir: "Listen to the letter", callar: "Stop the voice", ia: "AI-generated voice", grande: "See the photos full screen", sonido: "Mute the music", tuNom: "Name", fecha: "Date to be announced" }
+      lugares: ["1 person", "# people"], previa: "This is a preview: this answer was not saved.", previa2: "Preview. Only you can see it until you turn the QR code on.", creada: "Created with", saltar: "See the message", otra: "Listen again", oir: "Listen to the message", callar: "Stop the voice", ia: "AI-generated voice", grande: "See the photos full screen", sonido: "Mute the music", tuNom: "Name", fecha: "Date to be announced" }
   };
 
   /* Voces que leen la carta (las crea la función leer-carta; las claves deben coincidir). */
@@ -41,6 +41,7 @@
     lucia: ["Lucía", "Mujer joven"], sofia: ["Sofía", "Mujer joven"], elena: ["Elena", "Mujer de unos 40"], carmen: ["Carmen", "Mujer de unos 40"] };
   /** Marca del texto, la voz y el idioma: si algo cambia, una lectura vieja deja de sonar. */
   function huella(p) {
+    if (p.lector === "propia") return "9109a"; // su propio audio no depende del texto
     var x = [p.lector, p.nombre, p.mensaje, p.de, p.idioma === "en" ? "en" : "es"].map(function (v) { return String(v || "").trim(); }).join("\n"), h = 5381;
     for (var i = 0; i < x.length; i++) h = (h * 33 ^ x.charCodeAt(i)) >>> 0;
     return h.toString(16);
@@ -460,7 +461,7 @@
       if (!cine && !habla) return null;
       bv = el("button", "rep", cine ? (habla ? T.otra : T.grande) : T.oir); bv.type = "button";
       bv.addEventListener("click", function () { if (cine) pasarFotos(function () { bv.focus({ preventScroll: true }); }); else if (habla.paused) decir(); else callar(); });
-      if (padre) { padre.appendChild(bv); if (habla) padre.appendChild(el("p", "ia", T.ia)); } return bv;
+      if (padre) { padre.appendChild(bv); if (habla && p.lector !== "propia") padre.appendChild(el("p", "ia", T.ia)); } return bv;
     }
 
     var alAbrir;
@@ -550,11 +551,18 @@
         if (pinta()) { ap(cu); relojes.push(setInterval(pinta, 20000)); }
       }
       if (msj) ap(el("p", "msj", msj));
-      if (habla) { ap(repetir()); ap(el("p", "ia", T.ia)); }
+      if (habla) { ap(repetir()); if (p.lector !== "propia") ap(el("p", "ia", T.ia)); }
       var bts = el("div", "bts"), mapa = web(c.mapa) || (lug || dir ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([lug, dir].filter(Boolean).join(", ")) : "");
+      /* Google Calendar con la fecha de la fiesta (4 horas, o todo el día si no hay hora). */
+      function cita() {
+        function n(v) { return ("0" + v).slice(-2); } function d(x, h) { return x.getFullYear() + n(x.getMonth() + 1) + n(x.getDate()) + (h ? "T" + n(x.getHours()) + n(x.getMinutes()) + "00" : ""); }
+        var fin = new Date(f); if (p.hora) fin.setHours(fin.getHours() + 4); else fin.setDate(fin.getDate() + 1);
+        return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent((nombre || "") + " · " + T.evento[ev]) + "&dates=" + d(f, p.hora) + "/" + d(fin, p.hora) + "&location=" + encodeURIComponent([lug, dir].filter(Boolean).join(", "));
+      }
       function enlace(t, u) { var x = el("a", "bt", t); x.href = u; x.target = "_blank"; x.rel = "noopener"; bts.appendChild(x); }
       if (p.confirmar) bts.appendChild(confirmar());
       if (mapa) enlace(T.llegar, mapa);
+      if (f && f > new Date()) enlace(T.agenda, cita());
       if (web(p.regalos)) enlace(T.regalos, web(p.regalos));
       if (bts.children.length) ap(bts);
       var pr = (p.programa || []).filter(function (x) { return x && x.texto; });

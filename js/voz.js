@@ -58,11 +58,46 @@
       if (que === "vacia") caja.appendChild(el("p", "ayuda", "Escribe tu mensaje y la voz lo leerá."));
       if (que === "prepara") { caja.appendChild(el("p", "voz-lim", "Preparando la voz…")); caja.appendChild(el("span", "voz-barra")); }
       if (que === "lista") { var a = el("audio"); a.controls = true; a.preload = "metadata"; a.src = V.voz(p.voz); conMusica(a); caja.appendChild(el("p", "voz-ok", "✓ Así suena tu carta")); caja.appendChild(a); caja.appendChild(musica()); }
+      if (que === "propia") grabadora();
+      if (que === "propia-lista") {
+        var s = el("audio"), otra = el("button", "btn btn-s btn-sm", "Cambiar mi audio"); s.controls = true; s.preload = "metadata"; s.src = V.voz(p.voz); conMusica(s); otra.type = "button"; otra.style.marginTop = "10px";
+        otra.addEventListener("click", function () { pinta("propia"); });
+        caja.appendChild(el("p", "voz-ok", "✓ Así suena tu mensaje")); caja.appendChild(s); caja.appendChild(musica()); caja.appendChild(otra);
+      }
       if (que === "error") { var b = el("button", "btn btn-s btn-sm", "Intentar otra vez"); b.type = "button"; b.addEventListener("click", preparar); caja.appendChild(el("p", "voz-mal", error)); caja.appendChild(b); }
+    }
+    /** Tu propia voz: se graba aquí o se sube un audio. Pasa a MP3 en el celular y se guarda. */
+    function grabadora() {
+      var TOPE = 180, rec = null, reloj = 0, t0 = 0, graba = el("button", "btn btn-p", "● Grabar mi voz"), sube = el("label", "btn btn-s", "Subir un audio"), i = el("input"), av = el("p", "ayuda", "Hasta 3 minutos. Usa tu voz o la de alguien que te dio permiso."), f = el("div", "voz-mia");
+      graba.type = "button"; i.type = "file"; i.accept = "audio/*"; i.className = "sr"; sube.appendChild(i); av.setAttribute("role", "status");
+      if (window.MediaRecorder && navigator.mediaDevices) f.appendChild(graba); f.appendChild(sube); caja.appendChild(f); caja.appendChild(av);
+      function guarda(b) {
+        pinta("prepara"); viva = true;
+        o.guardar().then(function () { return decodificar(b); }).then(function (a) {
+          if (a.duration > TOPE + 2) throw { dicho: true, message: "El audio dura más de 3 minutos. Elige uno más corto." };
+          return mp3(b);
+        }, function () { throw { dicho: true, message: "No pudimos leer ese audio. Prueba con un MP3, M4A o WAV." }; })
+          .then(function (m) { return V.api("voz", { id: o.id, archivo: new File([m], "voz.mp3", { type: "audio/mpeg" }), leida: huella() }); })
+          .then(function (r) { p.voz = r.qr.pagina.voz; p.leida = r.qr.pagina.leida; viva = false; visto = ""; o.listo(); revisar(); },
+            function (e) { viva = false; visto = ""; pinta("propia"); var m = el("p", "voz-mal", e && e.dicho ? e.message : V.humano(e)); m.setAttribute("role", "alert"); caja.appendChild(m); });
+      }
+      i.addEventListener("change", function () { var a = i.files[0]; if (!a) return; if (a.size > 25 * 1024 * 1024) { av.textContent = "Ese archivo pesa más de 25 MB. Elige uno más corto."; i.value = ""; return; } guarda(a); });
+      graba.addEventListener("click", function () {
+        if (rec) { rec.stop(); return; }
+        graba.disabled = true;
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
+          var trozos = []; rec = new MediaRecorder(flujo); t0 = Date.now(); graba.disabled = false; sube.classList.add("hidden"); window.Presenta.parar();
+          rec.ondataavailable = function (x) { if (x.data.size) trozos.push(x.data); };
+          rec.onstop = function () { clearInterval(reloj); flujo.getTracks().forEach(function (x) { x.stop(); }); var b = new Blob(trozos, { type: rec.mimeType }); rec = null; if (caja.contains(f)) guarda(b); };
+          function marca() { var s = Math.floor((Date.now() - t0) / 1000); if (!caja.contains(f) || s >= TOPE) { if (rec) rec.stop(); return; } graba.textContent = "■ Terminar " + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+          rec.start(); marca(); reloj = setInterval(marca, 500);
+        }).catch(function () { graba.disabled = false; av.textContent = "No tenemos permiso para usar el micrófono. Actívalo en tu navegador o sube un audio."; });
+      });
     }
     function revisar(eligio) {
       clearTimeout(espera);
       if (!p.lector) return pinta("nada");
+      if (p.lector === "propia") return pinta(viva ? "prepara" : alDia() ? "propia-lista" : "propia");
       if (!String(p.mensaje || "").trim()) return pinta("vacia");
       if (alDia()) return pinta("lista");
       pinta("prepara"); if (!viva) espera = setTimeout(preparar, eligio ? 2500 : 9000);

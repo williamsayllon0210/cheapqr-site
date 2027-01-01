@@ -10,8 +10,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="css/estilos.css?v=20270130">
-<script defer src="js/i18n.js?v=20270130"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270203">
+<script defer src="js/i18n.js?v=20270203"></script>
 <style>
 .barra-ed{display:flex;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
 .barra-ed h1{font-size:24px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -55,6 +55,9 @@
 .gal-it .acc button.x:hover{color:var(--bad);background:var(--bad-bg)}
 .zona.gal{min-height:90px}
 /* Enlaces */
+.men-sec{border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}.men-cab{display:flex;gap:8px;margin-bottom:10px}.men-cab .inp{font-weight:700}
+.men-it{display:grid;grid-template-columns:1.3fr 1.6fr 110px auto;gap:8px;margin-bottom:8px}
+@media (max-width:560px){.men-it{grid-template-columns:1fr 104px;padding-bottom:10px;border-bottom:1px solid var(--ln)}.men-it [data-m=det]{grid-column:1/-1;grid-row:2}.men-it button{grid-column:1/-1;justify-self:end}}
 .enl-fila{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-bottom:8px}
 @media (max-width:560px){.enl-fila{grid-template-columns:1fr}}
 /* Columna derecha */
@@ -182,6 +185,14 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
         <div id="enlaces"></div>
         <button class="btn btn-s btn-sm" type="button" id="add-enlace">+ Añadir botón</button>
       </section>
+
+      <section class="bloque card" data-negocio id="caja-menu">
+        <h2><span class="n">6</span>Menú o lista de precios <small style="font-weight:400;color:var(--mu);font-size:14px">(opcional)</small></h2>
+        <p class="d">Tus platos o servicios con su precio. Los cambias cuando quieras y el QR impreso sigue siendo el mismo.</p>
+        <div class="campo"><label class="f" for="f-menu">Título que se muestra</label><select class="inp" id="f-menu" data-k="menuNombre" style="max-width:260px"><option value="menu">Menú</option><option value="servicios">Servicios</option><option value="precios">Precios</option></select></div>
+        <div id="menu"></div>
+        <button class="btn btn-s btn-sm" type="button" id="add-sec">+ Añadir sección</button>
+      </section>
     </form>
 
     <aside class="lateral">
@@ -266,17 +277,17 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 </div>
 
 
-<script defer src="lib/qrcode.js?v=20270130"></script>
-<script defer src="lib/supabase.js?v=20270130"></script>
-<script defer src="js/config.js?v=20270130"></script>
-<script defer src="js/comun.js?v=20270130"></script>
-<script defer src="js/qr-dibujo.js?v=20270130"></script>
-<script defer src="js/presentaciones.js?v=20270130"></script>
-<script defer src="js/envio.js?v=20270130"></script>
-<script defer src="js/formulario.js?v=20270130"></script>
-<script defer src="js/cobro.js?v=20270130"></script>
-<script defer src="js/voz.js?v=20270130"></script>
-<script defer src="js/invitado.js?v=20270130"></script>
-<script defer src="js/editor.js?v=20270130"></script>
+<script defer src="lib/qrcode.js?v=20270203"></script>
+<script defer src="lib/supabase.js?v=20270203"></script>
+<script defer src="js/config.js?v=20270203"></script>
+<script defer src="js/comun.js?v=20270203"></script>
+<script defer src="js/qr-dibujo.js?v=20270203"></script>
+<script defer src="js/presentaciones.js?v=20270203"></script>
+<script defer src="js/envio.js?v=20270203"></script>
+<script defer src="js/formulario.js?v=20270203"></script>
+<script defer src="js/cobro.js?v=20270203"></script>
+<script defer src="js/voz.js?v=20270203"></script>
+<script defer src="js/invitado.js?v=20270203"></script>
+<script defer src="js/editor.js?v=20270203"></script>
 </body>
 </html>

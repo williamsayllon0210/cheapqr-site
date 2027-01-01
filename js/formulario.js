@@ -116,18 +116,21 @@
     function leerCarta() {
       var g = grupo(""), si = el("button", "op lee"), d = el("div", "ops voces"), n = el("p", "ayuda", "La voz lee en el idioma de la presentación y corrige las faltas. Tu carta se ve tal como la escribas. La voz está creada con inteligencia artificial."), est = el("div", "lectura"), abierto = false, au = null;
       si.type = "button"; si.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>';
-      var tx = el("span", "", "Leer la carta"), cual = el("small"); tx.appendChild(cual); si.appendChild(tx); si.appendChild(el("i", "flecha"));
+      var tx = el("span", "", p.tipo === "fiesta" ? "Mensaje con voz" : "Leer la carta"), cual = el("small"); tx.appendChild(cual); si.appendChild(tx); si.appendChild(el("i", "flecha"));
+      var PROPIA = ["Mi propia voz", "Grábala o sube un audio"];
+      function quien(k) { return k === "propia" ? PROPIA : P.LECTORES[k]; }
       function calla() { if (au) { au.pause(); au = null; } }
       function marcas() {
-        var v = P.LECTORES[p.lector]; si.setAttribute("aria-expanded", abierto); si.classList.toggle("con", !!v); d.hidden = !abierto; n.hidden = !abierto && !v;
+        var v = quien(p.lector); si.setAttribute("aria-expanded", abierto); si.classList.toggle("con", !!v); d.hidden = !abierto; n.hidden = p.lector === "propia" || (!abierto && !v);
         cual.textContent = ""; cual.appendChild(el("span", "", v ? v[0] : "Ninguna")); if (v) { cual.appendChild(document.createTextNode(" · ")); cual.appendChild(el("span", "", v[1])); }
         d.querySelectorAll(".op").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.v === (v ? p.lector : "")); });
         d.querySelectorAll(".oir").forEach(function (x) { x.classList.toggle("suena", !!au && au._k === x.dataset.k); });
       }
-      [""].concat(Object.keys(P.LECTORES)).forEach(function (k) {
-        var r = el("div", "vz"), b = el("button", "op"), v = P.LECTORES[k], t = el("span", "", v ? v[0] : "Ninguna"); b.type = "button"; b.dataset.v = k;
+      ["", "propia"].concat(Object.keys(P.LECTORES)).forEach(function (k) {
+        var r = el("div", "vz"), b = el("button", "op"), v = quien(k), t = el("span", "", v ? v[0] : "Ninguna"); b.type = "button"; b.dataset.v = k;
         t.appendChild(el("small", "", v ? v[1] : "Sin voz")); b.appendChild(t); r.appendChild(b);
-        if (v) { var x = el("button", "oir"); x.type = "button"; x.dataset.k = k; x.id = "oir-" + k; t.id = "voz-" + k; x.setAttribute("aria-label", "Escuchar"); x.setAttribute("aria-describedby", t.id); x.appendChild(el("span", "tri")); r.appendChild(x); }
+        if (k === "propia") r.classList.add("ancha"); else if (v) r.classList.add("ia-voz");
+        if (v && k !== "propia") { var x = el("button", "oir"); x.type = "button"; x.dataset.k = k; x.id = "oir-" + k; t.id = "voz-" + k; x.setAttribute("aria-label", "Escuchar"); x.setAttribute("aria-describedby", t.id); x.appendChild(el("span", "tri")); r.appendChild(x); }
         d.appendChild(r);
       });
       si.addEventListener("click", function () { abierto = !abierto; calla(); marcas(); });
@@ -146,8 +149,8 @@
       raiz.addEventListener("play", calla, true); raiz.addEventListener("click", function (e) { if (!d.contains(e.target) && au) { calla(); marcas(); } });
       g.appendChild(si); g.appendChild(d); g.appendChild(n); g.appendChild(est); marcas();
       if (o.lectura) alLeer = o.lectura(est);
-      // Solo se ofrece si el servidor puede leer (o si ese QR ya tiene una voz elegida).
-      if (!P.LECTORES[p.lector]) { g.classList.add("hidden"); window.Formulario.lectura().then(function (si) { g.classList.toggle("hidden", !si); }); }
+      // Las voces con IA solo se ofrecen si el servidor puede leer (o si ese QR ya tiene una elegida). La propia, siempre.
+      if (!P.LECTORES[p.lector]) window.Formulario.lectura().then(function (hay) { if (!hay) d.querySelectorAll(".ia-voz").forEach(function (x) { x.hidden = true; }); });
     }
 
     if (p.tipo === "festivo") {
@@ -192,6 +195,7 @@
         }
       };
       datos();
+      if (o.editor) leerCarta();
       var gc = grupo("Confirmar asistencia"), lc = el("label", "chk2"), ck = el("input"); ck.type = "checkbox"; ck.checked = !!p.confirmar; ck.id = id + "confirmar";
       ck.addEventListener("change", function () { p.confirmar = ck.checked; cambio(); });
       lc.appendChild(ck); lc.appendChild(el("span", "", "Pedir a mis invitados que confirmen")); gc.appendChild(lc);

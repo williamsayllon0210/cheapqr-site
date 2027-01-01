@@ -86,7 +86,7 @@
     // Link QR: al escanearlo se abre directamente este enlace. No lleva «tipo» porque usa el plan, como los de negocio.
     if (!out.tipo && p.clase === "link") { out.clase = "link"; out.destino = V.destino(p.destino); }
     // Color del encabezado de la página de negocio cuando no hay foto de portada. Vacío: el color de la página.
-    if (!out.tipo && !out.clase) out.encabezado = colorHex(p.encabezado, "");
+    if (!out.tipo && !out.clase) { out.encabezado = colorHex(p.encabezado, ""); out.menu = menu(p.menu); out.menuNombre = /^(menu|servicios|precios)$/.test(p.menuNombre || "") ? p.menuNombre : "menu"; }
     V.REDES.forEach(function (k) { out.redes[k] = urlRed(k, r[k]); });
     (Array.isArray(p.galeria) ? p.galeria : []).forEach(function (g) {
       if (g && ruta(g.img) && out.galeria.length < 30) out.galeria.push({ img: g.img, titulo: texto(g.titulo, 100) });
@@ -98,6 +98,14 @@
     });
     return out;
   };
+  /** Menú o lista de precios de la página de negocio: secciones con lo que se ofrece. El precio es texto ("$12", "Desde $80"). */
+  function menu(l) {
+    var quedan = 120;
+    return (Array.isArray(l) ? l : []).slice(0, 12).map(function (s) {
+      var cosas = (Array.isArray(s && s.cosas) ? s.cosas : []).map(function (x) { return { que: texto(x && x.que, 80), det: texto(x && x.det, 200), precio: texto(x && x.precio, 24) }; }).filter(function (x) { return x.que; }).slice(0, quedan);
+      quedan -= cosas.length; return { titulo: texto(s && s.titulo, 60), cosas: cosas };
+    }).filter(function (s) { return s.titulo || s.cosas.length; });
+  }
   /** Campos propios de los QR de Festivos y Fiestas (los de negocios no los llevan). */
   function especial(out, p) {
     function clave(v) { return /^[a-z]{1,12}$/.test(v || "") ? v : ""; }
