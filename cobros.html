@@ -10,8 +10,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="css/estilos.css?v=20270203">
-<script defer src="js/i18n.js?v=20270203"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270204">
+<script defer src="js/i18n.js?v=20270204"></script>
 <style>
 .cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:34px 0 22px}
 .cab h1{font-size:30px}.cab p{margin:6px 0 0;color:var(--mu);overflow-wrap:anywhere}
@@ -23,6 +23,7 @@
 .lis td,.lis th{padding:12px 8px;border-bottom:1px solid var(--ln);text-align:left}
 .lis th{color:var(--mu);font-weight:600;font-size:13px}
 .lis .nm{font-weight:600;overflow-wrap:anywhere;min-width:110px}.lis .nu{font-variant-numeric:tabular-nums}.lis .tag{white-space:nowrap}.lis .fe{white-space:nowrap;color:var(--mu)}
+.peds{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-bottom:22px}.ped{padding:18px;border-top:6px solid var(--ac)}.ped .a{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.ped .n{font-size:30px;font-weight:850;line-height:1}.ped .d{font-weight:700;font-size:18px;margin:6px 0;overflow-wrap:anywhere}.ped pre{font:600 17px/1.5 var(--f);white-space:pre-wrap;margin:10px 0;overflow-wrap:anywhere}.ped .no{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 12px;font-weight:600;overflow-wrap:anywhere}.ped small{color:var(--mu)}.ped .btn{margin-top:12px}
 .vac{text-align:center;padding:46px 20px;color:var(--mu)}.vac h2{font-size:21px;color:var(--tx);margin-bottom:8px}.vac p{margin:0}
 @media (max-width:560px){.lis{padding:4px 10px 10px}.lis td,.lis th{padding:11px 4px}.lis .btn{padding:6px 4px}.lis .nm{min-width:90px}}
 </style>
@@ -40,6 +41,7 @@
       <div><h1>Pagos recibidos</h1><p id="negocio" data-no-tr></p></div>
       <div class="bt"><a class="btn btn-s btn-sm" id="editar" href="#">Editar QR</a><button class="btn btn-p btn-sm" type="button" id="csv">Descargar lista</button></div>
     </div>
+    <div class="hidden" id="cocina"><div class="cab" style="padding:0 0 14px"><div><h2 style="font-size:22px">Por preparar</h2><p>Deja esta página abierta en la cocina: suena cuando entra un pedido.</p></div><button class="btn btn-s btn-sm" type="button" id="sonido">Activar sonido</button></div><p class="vac card hidden" id="sin-ped">No hay pedidos pendientes.</p><div class="peds" id="peds"></div></div>
     <div class="tot card"><div><b id="n-hoy">0</b><span>hoy</span></div><div><b id="n-mes">0</b><span>este mes</span></div><div><b id="n-pro">0</b><span>propinas del mes</span></div></div>
     <div class="lis card">
       <div class="vac" id="vacio"><h2>Todavía no hay pagos</h2><p>Cuando alguien pague con tu QR, aparecerá aquí.</p></div>
@@ -51,9 +53,9 @@
 
 <script defer src="lib/supabase.js?v=20270130"></script>
 <script defer src="js/config.js?v=20270130"></script>
-<script defer src="js/comun.js?v=20270203"></script>
+<script defer src="js/comun.js?v=20270204"></script>
 <script defer src="js/qr-dibujo.js?v=20270130"></script>
-<script defer src="js/cobro.js?v=20270130"></script>
-<script defer src="js/cobros.js?v=20270130"></script>
+<script defer src="js/cobro.js?v=20270204"></script>
+<script defer src="js/cobros.js?v=20270204"></script>
 </body>
 </html>

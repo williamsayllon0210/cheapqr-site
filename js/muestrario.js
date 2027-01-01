@@ -19,7 +19,7 @@
   var HOY = t("Solo este QR: $9 al mes, $20 cada 3 meses o $60 al año. Se paga el día que lo enciendes, sin prueba gratis.", "This QR code alone: $9 a month, $20 every 3 months or $60 a year. You pay the day you turn it on, with no free trial.");
   // Qué tipos enseña cada sección y en qué página vive [español, inglés].
   var GRUPOS = {
-    negocio: { ver: ["negocio", "cobro", "resenas"], en: ["./", "en.html"] },
+    negocio: { ver: ["negocio", "menu", "cobro", "resenas"], en: ["./", "en.html"] },
     festivo: { ver: ["regalo", "noel", "nuevo", "amor", "madre", "padre"], en: ["festivos.html", "holiday-qr-codes.html"] },
     fiesta: { ver: ["boda", "cumple", "bautizo"], en: ["fiestas.html", "invitation-qr-codes.html"] },
     audio: { ver: ["amor", "madre", "padre", "noel", "cumple", "boda"], en: ["qr-con-audio.html", "audio-qr-code.html"] },
@@ -28,6 +28,7 @@
     troca: { ver: ["troca"], en: ["qr-para-troca.html", "truck-qr-code.html"] }
   };
   var ICO = {
+    menu: "M5 3v8a3 3 0 0 0 6 0V3M8 3v18M17 3c-2 1-3 4-3 7s1 4 3 4v7",
     negocio: "M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6", cobro: "M3 6h18v12H3zM3 10h18M7 15h4",
     resenas: "M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.200 9.400l6.100-.8z",
     regalo: "M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S7 7 7 4.500 11 3 12 7zM12 7s5 0 5-2.500S13 3 12 7z", noel: "M3 6h18v12H3zM3 7l9 7 9-7",
@@ -64,13 +65,13 @@
       pagina: function () { return festivo("padre", "companero", t("Papá", "Dad"), t("Gracias por todo lo que me enseñaste sin decir una palabra. ¡Feliz Día del Padre!", "Thank you for everything you taught me without saying a word. Happy Father's Day!")); } },
     { k: "noel", n: t("Carta de Papá Noel", "Letter from Santa"), d: t("Papá Noel llega en trineo con una carta para tus hijos, con el nombre y las palabras que tú escribas.", "Santa arrives on his sleigh with a letter for your kids, with the name and the words you write."), p: HOY, crear: { tipo: "festivo", escena: "noel", musica: "noche" },
       pagina: function () { return festivo("noel", "noche", t("Los niños", "The kids"), t("Este año se portaron muy bien. Gracias por cada abrazo y cada risa. ¡Feliz Navidad!", "You have been so good this year. Thank you for every hug and every laugh. Merry Christmas!"), { de: "" }); } },
+    { k: "menu", n: t("Menú", "Menu"), d: t("La carta de tu restaurante, con fotos y precios. Si quieres, tu cliente pide y paga desde la mesa, y el pedido llega a tu cocina con su número.", "Your restaurant's menu, with photos and prices. If you want, customers order and pay from the table, and the order reaches your kitchen with its table number."), p: SUELTO + " " + t("CheapQR no cobra comisión por pedido; Stripe descuenta la suya.", "CheapQR takes no commission on orders; Stripe deducts its own fee."), crear: { clase: "menu", color: "#b4232f" }, cobra: true,
+      pagina: function () { return negocio({ clase: "menu", nombre: "La Parrilla de Rosa", color: "#b4232f", logo: "logo-rosa", portada: "rest", eslogan: t("Cocina mexicana de la casa", "Homestyle Mexican food"), redes: {}, contacto: { telefono: "(661) 555-0142", direccion: "Bakersfield, CA" }, pedidos: true, propina: true, porcentajes: [15, 18, 20], moneda: "USD", impuesto: 0,
+        menu: [{ titulo: t("Platos", "Mains"), cosas: [{ que: t("Tacos de la casa", "House tacos"), det: t("Tres, con cebolla y cilantro", "Three, with onion and cilantro"), c: 900, foto: "tacos" }, { que: t("Pollo a la parrilla", "Grilled chicken"), det: t("Con arroz y frijoles", "With rice and beans"), c: 1400, foto: "pollo" }] },
+          { titulo: t("Para compartir", "To share"), cosas: [{ que: t("Guacamole con totopos", "Guacamole & chips"), det: t("Hecho al momento", "Made to order"), c: 800, foto: "guacamole" }] },
+          { titulo: t("Postres y bebidas", "Desserts & drinks"), cosas: [{ que: "Churros", c: 600, foto: "churros" }, { que: t("Agua de jamaica", "Hibiscus agua fresca"), c: 400, foto: "jamaica" }] }],
+        galeria: ["tacos", "pollo", "guacamole", "churros", "jamaica"].map(function (k) { return { img: k, titulo: "" }; }) }); } },
     /* Ejemplos del QR de Negocio para páginas de un solo tema. */
-    { k: "menu", n: t("Tu menú en un QR", "Your menu in a QR code"), d: t("Tus platos por secciones, con precio y descripción, más fotos, teléfono y cómo llegar. Cambias un precio y el QR de la mesa sigue siendo el mismo.", "Your dishes by section, with prices and descriptions, plus photos, phone and directions. Change a price and the QR code on the table stays the same."), p: SUELTO, crear: null,
-      pagina: function () { return negocio({ nombre: "La Parrilla de Rosa", color: "#b4232f", logo: "logo-rosa", portada: "rest", eslogan: t("Cocina mexicana de la casa", "Homestyle Mexican food"), menuNombre: "menu", contacto: { telefono: "(661) 555-0142", mensajes: true, direccion: "Bakersfield, CA" },
-        menu: [{ titulo: t("Para empezar", "Starters"), cosas: [{ que: t("Guacamole con totopos", "Guacamole & chips"), precio: "$8", det: t("Hecho al momento", "Made to order") }] },
-          { titulo: t("Platos", "Mains"), cosas: [{ que: t("Tacos de la casa", "House tacos"), precio: "$9", det: t("Tres, con cebolla y cilantro", "Three, with onion and cilantro") }, { que: t("Pollo a la parrilla", "Grilled chicken"), precio: "$14", det: t("Con arroz y frijoles", "With rice and beans") }] },
-          { titulo: t("Postres y bebidas", "Desserts & drinks"), cosas: [{ que: "Churros", precio: "$6" }, { que: t("Agua de jamaica", "Hibiscus agua fresca"), precio: "$4" }] }],
-        galeria: [{ img: "tacos", titulo: t("Tacos de la casa", "House tacos") }, { img: "guacamole", titulo: "Guacamole" }, { img: "pollo", titulo: t("Pollo a la parrilla", "Grilled chicken") }, { img: "churros", titulo: "Churros" }] }); } },
     { k: "tarjeta", n: t("Tu tarjeta, con todo adentro", "Your card, with everything inside"), d: t("Escanean tu tarjeta y guardan tu contacto con un toque. También ven tus trabajos, tus redes y tu horario. Si cambias de número, no vuelves a imprimir.", "They scan your card and save your contact in one tap. They also see your work, your social media and your hours. If your number changes, there's no need to reprint."), p: SUELTO, crear: null,
       pagina: function () { return negocio({ nombre: "Daniel Ortiz", color: "#b45309", logo: "logo-luz", portada: "luz-1", eslogan: t("Electricista · Luz del Valle", "Electrician · Valley Light Electric"), contacto: { telefono: "(661) 555-0118", mensajes: true, email: "daniel@example.com", direccion: "Bakersfield, CA", horario: t("Lunes a sábado, 7:00 a 18:00", "Monday to Saturday, 7 am to 6 pm") },
         galeria: [{ img: "luz-0", titulo: t("Luces de cocina", "Kitchen lighting") }, { img: "luz-3", titulo: t("Cargador para auto", "EV charger") }] }); } },
@@ -111,7 +112,7 @@
     function flecha(c, d, tx) { return '<button type="button" class="mu-f ' + c + '" aria-label="' + tx + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg></button>'; }
     raiz.innerHTML = '<div class="mu-tipos" role="group" aria-label="' + t("Tipos de QR", "Types of QR codes") + '"><div class="mu-mas' + (LISTA.length < 4 ? " pocos" : "") + '">' + LISTA.map(function (x, j) {
       return '<button type="button" data-i="' + j + '" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICO[x.k] + '"/></svg>' + x.n + "</button>"; }).join("") + "</div>" +
-      (grupo === GRUPOS.negocio ? '<p class="mu-tres">' + t("Usa uno solo desde $9 al mes, o los 3 juntos en el Business Plan por $19 al mes.", "Use just one from $9 a month, or all 3 together in the Business Plan for $19 a month.") + "</p>" : "") + "</div>" +
+      (grupo === GRUPOS.negocio ? '<p class="mu-tres">' + t("Usa uno solo desde $9 al mes, o elige 3 en el Business Plan por $19 al mes.", "Use just one from $9 a month, or pick 3 in the Business Plan for $19 a month.") + "</p>" : "") + "</div>" +
       '<div class="mu-esc">' + flecha("ant", "M15 5l-7 7 7 7", t("Anterior", "Previous")) +
       '<div class="mu-tx" aria-live="polite"><h2></h2><p class="mu-d"></p><button type="button" class="btn btn-p btn-lg" id="mu-crear">' + t("Crear QR", "Create QR code") + '</button><p class="mu-p"></p></div>' +
       '<div class="mu-cel"><div class="marco"><div id="mu-pan"></div></div><button type="button" class="btn btn-g btn-sm" id="mu-otra">' + t("Ver desde el principio", "Watch from the start") + "</button></div>" +

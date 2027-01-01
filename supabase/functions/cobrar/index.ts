@@ -3,6 +3,7 @@
 //  · Quien escanea abre la página de pago de Stripe (sin cuenta). El importe se valida siempre aquí.
 import { admin, CORS, json, SITIO, stripe } from "../_shared/comun.ts";
 import { apuntar, cuentaDe, guardarCuenta, MONEDAS, PAISES, v2 } from "../_shared/cobros.ts";
+import { calcular, partir, unir } from "../_shared/pedidos.ts";
 
 // deno-lint-ignore no-explicit-any
 type Datos = any;
@@ -57,6 +58,7 @@ async function pagar(d: Datos) {
   const q = r.data as Datos;
   if (!q?.cuenta) return json({ error: "no_cobra" }, 409);
   const p = q.pagina, moneda = MONEDAS[p.moneda] ? p.moneda as string : "USD", lim = MONEDAS[moneda];
+  if (p.clase === "menu") return await pagarMenu(qr, q, d, moneda, lim);
   const en = d.idioma === "en", solo = d.solo === true, propina = entero(d.propina);
   let monto = 0, concepto = "";
   if (propina < 0 || (propina > 0 && p.propina !== true) || (solo && !propina)) return json({ error: "monto" }, 400);
@@ -92,6 +94,33 @@ async function pagar(d: Datos) {
   return json({ url: s.url });
 }
 
+/** QR de Menú: un pedido con varios platos, su mesa, impuesto y propina. */
+async function pagarMenu(qr: string, q: Datos, d: Datos, moneda: string, lim: { min: number; max: number }) {
+  const p = q.pagina, en = d.idioma === "en", propina = entero(d.propina), mesa = texto(d.mesa, 12);
+  const x = calcular(p, d.pedido);
+  if (!x) return json({ error: "precio" }, 409);
+  const donde = texto(d.donde, 40);
+  if (!donde || propina < 0 || (propina > 0 && p.propina !== true) || x.subtotal < lim.min) return json({ error: "monto" }, 400);
+  const total = x.subtotal + x.impuesto + propina;
+  // El total que vio el cliente tiene que ser el mismo que se le cobra.
+  if (total !== entero(d.total)) return json({ error: "precio" }, 409);
+  if (total > lim.max) return json({ error: "monto" }, 400);
+  const f = await admin.rpc("cobro_freno", { p_qr: qr });
+  if (f.error) throw new Error(f.error.message);
+  if (!f.data) return json({ error: "ritmo" }, 429);
+  const nombre = texto(p.nombre, 80) || "CheapQR", nota = texto(d.nota, 160), m = moneda.toLowerCase();
+  const linea = (name: string, unit_amount: number, quantity = 1) => ({ quantity, price_data: { currency: m, unit_amount, product_data: { name } } });
+  const metadata = { app: "cheapqr", qr, dueno: q.dueno, propina: String(propina), impuesto: String(x.impuesto), concepto: donde, nota, ...partir(x.detalle) };
+  const s = await stripe.checkout.sessions.create({
+    mode: "payment", payment_method_types: ["card"], submit_type: "pay", metadata,
+    line_items: [...x.lineas.map((l) => linea(l.que, l.c, l.n)), ...(x.impuesto ? [linea(en ? "Tax" : "Impuesto", x.impuesto)] : []), ...(propina ? [linea(en ? "Tip" : "Propina", propina)] : [])],
+    payment_intent_data: { metadata: { app: "cheapqr", qr, concepto: donde }, description: [nombre, donde].join(" · ").slice(0, 200) },
+    expires_at: Math.floor(Date.now() / 1000) + 31 * 60, locale: en ? "en" : "es",
+    success_url: `${SITIO}q/?id=${qr}${mesa ? "&mesa=" + encodeURIComponent(mesa) : ""}&pago={CHECKOUT_SESSION_ID}`, cancel_url: `${SITIO}q/?id=${qr}${mesa ? "&mesa=" + encodeURIComponent(mesa) : ""}&volver=1`,
+  }, { stripeAccount: q.cuenta });
+  return json({ url: s.url });
+}
+
 /** Al volver de Stripe: ¿se pagó de verdad? También lo apunta, por si el aviso de Stripe tarda. */
 async function recibo(d: Datos) {
   const qr = String(d.qr ?? "").toLowerCase(), id = String(d.sesion ?? "");
@@ -102,6 +131,11 @@ async function recibo(d: Datos) {
   const s = await stripe.checkout.sessions.retrieve(id, {}, { stripeAccount: c.cuenta });
   if (s.metadata?.qr !== qr || !(await apuntar(s, c.dueno))) return json({ pagado: false });
   const propina = Number(s.metadata.propina) || 0;
+  const detalle = unir(s.metadata);
+  if (detalle) {
+    const n = await admin.from("cobros").select("id").eq("sesion", s.id).maybeSingle();
+    return json({ pagado: true, detalle, donde: s.metadata.concepto ?? "", numero: n.data ? (n.data.id - 1) % 999 + 1 : 0, total: s.amount_total ?? 0, moneda: (s.currency ?? "").toUpperCase() });
+  }
   return json({ pagado: true, propina, monto: (s.amount_total ?? 0) - propina, moneda: (s.currency ?? "").toUpperCase() });
 }
 

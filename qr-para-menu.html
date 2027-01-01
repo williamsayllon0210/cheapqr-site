@@ -11,10 +11,10 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CheapQR">
 <meta property="og:image" content="https://cheapqr.online/img/compartir.png">
-<title>Código QR para menú de restaurante — CheapQR</title>
-<meta name="description" content="Crea un código QR para el menú de tu restaurante o lonchera: platos, precios y fotos en el celular. Cambias un precio sin volver a imprimir.">
-<meta property="og:title" content="Código QR para menú de restaurante — CheapQR">
-<meta property="og:description" content="Crea un código QR para el menú de tu restaurante o lonchera: platos, precios y fotos en el celular. Cambias un precio sin volver a imprimir.">
+<title>Código QR para menú, con pedidos y pago — CheapQR</title>
+<meta name="description" content="Crea un código QR para el menú de tu restaurante o lonchera: tus clientes ven platos y fotos, piden y pagan desde su celular. Sin comisión de CheapQR.">
+<meta property="og:title" content="Código QR para menú, con pedidos y pago — CheapQR">
+<meta property="og:description" content="Crea un código QR para el menú de tu restaurante o lonchera: tus clientes ven platos y fotos, piden y pagan desde su celular. Sin comisión de CheapQR.">
 <meta name="theme-color" content="#5b3df5">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
@@ -22,8 +22,8 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script src="js/idioma.js?v=20270201"></script>
-<link rel="stylesheet" href="css/estilos.css?v=20270203">
-<script defer src="js/i18n.js?v=20270203"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270204">
+<script defer src="js/i18n.js?v=20270204"></script>
 <script defer src="js/pixel.js?v=20270130"></script>
 </head>
 <body>
@@ -48,13 +48,19 @@
 <main>
 <section class="mues"><div class="wrap">
   <h1>Un QR para el menú de tu restaurante</h1>
-  <p class="lead">Tus clientes escanean y ven platos, precios y fotos en su celular, sin abrir un PDF.</p>
+  <p class="lead">Tus clientes escanean, ven la carta con fotos, piden y pagan desde la mesa. Tú decides si solo quieres enseñar el menú.</p>
   <div id="muestrario" data-grupo="menu" data-ver="menu"></div>
 </div></section>
+<section class="luego"><div class="wrap"><h2>Cómo funciona un pedido</h2><div class="fechas">
+  <div><b>1. Escanea su mesa</b><span>Cada mesa puede tener su propio QR con su número</span></div>
+  <div><b>2. Elige y paga</b><span>Platos, notas para la cocina, impuesto y propina</span></div>
+  <div><b>3. Te llega a la cocina</b><span>Suena en tu pantalla, con la mesa y lo que pidió</span></div>
+  <div><b>4. El dinero es tuyo</b><span>Va directo a tu Stripe, sin comisión de CheapQR</span></div>
+</div></div></section>
 <section class="luego"><div class="wrap"><h2>Qué lleva tu menú</h2><div class="fechas">
   <div><b>Secciones</b><span>Entradas, platos, bebidas, postres… hasta 12</span></div>
-  <div><b>Precio y descripción</b><span>Hasta 120 platos en total</span></div>
-  <div><b>Fotos</b><span>De los platos que quieres vender más</span></div>
+  <div><b>Foto, precio y descripción</b><span>Hasta 120 platos, y 12 con foto (30 con el Business Plan)</span></div>
+  <div><b>Agotado</b><span>Lo marcas en un toque y nadie lo puede pedir</span></div>
   <div><b>Teléfono y mapa</b><span>Para pedidos y para saber cómo llegar</span></div>
 </div></div></section>
 <section class="luego"><div class="wrap"><h2>Dónde poner el QR</h2><div class="fechas">
@@ -65,7 +71,10 @@
 </div></div></section>
 <section class="luego"><div class="wrap"><h2>Preguntas frecuentes</h2><div class="pregs">
   <details><summary>¿Cómo cambio un precio?</summary><p>Entras a tu cuenta, lo cambias y se guarda solo. El QR impreso muestra el precio nuevo.</p></details>
-  <details><summary>¿Pueden pedir y pagar desde el menú?</summary><p>El menú es para ver los platos. Para cobrar tienes el <a href="cobrar.html">QR para cobrar</a>, y el Business Plan incluye los dos.</p></details>
+  <details><summary>¿Tengo que aceptar pedidos?</summary><p>No. Puedes usarlo solo para enseñar la carta. Cuando quieras recibir pedidos, lo enciendes y conectas tu cuenta de Stripe.</p></details>
+  <details><summary>¿Cuánto cobran por pedido?</summary><p>CheapQR, nada. Stripe descuenta su propia comisión de cada pago con tarjeta.</p></details>
+  <details><summary>¿Qué necesito en la cocina?</summary><p>Una tableta, computadora o celular con internet y la página de pedidos abierta. Por ahora no se conecta con impresoras ni con tu punto de venta.</p></details>
+  <details><summary>¿Y si tengo que devolver un pedido?</summary><p>Lo devuelves desde tu cuenta de Stripe y queda marcado en tu lista.</p></details>
   <details><summary>¿Cuánto cuesta?</summary><p>$9 al mes, $20 cada 3 meses o $60 al año, con 3 días de prueba gratis. Necesitas una tarjeta para empezar y puedes cancelar cuando quieras. <a href="planes.html">Ver los planes</a></p></details>
   <details><summary>¿Mis clientes tienen que instalar algo?</summary><p>No. Abren la cámara de su celular, apuntan al QR y se abre tu página.</p></details>
   <details><summary>¿Sirve para otros negocios?</summary><p>Sí. La misma lista sirve para los servicios y precios de una barbería, un salón o un taller.</p></details>
@@ -92,8 +101,8 @@
 
 <script defer src="lib/supabase.js?v=20270130"></script>
 <script defer src="js/config.js?v=20270130"></script>
-<script defer src="js/comun.js?v=20270203"></script>
-<script defer src="js/invitado.js?v=20270203"></script>
-<script defer src="js/muestrario.js?v=20270203"></script>
+<script defer src="js/comun.js?v=20270204"></script>
+<script defer src="js/invitado.js?v=20270204"></script>
+<script defer src="js/muestrario.js?v=20270204"></script>
 </body>
 </html>

@@ -12,10 +12,10 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CheapQR">
 <meta property="og:image" content="https://cheapqr.online/img/compartir.png">
-<title>Menu QR Code for Restaurants and Food Trucks — CheapQR</title>
-<meta name="description" content="Create a menu QR code for your restaurant or food truck: dishes, prices and photos on the phone. Change a price without reprinting.">
-<meta property="og:title" content="Menu QR Code for Restaurants and Food Trucks — CheapQR">
-<meta property="og:description" content="Create a menu QR code for your restaurant or food truck: dishes, prices and photos on the phone. Change a price without reprinting.">
+<title>Menu QR Code with Ordering and Payment — CheapQR</title>
+<meta name="description" content="Create a menu QR code for your restaurant or food truck: customers see dishes and photos, order and pay from their phone. No CheapQR commission.">
+<meta property="og:title" content="Menu QR Code with Ordering and Payment — CheapQR">
+<meta property="og:description" content="Create a menu QR code for your restaurant or food truck: customers see dishes and photos, order and pay from their phone. No CheapQR commission.">
 <meta name="theme-color" content="#5b3df5">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
@@ -23,8 +23,8 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script src="js/idioma.js?v=20270201"></script>
-<link rel="stylesheet" href="css/estilos.css?v=20270203">
-<script defer src="js/i18n.js?v=20270203"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270204">
+<script defer src="js/i18n.js?v=20270204"></script>
 <script defer src="js/pixel.js?v=20270130"></script>
 </head>
 <body>
@@ -49,13 +49,19 @@
 <main>
 <section class="mues"><div class="wrap">
   <h1>A menu QR code for your restaurant</h1>
-  <p class="lead">Customers scan and see dishes, prices and photos on their phone, with no PDF to open.</p>
+  <p class="lead">Customers scan, see the menu with photos, order and pay from the table. Or just show the menu; it's up to you.</p>
   <div id="muestrario" data-grupo="menu" data-ver="menu"></div>
 </div></section>
+<section class="luego"><div class="wrap"><h2>How an order works</h2><div class="fechas">
+  <div><b>1. They scan their table</b><span>Each table can have its own QR code with its number</span></div>
+  <div><b>2. They choose and pay</b><span>Dishes, kitchen notes, tax and tip</span></div>
+  <div><b>3. It reaches your kitchen</b><span>Your screen rings, with the table and the order</span></div>
+  <div><b>4. The money is yours</b><span>It goes straight to your Stripe, with no CheapQR commission</span></div>
+</div></div></section>
 <section class="luego"><div class="wrap"><h2>What your menu includes</h2><div class="fechas">
   <div><b>Sections</b><span>Starters, mains, drinks, desserts… up to 12</span></div>
-  <div><b>Price and description</b><span>Up to 120 dishes in total</span></div>
-  <div><b>Photos</b><span>Of the dishes you want to sell more</span></div>
+  <div><b>Photo, price and description</b><span>Up to 120 dishes, 12 with a photo (30 with the Business Plan)</span></div>
+  <div><b>Sold out</b><span>Mark it in one tap and no one can order it</span></div>
   <div><b>Phone and map</b><span>For orders and directions</span></div>
 </div></div></section>
 <section class="luego"><div class="wrap"><h2>Where to put the QR code</h2><div class="fechas">
@@ -66,7 +72,10 @@
 </div></div></section>
 <section class="luego"><div class="wrap"><h2>Frequently asked questions</h2><div class="pregs">
   <details><summary>How do I change a price?</summary><p>Go to your account, change it and it saves by itself. The printed QR code shows the new price.</p></details>
-  <details><summary>Can they order and pay from the menu?</summary><p>The menu is for viewing dishes. To take payments, use the <a href="payment-qr-code.html">payment QR code</a>, and the Business Plan includes both.</p></details>
+  <details><summary>Do I have to take orders?</summary><p>No. You can use it just to show your menu. When you want to take orders, turn them on and connect your Stripe account.</p></details>
+  <details><summary>How much do you charge per order?</summary><p>CheapQR, nothing. Stripe deducts its own fee from each card payment.</p></details>
+  <details><summary>What do I need in the kitchen?</summary><p>A tablet, computer or phone with internet and the orders page open. For now it doesn't connect to printers or your POS.</p></details>
+  <details><summary>What if I have to refund an order?</summary><p>Refund it from your Stripe account and it gets marked in your list.</p></details>
   <details><summary>How much does it cost?</summary><p>$9 a month, $20 every 3 months or $60 a year, with a free 3-day trial. You need a card to start, and you can cancel anytime. <a href="planes.html">See the plans</a></p></details>
   <details><summary>Do my customers have to install anything?</summary><p>No. They open their phone camera, point it at the QR code and your page opens.</p></details>
   <details><summary>Does it work for other businesses?</summary><p>Yes. The same list works for the services and prices of a barbershop, a salon or an auto shop.</p></details>
@@ -93,8 +102,8 @@
 
 <script defer src="lib/supabase.js?v=20270130"></script>
 <script defer src="js/config.js?v=20270130"></script>
-<script defer src="js/comun.js?v=20270203"></script>
-<script defer src="js/invitado.js?v=20270203"></script>
-<script defer src="js/muestrario.js?v=20270203"></script>
+<script defer src="js/comun.js?v=20270204"></script>
+<script defer src="js/invitado.js?v=20270204"></script>
+<script defer src="js/muestrario.js?v=20270204"></script>
 </body>
 </html>

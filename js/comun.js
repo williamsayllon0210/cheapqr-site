@@ -85,6 +85,13 @@
     if (p.tipo === "cobro") cobrar(out, p);
     // Link QR: al escanearlo se abre directamente este enlace. No lleva «tipo» porque usa el plan, como los de negocio.
     if (!out.tipo && p.clase === "link") { out.clase = "link"; out.destino = V.destino(p.destino); }
+    // QR de Menú: la carta de un restaurante; con "pedidos", el cliente ordena y paga desde su celular.
+    if (!out.tipo && p.clase === "menu") {
+      out.clase = "menu"; out.menu = menu(p.menu, true); out.pedidos = p.pedidos === true; out.propina = p.propina !== false; out.moneda = ["USD", "MXN", "EUR", "BRL", "CAD", "GBP"].indexOf(p.moneda) >= 0 ? p.moneda : "USD";
+      var tx = Math.round(parseFloat(String(p.impuesto || "0").replace(",", ".")) * 1000) / 1000; out.impuesto = tx > 0 && tx <= 25 ? tx : 0;
+      var pcs = (Array.isArray(p.porcentajes) ? p.porcentajes : []).filter(function (n) { return n > 0 && n < 100 && n % 1 === 0; }).slice(0, 3); out.porcentajes = pcs.length === 3 ? pcs : [15, 18, 20];
+      var ms = parseInt(p.mesas, 10); out.mesas = ms > 0 && ms <= 100 ? ms : 0;
+    }
     // Color del encabezado de la página de negocio cuando no hay foto de portada. Vacío: el color de la página.
     if (!out.tipo && !out.clase) { out.encabezado = colorHex(p.encabezado, ""); out.menu = menu(p.menu); out.menuNombre = /^(menu|servicios|precios)$/.test(p.menuNombre || "") ? p.menuNombre : "menu"; }
     V.REDES.forEach(function (k) { out.redes[k] = urlRed(k, r[k]); });
@@ -99,10 +106,13 @@
     return out;
   };
   /** Menú o lista de precios de la página de negocio: secciones con lo que se ofrece. El precio es texto ("$12", "Desde $80"). */
-  function menu(l) {
+  /** "$12", "12.50" → céntimos. "Desde $80" no es un precio exacto: se muestra, pero no se puede pedir. */
+  V.precioExacto = function (t) { var m = /^\s*\$?\s*(\d{1,5})(?:[.,](\d{1,2}))?\s*$/.exec(String(t || "")); return m ? +m[1] * 100 + +((m[2] || "0") + "0").slice(0, 2) : 0; };
+  function menu(l, carta) {
     var quedan = 120;
     return (Array.isArray(l) ? l : []).slice(0, 12).map(function (s) {
-      var cosas = (Array.isArray(s && s.cosas) ? s.cosas : []).map(function (x) { return { que: texto(x && x.que, 80), det: texto(x && x.det, 200), precio: texto(x && x.precio, 24) }; }).filter(function (x) { return x.que; }).slice(0, quedan);
+      var cosas = (Array.isArray(s && s.cosas) ? s.cosas : []).map(function (x) { return { que: texto(x && x.que, 80), det: texto(x && x.det, 200), precio: texto(x && x.precio, 24) }; }).map(function (x, i) {
+        if (!carta) return x; var o = s.cosas[i] || {}; x.c = V.precioExacto(x.precio); x.agotado = o.agotado === true; x.foto = /^[a-z0-9]{20}\.(jpg|png|webp|gif)$/.test(o.foto || "") ? o.foto : ""; return x; }).filter(function (x) { return x.que; }).slice(0, quedan);
       quedan -= cosas.length; return { titulo: texto(s && s.titulo, 60), cosas: cosas };
     }).filter(function (s) { return s.titulo || s.cosas.length; });
   }
@@ -383,9 +393,10 @@
     cobro_estado: function () { return cobro("estado", {}, "cobrar"); },
     conectar: function (d) { return cobro("conectar", { qr: d.id, pais: d.pais }, "cobrar"); },
     cobros: function (d) {
-      return usuario().then(function () { return sb.from("cobros").select("id,monto,propina,devuelto,moneda,concepto,nota,fecha").eq("qr", d.id).order("fecha", { ascending: false }).limit(1000).then(ok); })
+      return usuario().then(function () { return sb.from("cobros").select(d.pedidos ? "id,monto,propina,devuelto,moneda,concepto,nota,fecha,detalle,impuesto,listo" : "id,monto,propina,devuelto,moneda,concepto,nota,fecha").eq("qr", d.id).order("fecha", { ascending: false }).limit(1000).then(ok); })
         .then(function (r) { return { ok: true, cobros: r }; });
     },
+    pedido_listo: function (d) { return usuario().then(function () { return sb.rpc("pedido_listo", { p_id: d.id, p_listo: d.listo }).then(ok); }); },
     revisar: function () { return cobro("revisar", {}); },
     suscribir: function (d) {
       if (V.COBROS !== "demo") falla("plan_invalido");
@@ -493,7 +504,7 @@
   V.sacarBorrador = function () {
     try {
       var b = JSON.parse(localStorage.getItem(BORRADOR)); localStorage.removeItem(BORRADOR);
-      return b && Date.now() - b.t < 7 * 864e5 && b.p && (/^(festivo|fiesta|cobro)$/.test(b.p.tipo) || b.p.clase === "link") ? b.p : null;
+      return b && Date.now() - b.t < 7 * 864e5 && b.p && (/^(festivo|fiesta|cobro)$/.test(b.p.tipo) || b.p.clase === "link" || b.p.clase === "menu") ? b.p : null;
     } catch (e) { return null; }
   };
   V.subir = function (id, tipo, archivo) { return V.api("subir", { id: id, tipo: tipo, archivo: archivo }); };

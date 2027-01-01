@@ -4,9 +4,9 @@
   "use strict";
   var V = window.VQR, MARCA = "cheapqr-nuevo", DIAS = 30;
   var CARPETA = "00000000-0000-0000-0000-000000000000/invitado/";
-  var CLASES = ["negocio", "link", "festivo", "fiesta", "cobro"];
+  var CLASES = ["negocio", "menu", "link", "festivo", "fiesta", "cobro"];
   var bd = null, fotos = {}, docs = {}, doc = null, clase = "negocio";
-  function claseDe(p) { return p.tipo || (p.clase === "link" ? "link" : "negocio"); }
+  function claseDe(p) { return p.tipo || (p.clase === "link" || p.clase === "menu" ? p.clase : "negocio"); }
 
   function pedir(r) { return new Promise(function (si, no) { r.onsuccess = function () { si(r.result); }; r.onerror = function () { no(r.error); }; }); }
   function abrir() {
@@ -148,7 +148,7 @@
     function sin(p) { p = V.limpiarPagina(p); p.idioma = ""; return JSON.stringify(p); }
     return !doc.id && sin(doc.pagina) === sin(BASE[c] || {}) && JSON.stringify(V.limpiarDiseno(doc.diseno)) === JSON.stringify(V.limpiarDiseno({}));
   }
-  var BASE = { link: { clase: "link" }, festivo: { tipo: "festivo", escena: "regalo", musica: "jingle" }, fiesta: { tipo: "fiesta", evento: "boda", musica: "novia", confirmar: true },
+  var BASE = { link: { clase: "link" }, menu: { clase: "menu", color: "#b4232f" }, festivo: { tipo: "festivo", escena: "regalo", musica: "jingle" }, fiesta: { tipo: "fiesta", evento: "boda", musica: "novia", confirmar: true },
     cobro: { tipo: "cobro", modo: "libre", propina: true, color: "#1f4e9e" } };
   function pasar(otraVez) {
     var uid, id;

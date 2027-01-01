@@ -10,8 +10,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="css/estilos.css?v=20270203">
-<script defer src="js/i18n.js?v=20270203"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20270204">
+<script defer src="js/i18n.js?v=20270204"></script>
 <style>
 .barra-ed{display:flex;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}
 .barra-ed h1{font-size:24px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -58,6 +58,8 @@
 .men-sec{border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}.men-cab{display:flex;gap:8px;margin-bottom:10px}.men-cab .inp{font-weight:700}
 .men-it{display:grid;grid-template-columns:1.3fr 1.6fr 110px auto;gap:8px;margin-bottom:8px}
 @media (max-width:560px){.men-it{grid-template-columns:1fr 104px;padding-bottom:10px;border-bottom:1px solid var(--ln)}.men-it [data-m=det]{grid-column:1/-1;grid-row:2}.men-it button{grid-column:1/-1;justify-self:end}}
+.men-x{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:-2px 0 8px;font-size:14px}.men-x label{cursor:pointer}.men-x .fo{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ac-tx)}.men-x .fo img{width:44px;height:38px;border-radius:8px;object-fit:cover}.men-x .fo input{position:absolute;width:1px;height:1px;opacity:0}.men-x .fo:focus-within{outline:2px solid var(--ac);outline-offset:3px;border-radius:6px}
+.men-nop{grid-column:1/-1;color:var(--warn);font-size:13px;margin:-4px 0 6px}#menu:not(.carta) .men-x,#menu:not(.pide) .men-nop{display:none}
 .enl-fila{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;margin-bottom:8px}
 @media (max-width:560px){.enl-fila{grid-template-columns:1fr}}
 /* Columna derecha */
@@ -193,12 +195,28 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
         <div id="menu"></div>
         <button class="btn btn-s btn-sm" type="button" id="add-sec">+ Añadir sección</button>
       </section>
+
+      <section class="bloque card hidden" id="caja-pedidos">
+        <h2><span class="n">4</span>Pedidos y pagos</h2>
+        <p class="d">Tu cliente elige sus platos y paga desde su celular. El dinero va directo a tu cuenta de Stripe; CheapQR no cobra comisión.</p>
+        <label class="chk"><input type="checkbox" id="p-pedidos"> <b>Aceptar pedidos con pago</b></label>
+        <p class="ayuda">Apágalo cuando cierres la cocina: el menú se sigue viendo, pero sin pedidos.</p>
+        <div id="p-mas" class="hidden">
+          <div class="fila">
+            <div class="campo"><label class="f" for="p-impuesto">Impuesto de venta (%)</label><input class="inp" id="p-impuesto" inputmode="decimal" maxlength="6" placeholder="0"><p class="ayuda">Se suma al pedido. Pregunta a tu contador qué tasa te toca.</p></div>
+            <div class="campo"><label class="f" for="p-mesas">¿Cuántas mesas tienes? <small>(opcional)</small></label><input class="inp" id="p-mesas" inputmode="numeric" maxlength="3" placeholder="10"><p class="ayuda">Así cada mesa tiene su QR y el pedido llega con su número.</p></div>
+          </div>
+          <label class="chk"><input type="checkbox" id="p-propina"> Ofrecer propina</label>
+          <button class="btn btn-s btn-sm" type="button" id="p-imprimir">Imprimir los QR de las mesas</button>
+        </div>
+      </section>
     </form>
 
     <aside class="lateral">
       <div class="estado card hidden" id="conexion"></div>
       <div class="estado card" id="estado"></div>
       <a class="btn btn-s btn-block hidden" id="ir-cobros" href="#">Ver pagos recibidos</a>
+      <a class="btn btn-s btn-block hidden" id="ir-pedidos" href="#">Ver pedidos</a>
       <a class="btn btn-s btn-block hidden" id="ir-invitados" href="#">Ver lista de invitados</a>
 
       <div class="qr-caja card">
@@ -254,7 +272,7 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
       <select class="inp" id="mp-periodo"><option value="mes">Mensual</option><option value="trimestre">Cada 3 meses</option><option value="anual">Anual</option></select>
       <div class="mp-planes" style="margin-top:12px" id="mp-planes" role="group" aria-label="Plan">
         <button type="button" data-plan="normal" aria-pressed="true"><span>Normal</span><b></b><small>1 QR incluido</small></button>
-        <button type="button" data-plan="plus" aria-pressed="false"><span>Business Plan</span><b></b><small>Negocio, Cobrar y Reseñas</small></button>
+        <button type="button" data-plan="plus" aria-pressed="false"><span>Business Plan</span><b></b><small>3 QR, los que elijas</small></button>
       </div>
       <div class="mp-cobro"><div><span>Hoy pagas</span><b id="mp-hoy">$0</b></div><div><span><span id="mp-luego">Se cobra el</span> <span id="mp-fecha"></span></span><b id="mp-monto"></b></div></div>
       <p style="font-size:14px;margin:10px 0 0"><span id="mp-gratis"><strong>Tienes 3 días para cancelar.</strong> <span>Si cancelas antes de esa fecha, no se te cobra nada.</span></span> <span id="mp-cada"></span> <span>Cancelas cuando quieras desde tu cuenta.</span></p>
@@ -280,14 +298,14 @@ html[lang=en] .qr-vista.bloq::after{content:"PREVIEW"}
 <script defer src="lib/qrcode.js?v=20270203"></script>
 <script defer src="lib/supabase.js?v=20270203"></script>
 <script defer src="js/config.js?v=20270203"></script>
-<script defer src="js/comun.js?v=20270203"></script>
+<script defer src="js/comun.js?v=20270204"></script>
 <script defer src="js/qr-dibujo.js?v=20270203"></script>
-<script defer src="js/presentaciones.js?v=20270203"></script>
+<script defer src="js/presentaciones.js?v=20270204"></script>
 <script defer src="js/envio.js?v=20270203"></script>
-<script defer src="js/formulario.js?v=20270203"></script>
-<script defer src="js/cobro.js?v=20270203"></script>
-<script defer src="js/voz.js?v=20270203"></script>
-<script defer src="js/invitado.js?v=20270203"></script>
-<script defer src="js/editor.js?v=20270203"></script>
+<script defer src="js/formulario.js?v=20270204"></script>
+<script defer src="js/cobro.js?v=20270204"></script>
+<script defer src="js/voz.js?v=20270204"></script>
+<script defer src="js/invitado.js?v=20270204"></script>
+<script defer src="js/editor.js?v=20270204"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 // todas las llamadas de cobro llevan "stripeAccount" y no hay comisión de CheapQR.
 import type Stripe from "npm:stripe@17.7.0";
 import { admin, stripe } from "./comun.ts";
+import { unir } from "./pedidos.ts";
 
 // Importes en céntimos, iguales que en js/cobro.js. Stripe no acepta cobros por debajo de 10 MXN.
 export const MONEDAS: Record<string, { min: number; max: number }> = {
@@ -38,7 +39,7 @@ export async function apuntar(s: Stripe.Checkout.Session, dueno: string): Promis
   const r = await admin.from("cobros").upsert({
     qr: m.qr, dueno, sesion: s.id, intento: typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent?.id ?? null,
     monto: (s.amount_total ?? 0) - propina, propina, moneda: (s.currency ?? "").toUpperCase(),
-    concepto: m.concepto ?? "", nota: m.nota ?? "", fecha: new Date(s.created * 1000).toISOString(),
+    concepto: m.concepto ?? "", nota: m.nota ?? "", detalle: unir(m), impuesto: Number(m.impuesto) || 0, fecha: new Date(s.created * 1000).toISOString(),
   }, { onConflict: "sesion", ignoreDuplicates: true });
   // 23503: el QR se borró mientras pagaban. El pago sigue en el Stripe del negocio; no hay dónde apuntarlo.
   if (r.error && r.error.code !== "23503") throw new Error(r.error.message);

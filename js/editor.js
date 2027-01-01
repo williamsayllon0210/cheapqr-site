@@ -5,7 +5,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var QS = new URLSearchParams(location.search), ID = QS.get("id") || "";
   var INV = false; // sin cuenta: el QR se arma en este dispositivo (js/invitado.js)
-  var NUEVO = !ID && QS.has("nuevo"), CLASE = /^(link|festivo|fiesta|cobro)$/.test(QS.get("nuevo")) ? QS.get("nuevo") : "negocio";
+  var NUEVO = !ID && QS.has("nuevo"), CLASE = /^(link|menu|festivo|fiesta|cobro)$/.test(QS.get("nuevo")) ? QS.get("nuevo") : "negocio";
   var AQUI = "editor.html?nuevo=" + CLASE;
   if (NUEVO) try { if (QS.get("plan") === "plus") localStorage.setItem("cheapqr-plan", "plus"); else if (QS.get("plan")) localStorage.removeItem("cheapqr-plan"); } catch (e) {}
   var qr = null, cuenta = null;
@@ -36,8 +36,9 @@
     });
     p.menu = [].map.call(document.querySelectorAll("#menu .men-sec"), function (s) {
       return { titulo: s.querySelector("[data-m=titulo]").value.trim(), cosas: [].map.call(s.querySelectorAll(".men-it"), function (f) {
-        function v(k) { return f.querySelector("[data-m=" + k + "]").value.trim(); } return { que: v("que"), det: v("det"), precio: v("precio") }; }) };
+        function v(k) { return f.querySelector("[data-m=" + k + "]").value.trim(); } return { que: v("que"), det: v("det"), precio: v("precio"), foto: f.dataset.foto || "", agotado: f.querySelector("[data-m=agotado]").checked }; }) };
     });
+    if (esMenu()) { p.pedidos = $("p-pedidos").checked; p.propina = $("p-propina").checked; p.impuesto = $("p-impuesto").value; p.mesas = $("p-mesas").value; }
     return p;
   }
 
@@ -134,8 +135,27 @@
     d.innerHTML = '<input class="inp" data-m="que" maxlength="80" placeholder="Ej.: Lavado completo" aria-label="Plato o servicio" value="' + esc(x.que || "") + '">' +
       '<input class="inp" data-m="det" maxlength="200" placeholder="Descripción (opcional)" aria-label="Descripción" value="' + esc(x.det || "") + '">' +
       '<input class="inp" data-m="precio" maxlength="24" placeholder="$25" aria-label="Precio" value="' + esc(x.precio || "") + '">' +
-      '<button type="button" class="btn btn-g btn-sm" data-quitar-it>Quitar</button>';
+      '<button type="button" class="btn btn-g btn-sm" data-quitar-it>Quitar</button>' +
+      '<div class="men-x"><label class="fo"><input type="file" accept="image/*" data-foto-it><span></span></label><button type="button" class="btn btn-g btn-sm hidden" data-sin-foto>Quitar foto</button><label><input type="checkbox" data-m="agotado"' + (x.agotado ? " checked" : "") + '> Agotado</label></div><p class="men-nop hidden">Para pedirlo, escribe un precio exacto, como $12.</p>';
+    d.dataset.foto = x.foto || ""; verFoto(d); verPrecio(d);
     caja.appendChild(d); return d;
+  }
+  function rutaFoto(n) { var g = n && qr.pagina.galeria.filter(function (y) { return y.img.split("/").pop() === n; })[0]; return g ? g.img : ""; }
+  function verFoto(d) {
+    var r = rutaFoto(d.dataset.foto), s = d.querySelector(".fo span"), v = d.querySelector(".fo img"); if (v) v.remove();
+    if (r) { var i = document.createElement("img"); i.src = V.img(ID, r); i.alt = ""; d.querySelector(".fo").insertBefore(i, s); }
+    s.textContent = r ? "Cambiar foto" : "+ Foto"; d.querySelector("[data-sin-foto]").classList.toggle("hidden", !r);
+  }
+  function verPrecio(d) { var q = d.querySelector("[data-m=que]").value.trim(); d.querySelector(".men-nop").classList.toggle("hidden", !q || !!V.precioExacto(d.querySelector("[data-m=precio]").value)); }
+  /** Las fotos de los platos viven en la galería; si un plato se va, su foto también. */
+  function soltarFotos(filas) { [].reduce.call(filas, function (c, d) { var r = rutaFoto(d.dataset.foto); d.dataset.foto = ""; return r ? c.then(function () { return V.api("borrar_img", { id: ID, img: r }); }).then(function (x) { qr.pagina.galeria = x.qr.pagina.galeria; }) : c; }, guardar()).then(function () { refrescarVista(); }).catch(function (e) { V.aviso(e.message, "bad"); }); }
+  function fotoPlato(d, f) {
+    if (!f) return; if (!/^image\//.test(f.type)) { V.aviso("Elige una imagen (JPG, PNG o WEBP).", "bad"); return; }
+    if (f.size > 5 * 1024 * 1024) { V.aviso("«" + f.name + "» pesa más de 5 MB y no se subió.", "bad"); return; }
+    var vieja = rutaFoto(d.dataset.foto), s = d.querySelector(".fo span"); s.textContent = "Subiendo…";
+    guardar().then(function () { return vieja ? V.api("borrar_img", { id: ID, img: vieja }) : null; }).then(function () { return V.subir(ID, "galeria", f); }).then(function (r) {
+      qr.pagina.galeria = r.qr.pagina.galeria; d.dataset.foto = qr.pagina.galeria[qr.pagina.galeria.length - 1].img.split("/").pop(); verFoto(d); programar();
+    }).catch(function (e) { verFoto(d); V.aviso(e.message, "bad"); });
   }
   function seccionMenu(s) {
     var d = document.createElement("div"); d.className = "men-sec";
@@ -371,7 +391,7 @@
   /** Festivos y Fiestas usan su propio formulario; el resto del editor es el mismo. */
   /** Paso previo del QR para cobrar: la cuenta de Stripe propia del negocio. */
   function pintarConexion() {
-    var c = conexion, h, x = $("conexion"); if (qr.pagina.tipo !== "cobro") return;
+    var c = conexion, h, x = $("conexion"); if (!usaCobro()) return;
     x.classList.remove("hidden");
     function cab(t, ok) { return '<div class="fila-e"><strong>Tu cuenta para cobrar</strong>' + (t ? '<span class="tag tag-' + (ok ? "ok" : "warn") + '">' + t + "</span>" : "") + "</div>"; }
     if (!c) h = cab("") + '<p><span class="spin"></span></p>';
@@ -390,7 +410,7 @@
     x.innerHTML = h;
   }
   function mirarConexion() {
-    if (INV) return; // se conecta después de crear la cuenta
+    if (INV) return Promise.resolve(); // se conecta después de crear la cuenta
     conexion = null; pintarConexion();
     return V.api("cobro_estado").catch(function () { return { error: true }; }).then(function (r) { conexion = r; pintarConexion(); pintarEstado(); encenderPendiente(); });
   }
@@ -441,6 +461,35 @@
     $("f-destino").addEventListener("change", revisarDestino);
   }
 
+  /** QR de Menú: la carta de un restaurante. Usa el editor de negocio, con los platos arriba y los pedidos con pago. */
+  function esMenu() { return qr.pagina.clase === "menu"; }
+  function usaCobro() { return qr.pagina.tipo === "cobro" || (esMenu() && qr.pagina.pedidos === true); }
+  function pintarPedidos() {
+    var si = qr.pagina.pedidos === true; $("p-pedidos").checked = si; $("p-mas").classList.toggle("hidden", !si); $("menu").classList.toggle("pide", si);
+    $("conexion").classList.toggle("hidden", !si || INV); $("ir-pedidos").href = "cobros.html?id=" + encodeURIComponent(ID); $("ir-pedidos").classList.toggle("hidden", !si || INV);
+  }
+  function pintarMenu() {
+    var b = $("form").querySelectorAll("section[data-negocio]"), m = $("caja-menu");
+    b[0].querySelector("h2").lastChild.textContent = "Tu restaurante"; $("f-nombre").closest(".campo").querySelector("label").textContent = "Nombre del restaurante *"; $("f-nombre").placeholder = "Ej.: La Parrilla de Rosa"; $("f-eslogan").placeholder = "Ej.: Cocina mexicana de la casa";
+    $("f-desc").closest(".campo").classList.add("hidden"); $("caja-enc").classList.add("hidden"); $("caja-fotos").classList.add("hidden"); $("enlaces").closest("section").classList.add("hidden"); $("f-menu").closest(".campo").classList.add("hidden");
+    ["f-wa", "f-mail", "f-web", "f-hor", "f-res"].forEach(function (k) { $(k).closest(".campo").classList.add("hidden"); }); $("f-sms").closest("label").classList.add("hidden");
+    m.querySelector("h2").innerHTML = '<span class="n">2</span>Tu menú'; m.querySelector(".d").textContent = "Tus platos con precio y foto. Los cambias cuando quieras y el QR impreso sigue siendo el mismo."; $("menu").classList.add("carta");
+    b[0].after(m); m.after($("caja-pedidos")); $("caja-pedidos").classList.remove("hidden"); $("caja-pedidos").querySelector(".n").textContent = "3"; b[1].querySelector(".n").textContent = "4"; b[2].querySelector(".n").textContent = "5"; b[2].querySelectorAll("p").forEach(function (x) { x.classList.add("hidden"); });
+    $("p-propina").checked = qr.pagina.propina !== false; $("p-impuesto").value = qr.pagina.impuesto || ""; $("p-mesas").value = qr.pagina.mesas || "";
+    if (qr.pagina.pedidos && !INV && !conexion) mirarConexion();
+    pintarPedidos();
+  }
+  /** Una hoja con el QR de cada mesa: el enlace lleva su número y el pedido llega con él. */
+  function imprimirMesas() {
+    var n = parseInt($("p-mesas").value, 10); if (!(n > 0 && n <= 100)) { V.aviso("Escribe cuántas mesas tienes, hasta 100.", "bad"); $("p-mesas").focus(); return; }
+    if (INV) { pedirCuenta(); return; } if (!vivo()) { avisarPago(); return; }
+    var w = window.open("", "_blank"); if (!w) { V.aviso("Tu navegador bloqueó la ventana para imprimir.", "bad"); return; }
+    opcionesQR().then(function (op) {
+      var en = qr.pagina.idioma === "en", h = ""; for (var i = 1; i <= n; i++) h += "<div><b>" + esc(qr.pagina.nombre) + "</b>" + V.qrSVG(qr.url + "&mesa=" + i, op) + "<strong>" + (en ? "Table " : "Mesa ") + i + "</strong><span>" + (en ? "Scan to order and pay" : "Escanea para pedir y pagar") + "</span></div>";
+      w.document.write('<!doctype html><meta charset="utf-8"><title>' + esc(qr.pagina.nombre) + '</title><style>body{font-family:system-ui,sans-serif;margin:0;display:grid;grid-template-columns:repeat(2,1fr)}div{border:1px dashed #bbb;padding:22px;text-align:center;break-inside:avoid}svg{display:block;width:210px;height:210px;margin:8px auto}b{font-size:20px}strong{display:block;font-size:34px}span{font-size:17px}</style>' + h); w.document.close(); setTimeout(function () { w.focus(); w.print(); }, 400);
+    });
+  }
+
   /** Sin foto de portada, el encabezado lleva un color: el de la página u otro. */
   function pintarEncabezado() {
     var act = qr.pagina.encabezado || qr.pagina.color, lista = PALETA.indexOf(act) < 0 ? PALETA.concat(act) : PALETA;
@@ -453,10 +502,11 @@
   function pintarTodo() {
     if (qr.pagina.tipo) pintarEspecial();
     else if (esLink()) pintarLink();
+    else if (esMenu()) pintarMenu();
     titulo();
     document.querySelectorAll("[data-k]").forEach(function (el) { el.value = leerK(qr.pagina, el.dataset.k); });
     $("f-sms").checked = !!(qr.pagina.contacto && qr.pagina.contacto.mensajes);
-    pintarColores(); pintarZona("logo"); pintarZona("portada"); pintarGaleria(); pintarEncabezado();
+    pintarColores(); pintarZona("logo"); pintarZona("portada"); pintarGaleria(); pintarEncabezado(); if (esMenu()) $("caja-enc").classList.add("hidden");
     $("enlaces").innerHTML = ""; qr.pagina.enlaces.forEach(function (e) { filaEnlace(e.texto, e.url); });
     $("menu").innerHTML = ""; (qr.pagina.menu || []).forEach(seccionMenu);
     pintarEstado(); pintarDiseno();
@@ -648,8 +698,9 @@
         if (document.querySelectorAll("#menu .men-it").length >= 120) { V.aviso("Puedes poner hasta 120 productos o servicios.", "bad"); return; }
         filaMenu(e.target.closest(".men-sec").querySelector(".men-l"), {}).querySelector("input").focus(); return;
       }
-      if (e.target.closest("[data-quitar-it]")) { e.target.closest(".men-it").remove(); programar(); return; }
-      if (e.target.closest("[data-quitar-sec]")) { e.target.closest(".men-sec").remove(); programar(); return; }
+      var fu = e.target.closest("[data-quitar-it]") ? e.target.closest(".men-it") : e.target.closest("[data-quitar-sec]") ? e.target.closest(".men-sec") : null;
+      if (fu) { var ps = fu.matches(".men-it") ? [fu] : [].slice.call(fu.querySelectorAll(".men-it")); fu.remove(); programar(); if (esMenu()) soltarFotos(ps); return; }
+      if (e.target.closest("[data-sin-foto]")) { var pl = e.target.closest(".men-it"); soltarFotos([pl]); verFoto(pl); programar(); return; }
       if (e.target.closest("[data-quitar-enl]")) { e.target.closest(".enl-fila").remove(); programar(); }
     });
     $("add-enlace").addEventListener("click", function () {
@@ -660,6 +711,10 @@
       if (document.querySelectorAll("#menu .men-sec").length >= 12) { V.aviso("Puedes poner hasta 12 secciones.", "bad"); return; }
       seccionMenu({}).querySelector("input").focus();
     });
+    form.addEventListener("change", function (e) { if (e.target.matches("[data-foto-it]")) { fotoPlato(e.target.closest(".men-it"), e.target.files[0]); e.target.value = ""; } });
+    form.addEventListener("input", function (e) { var f = e.target.closest(".men-it"); if (f) verPrecio(f); });
+    $("p-pedidos").addEventListener("change", function () { qr.pagina.pedidos = this.checked; pintarPedidos(); programar(); if (this.checked) { if (!INV && !(conexion && conexion.lista)) mirarConexion().then(function () { if (conexion && !conexion.lista) $("conexion").scrollIntoView({ behavior: "smooth", block: "center" }); }); } });
+    $("p-imprimir").addEventListener("click", imprimirMesas);
     // Zonas de fotos: clic, cambio y arrastrar
     document.querySelectorAll(".zona").forEach(function (z) {
       var inp = z.querySelector("input[type=file]");
