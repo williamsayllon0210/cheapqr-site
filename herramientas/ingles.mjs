@@ -133,6 +133,8 @@ const TEXTOS = {
   "Mensaje con tu voz": "A message in your voice",
   "Lo grabas y suena al abrir la invitación": "Record it and it plays when the invitation opens",
   /* QR de Menú con pedidos */
+  "Álbum de fotos": "Photo album",
+  "Tus invitados suben las suyas; solo tú las ves, descargas o eliminas": "Guests add theirs; only you can see, download or delete them",
   "QR para menú de restaurante": "Restaurant menu QR code",
   "Tus clientes ven la carta, piden y pagan desde la mesa": "Customers see the menu, order and pay from the table",
   "3 QR, los que elijas: Negocio, Menú, Cobrar o Reseñas de Google": "3 QR codes, your pick: Business, Menu, Get paid or Google reviews",

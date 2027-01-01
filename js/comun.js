@@ -125,7 +125,7 @@
     var e = parseInt(p.edad, 10);
     out.evento = clave(p.evento) || "boda"; out.edad = e > 0 && e <= 120 ? String(e) : "";
     out.dia = /^\d{4}-\d\d-\d\d$/.test(p.dia || "") ? p.dia : ""; out.hora = hora(p.hora);
-    out.lugar = texto(p.lugar, 100); out.regalos = urlSegura(p.regalos); out.confirmar = p.confirmar === true;
+    out.lugar = texto(p.lugar, 100); out.regalos = urlSegura(p.regalos); out.confirmar = p.confirmar === true; out.album = p.album === true;
     out.programa = (Array.isArray(p.programa) ? p.programa : []).slice(0, 12).map(function (x) { return { hora: hora(x && x.hora), texto: texto(x && x.texto, 120) }; })
       .filter(function (x) { return x.texto; });
   }
@@ -179,6 +179,7 @@
       [/lectura_max/, "Hoy ya preparaste la voz muchas veces. Inténtalo mañana."],
       [/lectura_pago/, "Ya probaste la voz varias veces. Paga este QR para seguir cambiándola."],
       [/lectura_error/, "No pudimos preparar la voz. Inténtalo de nuevo en un momento."],
+      [/servidor_fotos/, "No pudimos eliminar todas las fotos. Recarga la página e inténtalo de nuevo."],
       [/servidor/, "No pudimos completar el pago. No se cobró nada; inténtalo en un momento."],
       [/enlace_vencido|otp_expired|expired/i, "Ese enlace ya venció o ya se usó. Pide uno nuevo en «¿Olvidaste tu contraseña?»."],
       [/same_password|should be different/i, "La contraseña nueva debe ser distinta de la anterior."],
@@ -310,6 +311,16 @@
       });
     },
     invitado_borrar: function (d) { return usuario().then(function () { return sb.from("asistentes").delete().eq("id", d.id).then(ok); }).then(base); },
+    /* Fotos que subieron los invitados: privadas, con enlaces que duran una hora. */
+    album: function (d) {
+      var c;
+      return usuario().then(function (u) { c = u.id + "/" + d.id; return sb.storage.from("invitados").list(c, { limit: 1000, sortBy: { column: "created_at", order: "desc" } }).then(ok); }).then(function (l) {
+        l = l.filter(function (f) { return f.id; }); var rutas = l.map(function (f) { return c + "/" + f.name; });
+        if (!rutas.length) return { ok: true, fotos: [] };
+        return sb.storage.from("invitados").createSignedUrls(rutas, 3600).then(ok).then(function (u) { return { ok: true, fotos: l.map(function (f, i) { return { ruta: rutas[i], creada: f.created_at, url: u[i].signedUrl }; }).filter(function (f) { return f.url; }) }; });
+      });
+    },
+    album_borrar: function (d) { return usuario().then(function () { return sb.storage.from("invitados").remove(d.rutas).then(ok); }).then(function (r) { if (r.length < d.rutas.length) falla("servidor_fotos"); return base(); }); },
     qr_get: function (d) { return usuario().then(function () { return cargarQR(d.id); }).then(function (q) { return con({ qr: q }); }); },
     qr_guardar: function (d) {
       var cambios = { editado: new Date().toISOString() };
@@ -327,8 +338,8 @@
         if (!d.plan) return null;
         return cobro("quitar_qr", { qr: d.id, espera: d.espera || "" }).catch(function (e) { falla(e.codigo === "lista_cambio" ? "lista_cambio" : "pago_vivo"); });
       }).then(function () {
-        return Promise.all(["fotos", "voces"].map(function (c) {
-          return sb.storage.from(c).list(u.id + "/" + d.id, { limit: 100 }).then(function (r) {
+        return Promise.all(["fotos", "voces", "invitados"].map(function (c) {
+          return sb.storage.from(c).list(u.id + "/" + d.id, { limit: 1000 }).then(function (r) {
             var arch = (r.data || []).map(function (f) { return u.id + "/" + d.id + "/" + f.name; });
             return arch.length ? sb.storage.from(c).remove(arch) : null;
           });
@@ -393,10 +404,12 @@
     cobro_estado: function () { return cobro("estado", {}, "cobrar"); },
     conectar: function (d) { return cobro("conectar", { qr: d.id, pais: d.pais }, "cobrar"); },
     cobros: function (d) {
-      return usuario().then(function () { return sb.from("cobros").select(d.pedidos ? "id,monto,propina,devuelto,moneda,concepto,nota,fecha,detalle,impuesto,listo" : "id,monto,propina,devuelto,moneda,concepto,nota,fecha").eq("qr", d.id).order("fecha", { ascending: false }).limit(1000).then(ok); })
+      return usuario().then(function () { return (d.pedidos ? sb.from("cobros").select("id,monto,propina,devuelto,moneda,concepto,nota,fecha,detalle,impuesto,listo").eq("qr", d.id).neq("detalle", "") : sb.from("cobros").select("id,monto,propina,devuelto,moneda,concepto,nota,fecha").eq("qr", d.id)).order("fecha", { ascending: false }).limit(1000).then(ok); })
         .then(function (r) { return { ok: true, cobros: r }; });
     },
     pedido_listo: function (d) { return usuario().then(function () { return sb.rpc("pedido_listo", { p_id: d.id, p_listo: d.listo }).then(ok); }); },
+    /* Cierra un día: borra de CheapQR la mesa, los platos y las notas de sus pedidos ya entregados. */
+    pedidos_cerrar: function (d) { return usuario().then(function () { return sb.rpc("pedidos_cerrar", { p_qr: d.id, p_desde: d.desde, p_hasta: d.hasta }).then(ok); }); },
     revisar: function () { return cobro("revisar", {}); },
     suscribir: function (d) {
       if (V.COBROS !== "demo") falla("plan_invalido");

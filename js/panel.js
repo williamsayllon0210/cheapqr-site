@@ -57,6 +57,7 @@
       '<div class="bt"><a class="btn btn-p btn-sm" href="editor.html?id=' + encodeURIComponent(q.id) + '">' + (vivo ? "Editar" : "Continuar") + "</a>" +
       '<a class="btn btn-s btn-sm" href="q/?id=' + encodeURIComponent(q.id) + '" target="_blank" rel="noopener">' + (vivo ? "Ver página" : "Vista previa") + "</a>" +
       (p.tipo === "fiesta" ? '<a class="btn btn-s btn-sm" href="invitados.html?id=' + encodeURIComponent(q.id) + '"><span>Invitados</span> <b data-inv="' + esc(q.id) + '"></b></a>' : "") +
+      (p.tipo === "fiesta" && p.album ? '<a class="btn btn-s btn-sm" href="album.html?id=' + encodeURIComponent(q.id) + '">Ver fotos</a>' : "") +
       (p.clase === "menu" && p.pedidos ? '<a class="btn btn-s btn-sm" href="cobros.html?id=' + encodeURIComponent(q.id) + '">Ver pedidos</a>' : "") +
       (p.tipo === "cobro" ? '<a class="btn btn-s btn-sm" href="cobros.html?id=' + encodeURIComponent(q.id) + '">Ver pagos</a>' : "") +
       (vivo ? '<button class="btn btn-s btn-sm" type="button" data-apagar="' + esc(q.id) + '">Apagar QR</button>' :
@@ -103,7 +104,7 @@
     btn.disabled = true;
     var t = btn.dataset.nuevo, id = (window.CheapQR && window.CheapQR.lang) || "en";
     (t === "festivo" ? V.crearEspecial({ tipo: t, idioma: id, escena: "regalo", musica: "jingle" }) :
-      t === "fiesta" ? V.crearEspecial({ tipo: t, idioma: id, evento: "boda", musica: "novia", confirmar: true }) :
+      t === "fiesta" ? V.crearEspecial({ tipo: t, idioma: id, evento: "boda", musica: "novia", confirmar: true, album: true }) :
       t === "cobro" ? V.crearEspecial({ tipo: t, idioma: id, moneda: "USD", modo: "libre", propina: true, color: "#1f4e9e" }) :
       t === "menu" ? V.crearEspecial({ clase: t, idioma: id, color: "#b4232f" }) :
       t === "link" ? V.crearEspecial({ clase: t, idioma: id }) :

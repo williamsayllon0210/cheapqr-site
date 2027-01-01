@@ -430,7 +430,7 @@
     $("esp-caja").classList.remove("hidden");
     if (qr.pagina.tipo === "cobro") return pintarCobro();
     $("esp-fotos").classList.remove("hidden");
-    if (qr.pagina.tipo === "fiesta") { $("ir-invitados").href = "invitados.html?id=" + encodeURIComponent(ID); $("ir-invitados").classList.toggle("hidden", INV); }
+    if (qr.pagina.tipo === "fiesta") { $("ir-invitados").href = "invitados.html?id=" + encodeURIComponent(ID); $("ir-invitados").classList.toggle("hidden", INV); $("ir-album").href = "album.html?id=" + encodeURIComponent(ID); $("ir-album").classList.toggle("hidden", INV); }
     if (qr.pagina.tipo === "festivo") $("esp-cine").classList.remove("hidden");
     F = window.Formulario($("especial"), qr.pagina, { editor: true, lectura: function (caja) {
       if (INV) return vozInvitado(caja);

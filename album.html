@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fotos de tus invitados — CheapQR</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="css/estilos.css?v=20270205">
+<script defer src="js/i18n.js?v=20270205"></script>
+<style>
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:34px 0 22px}
+.cab h1{font-size:30px}.cab p{margin:6px 0 0;color:var(--mu);overflow-wrap:anywhere}.cab .bt{display:flex;gap:8px;flex-wrap:wrap}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding-bottom:110px}
+.fo{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--ln)}.fo .v{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}.fo img{width:100%;height:100%;object-fit:cover;display:block}
+.fo label{position:absolute;top:0;right:0;width:46px;height:46px;display:grid;place-items:center;cursor:pointer}.fo input{width:24px;height:24px;accent-color:var(--ac);cursor:pointer}
+.barra{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(640px,calc(100% - 24px));z-index:20;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;background:#fff;border:1px solid var(--ln);border-radius:16px;box-shadow:0 12px 34px rgba(20,18,28,.22)}.barra b{flex:1;min-width:80px}
+.grande{position:fixed;inset:0;z-index:40;background:rgba(12,10,18,.94);display:none;grid-template-rows:auto 1fr auto;color:#fff}.grande.on{display:grid}.grande img{width:100%;height:100%;min-height:0;object-fit:contain}
+.grande .ar,.grande .ab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}.grande .me{position:relative;min-height:0;overflow:hidden;display:grid}.grande .ab{justify-content:center;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.grande .r{width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:24px;cursor:pointer}.grande .me .r{position:absolute;top:50%;margin-top:-24px}#g-ant{left:12px}#g-sig{right:12px}
+.vac{text-align:center;padding:46px 20px;color:var(--mu)}.vac h2{font-size:21px;color:var(--tx);margin-bottom:8px}.vac p{margin:0}
+.nota{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:12px 16px;margin:0 0 16px}
+@media (max-width:560px){.fotos{grid-template-columns:repeat(3,1fr);gap:4px}.fo{border-radius:6px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="marca" href="index.html"><span class="m"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 18h3v3h-3zM18 14h3v3h-3z"/></svg></span>CheapQR</a>
+  <nav class="menu-u"><a class="l" href="panel.html">← Mis QR</a><a class="l opc" href="tutoriales.html">Tutoriales</a><a class="btn btn-s btn-sm" href="planes.html">Planes</a><a class="btn btn-g btn-sm" href="#" data-salir>Salir</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="cargando" id="carga"><span class="spin"></span></div>
+  <div class="hidden" id="cuerpo">
+    <div class="cab">
+      <div><h1>Fotos de tus invitados</h1><p id="fiesta" data-no-tr></p><p id="total" data-no-tr></p></div>
+      <div class="bt"><a class="btn btn-s btn-sm" id="editar" href="#">Editar invitación</a><button class="btn btn-p btn-sm" type="button" id="todas">Descargar todas</button></div>
+    </div>
+    <p class="nota hidden" id="apagado">Ahora tus invitados no pueden subir fotos. Actívalo en «Editar invitación».</p>
+    <p id="avance" role="status" data-no-tr></p>
+    <div class="vac card hidden" id="vacio"><h2>Todavía no hay fotos</h2><p>Cuando un invitado suba una desde tu QR, aparecerá aquí. Solo tú las ves.</p></div>
+    <div class="fotos" id="fotos"></div>
+  </div>
+</main>
+<div class="barra hidden" id="barra"><b id="b-n" data-no-tr></b><button class="btn btn-g btn-sm" type="button" id="b-nada">Quitar selección</button><button class="btn btn-s btn-sm" type="button" id="b-borrar">Eliminar</button><button class="btn btn-p btn-sm" type="button" id="b-bajar">Descargar</button></div>
+<div class="grande" id="grande" role="dialog" aria-modal="true" aria-label="Foto">
+  <div class="ar"><span id="g-txt" data-no-tr></span><button class="r" type="button" id="g-cerrar" aria-label="Cerrar">×</button></div>
+  <div class="me"><img id="g-img" alt=""><button class="r" type="button" id="g-ant" aria-label="Anterior">‹</button><button class="r" type="button" id="g-sig" aria-label="Siguiente">›</button></div>
+  <div class="ab"><button class="btn btn-s" type="button" id="g-borrar">Eliminar</button><button class="btn btn-p" type="button" id="g-bajar">Descargar</button></div>
+</div>
+<div class="modal" id="m-borrar" role="dialog" aria-modal="true" aria-labelledby="mb-t"><div class="box">
+  <h3 id="mb-t">¿Eliminar para siempre?</h3><p style="color:var(--mu)"><b id="mb-n" data-no-tr></b></p><p style="color:var(--mu)">No se pueden recuperar. Si las quieres, descárgalas antes.</p>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px"><button class="btn btn-s" type="button" data-cerrar>Cancelar</button><button class="btn btn-d" type="button" id="mb-ok">Sí, eliminar</button></div>
+</div></div>
+
+<script defer src="lib/supabase.js?v=20270130"></script>
+<script defer src="js/config.js?v=20270130"></script>
+<script defer src="js/comun.js?v=20270205"></script>
+<script defer src="js/qr-dibujo.js?v=20270130"></script>
+<script defer src="js/album.js?v=20270205"></script>
+</body>
+</html>

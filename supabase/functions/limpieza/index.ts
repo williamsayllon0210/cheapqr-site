@@ -14,8 +14,8 @@ Deno.serve(async (req) => {
       // Nunca queda una suscripción intentando cobrar un QR que ya no existe.
       if (q.sub) await stripe.subscriptions.cancel(q.sub);
       const carpeta = `${q.dueno}/${q.id}`;
-      for (const cubo of ["fotos", "voces"]) {
-        const f = await admin.storage.from(cubo).list(carpeta, { limit: 100 });
+      for (const cubo of ["fotos", "voces", "invitados"]) {
+        const f = await admin.storage.from(cubo).list(carpeta, { limit: 1000 });
         if (f.error) throw f.error;
         if (f.data.length) {
           const r = await admin.storage.from(cubo).remove(f.data.map((x) => `${carpeta}/${x.name}`));

@@ -24,14 +24,14 @@
       amor: ["Tienes una carta de amor", "Toca para abrirla"], madre: ["Un ramo para ti", "Toca para que florezca"], padre: ["Nuestro álbum", "Toca para abrirlo"],
       para: "Para ", boda: "Nos casamos", bautizo: "Te invitamos al bautizo de", cumple: "¡Estás en la lista!", inv: "Tienes una invitación", abrirInv: "Toca para abrirla",
       anos: ["cumple 1 año", "cumple # años"], dias: "días", horas: "horas", min: "min", hoy: "¡Es hoy!", confirmar: "Confirmar asistencia", cambiar: "Cambiar mi respuesta", llegar: "Cómo llegar",
-      agenda: "Añadir al calendario", evento: { boda: "Boda", bautizo: "Bautizo", cumple: "Cumpleaños" }, regalos: "Mesa de regalos", programa: "Programa", tuNombre: "Tu nombre", cuantos: "¿Cuántas personas van, contigo?", si: "Sí, voy a ir", no: "No podré ir", cerrar: "Cerrar", menos: "Una persona menos", mas: "Una persona más",
+      agenda: "Añadir al calendario", evento: { boda: "Boda", bautizo: "Bautizo", cumple: "Cumpleaños" }, subir: "Subir mis fotos", subirMas: "Subir más fotos", subirTxt: "Las verá solo quien te invitó. Elige hasta 20 a la vez.", elegir: "Elegir fotos", subiendo: "Subiendo # de @…", subidas: ["¡Gracias! Tu foto ya está en el álbum.", "¡Gracias! Tus # fotos ya están en el álbum."], noSub: "Fotos que no se subieron: #. Revisa tu conexión e inténtalo de nuevo.", lleno: "El álbum ya está lleno.", albCerrado: "El álbum está cerrado en este momento.", previaF: "Es una vista previa: las fotos no se guardan.", regalos: "Mesa de regalos", programa: "Programa", tuNombre: "Tu nombre", cuantos: "¿Cuántas personas van, contigo?", si: "Sí, voy a ir", no: "No podré ir", cerrar: "Cerrar", menos: "Una persona menos", mas: "Una persona más",
       falta: "Escribe tu nombre.", error: "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.", listoSi: "¡Gracias, #! Tu asistencia está confirmada.", listoNo: "Gracias por avisar, #.",
       lugares: ["1 persona", "# personas"], previa: "Es una vista previa: esta respuesta no se guardó.", previa2: "Vista previa. Solo tú la ves hasta que enciendas el QR.", creada: "Creado con", saltar: "Ver el mensaje", otra: "Escuchar otra vez", oir: "Escuchar el mensaje", callar: "Detener la voz", ia: "Voz creada con IA", grande: "Ver las fotos en grande", sonido: "Silenciar la música", tuNom: "Nombre", fecha: "Fecha por confirmar" },
     en: { dia: { madre: ["Happy Mother's Day", "Tap to open"], padre: ["Happy Father's Day", "Tap to open"] }, regalo: ["You have a gift", "Tap to open it"], noel: ["You have a letter from Santa", "Tap to receive it"], nuevo: ["Midnight is almost here", "Tap to celebrate"],
       amor: ["You have a love letter", "Tap to open it"], madre: ["A bouquet for you", "Tap to make it bloom"], padre: ["Our album", "Tap to open it"],
       para: "For ", boda: "We're getting married", bautizo: "You're invited to the baptism of", cumple: "You're on the list!", inv: "You have an invitation", abrirInv: "Tap to open it",
       anos: ["turns 1", "turns #"], dias: "days", horas: "hours", min: "min", hoy: "It's today!", confirmar: "RSVP", cambiar: "Change my answer", llegar: "Get directions",
-      agenda: "Add to calendar", evento: { boda: "Wedding", bautizo: "Baptism", cumple: "Birthday" }, regalos: "Gift registry", programa: "Schedule", tuNombre: "Your name", cuantos: "How many people are coming, including you?", si: "Yes, I'll be there", no: "I can't make it", cerrar: "Close", menos: "One person less", mas: "One person more",
+      agenda: "Add to calendar", evento: { boda: "Wedding", bautizo: "Baptism", cumple: "Birthday" }, subir: "Add my photos", subirMas: "Add more photos", subirTxt: "Only your host will see them. Choose up to 20 at a time.", elegir: "Choose photos", subiendo: "Uploading # of @…", subidas: ["Thank you! Your photo is in the album.", "Thank you! Your # photos are in the album."], noSub: "Photos not uploaded: #. Check your connection and try again.", lleno: "The album is full.", albCerrado: "The album is closed right now.", previaF: "This is a preview: photos are not saved.", regalos: "Gift registry", programa: "Schedule", tuNombre: "Your name", cuantos: "How many people are coming, including you?", si: "Yes, I'll be there", no: "I can't make it", cerrar: "Close", menos: "One person less", mas: "One person more",
       falta: "Please enter your name.", error: "Couldn't send it. Check your connection and try again.", listoSi: "Thank you, #! You're on the list.", listoNo: "Thanks for letting us know, #.",
       lugares: ["1 person", "# people"], previa: "This is a preview: this answer was not saved.", previa2: "Preview. Only you can see it until you turn the QR code on.", creada: "Created with", saltar: "See the message", otra: "Listen again", oir: "Listen to the message", callar: "Stop the voice", ia: "AI-generated voice", grande: "See the photos full screen", sonido: "Mute the music", tuNom: "Name", fecha: "Date to be announced" }
   };
@@ -561,6 +561,7 @@
       }
       function enlace(t, u) { var x = el("a", "bt", t); x.href = u; x.target = "_blank"; x.rel = "noopener"; bts.appendChild(x); }
       if (p.confirmar) bts.appendChild(confirmar());
+      if (p.album) bts.appendChild(album());
       if (mapa) enlace(T.llegar, mapa);
       if (f && f > new Date()) enlace(T.agenda, cita());
       if (web(p.regalos)) enlace(T.regalos, web(p.regalos));
@@ -570,6 +571,40 @@
       var fd = el("div"); if (fotos(fd)) ap(fd);
       if (o.credito) col.appendChild(credito());
       return function () { if (ev === "cumple" && !o.abierto) fin.push(particulas(cv, "confeti")); };
+    }
+
+    /* Los invitados suben fotos al álbum privado. El celular las reduce antes, y así pierden también la ubicación. */
+    function album() {
+      var b = el("button", "bt", T.subir), hoja = el("div", "conf"); b.type = "button"; hoja.setAttribute("role", "dialog"); hoja.setAttribute("aria-modal", "true"); hoja.setAttribute("aria-label", T.subir); s.appendChild(hoja);
+      var vivo = false; function cerrar() { if (vivo) return; hoja.classList.remove("on"); b.focus({ preventScroll: true }); }
+      hoja.addEventListener("click", function (e) { if (e.target === hoja) cerrar(); }); hoja.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrar(); });
+      function reducir(a) {
+        return new Promise(function (si, no) {
+          var u = URL.createObjectURL(a), im = new Image();
+          im.onload = function () {
+            var k = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+            c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(function (x) { c.width = c.height = 0; x ? si(x) : no(new Error("foto")); }, "image/jpeg", .82);
+          };
+          im.onerror = function () { URL.revokeObjectURL(u); no(new Error("foto")); }; im.src = u;
+        });
+      }
+      function abrirForm(dicho) {
+        var f = el("form"), i = el("input"), l = el("label", "bt p", typeof dicho === "string" ? T.subirMas : T.elegir), er = el("p", "er"), x = el("button", "bt x", T.cerrar); hoja.textContent = ""; hoja.appendChild(f); er.setAttribute("role", "alert"); x.type = "button"; x.onclick = cerrar;
+        f.addEventListener("submit", function (e) { e.preventDefault(); });
+        f.appendChild(el("h2", "", T.subir)); if (typeof dicho === "string" && dicho) { var g = el("p", "ok", dicho); g.setAttribute("role", "status"); f.appendChild(g); } f.appendChild(el("p", "ok", o.foto ? T.subirTxt : T.previaF));
+        i.type = "file"; i.accept = "image/*"; i.multiple = true; i.className = "oculto"; l.appendChild(i); f.appendChild(er); f.appendChild(l); f.appendChild(x);
+        i.addEventListener("change", function () {
+          var a = Array.from(i.files).slice(0, 20), bien = 0, mal = 0, alto = ""; if (!a.length || !o.foto) return; er.textContent = ""; vivo = true; l.style.display = x.style.display = "none"; var av = el("p", "ok"); av.setAttribute("role", "status"); f.appendChild(av);
+          a.reduce(function (pr, y, n) { return pr.then(function () {
+            if (alto) { mal++; return; } av.textContent = T.subiendo.replace("#", n + 1).replace("@", a.length);
+            return reducir(y).then(o.foto).then(function () { bien++; }, function (e) { mal++; if (e && /^(lleno|cerrado)$/.test(e.message)) alto = e.message; });
+          }); }, Promise.resolve()).then(function () {
+            vivo = false; if (bien) b.textContent = T.subirMas; abrirForm(bien ? (bien === 1 ? T.subidas[0] : con(T.subidas[1], bien)) : ""); if (mal) hoja.querySelector(".er").textContent = alto === "lleno" ? T.lleno : alto ? T.albCerrado : con(T.noSub, mal);
+          });
+        });
+        hoja.classList.add("on"); x.focus({ preventScroll: true });
+      }
+      b.addEventListener("click", abrirForm); return b;
     }
 
     function confirmar() {

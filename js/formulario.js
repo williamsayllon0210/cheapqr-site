@@ -200,6 +200,10 @@
       ck.addEventListener("change", function () { p.confirmar = ck.checked; cambio(); });
       lc.appendChild(ck); lc.appendChild(el("span", "", "Pedir a mis invitados que confirmen")); gc.appendChild(lc);
       gc.appendChild(el("p", "ayuda", "Cada invitado escribe su nombre y cuántas personas van. La lista te llega a tu cuenta, en «Invitados»."));
+      var ga = grupo("Fotos de tus invitados"), la = el("label", "chk2"), ca = el("input"); ca.type = "checkbox"; ca.checked = !!p.album; ca.id = id + "album";
+      ca.addEventListener("change", function () { p.album = ca.checked; cambio(); });
+      la.appendChild(ca); la.appendChild(el("span", "", "Que mis invitados suban sus fotos")); ga.appendChild(la);
+      ga.appendChild(el("p", "ayuda", "Las suben desde la invitación, sin instalar nada. Solo tú las ves, y puedes descargarlas o eliminarlas. Caben 300."));
       if (o.editor) {
         var gp = grupo("Programa"); filas = el("div", "prog-ed"); gp.appendChild(filas);
         guarda = function () { p.programa = Array.from(filas.children).map(function (r) { var x = r.querySelectorAll("input"); return { hora: x[0].value, texto: x[1].value }; }); cambio(); };

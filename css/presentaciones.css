@@ -305,3 +305,4 @@
 .d3.e-nuevo .tarj{border:10px solid transparent;border-radius:4px;background:linear-gradient(115deg,#fffdf5,#f8f0db 60%,#f1e5c8) border-box;box-shadow:inset 0 0 0 1.5px #c99b3b,0 18px 44px #000a,0 0 46px #ffd97a40}
 .pz.ya *,.pz.ya{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}
 @media (prefers-reduced-motion:reduce){.pz *{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important;transition-delay:0s!important}}
+.pz .conf .oculto{position:absolute;width:1px;height:1px;opacity:0;padding:0;border:0}.pz .conf label.bt{position:relative;text-align:center;cursor:pointer;font-size:17px;margin-bottom:0}.pz .conf label.bt:focus-within{outline:3px solid var(--bt);outline-offset:2px}
