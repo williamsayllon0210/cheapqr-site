@@ -256,3 +256,5 @@ body[data-tipo=cobro]{--ac:#1f4e9e;--ac-bg:#e8effa;--ac-tx:#183f82;--bg:#f6f8fb}
 @media (max-width:440px){.pest a{font-size:14px}.oyes button{padding:10px;gap:9px}}
 .vz.ancha{grid-column:1/-1}.vz[hidden]{display:none}.voz-mia{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}.voz-mia label{cursor:pointer}.voz-mia .sr{position:absolute;width:1px;height:1px;opacity:0}.voz-mia label:focus-within{outline:2px solid var(--ac);outline-offset:2px}
 .mu-uno .mu-tipos,.mu-uno .mu-f{display:none}
+.mu-uno .mu-esc{grid-template-columns:minmax(0,1fr) 340px;max-width:900px}.mu-uno .mu-tx{align-self:center;padding-top:0}
+@media (max-width:900px){.mu-uno .mu-esc{grid-template-columns:minmax(0,1fr)}.mu-uno .mu-cel,.mu-uno .mu-tx{grid-column:1}}
