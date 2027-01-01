@@ -24,5 +24,5 @@ export function calcular(pagina: any, pedido: unknown): Pedido | null {
   return { lineas, subtotal, impuesto, detalle: lineas.map((l) => `${l.n}× ${l.que}`).join("\n") };
 }
 /** Stripe admite 500 letras por dato: el detalle se reparte en trozos. */
-export const partir = (t: string): Record<string, string> => Object.fromEntries((t.match(/[\s\S]{1,480}/g) ?? []).slice(0, 8).map((x, i) => ["pedido" + i, x]));
+export const partir = (t: string): Record<string, string> => Object.fromEntries((t.match(/[\s\S]{1,480}/gu) ?? []).slice(0, 8).map((x, i) => ["pedido" + i, x]));
 export const unir = (m: Record<string, string>) => Array.from({ length: 8 }, (_, i) => m["pedido" + i] ?? "").join("");
