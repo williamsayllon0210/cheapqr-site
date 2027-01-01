@@ -22,7 +22,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script src="js/idioma.js?v=20270201"></script>
-<link rel="stylesheet" href="css/estilos.css?v=20270201">
+<link rel="stylesheet" href="css/estilos.css?v=20270202">
 <script defer src="js/i18n.js?v=20270201"></script>
 <script defer src="js/pixel.js?v=20270130"></script>
 </head>
@@ -30,8 +30,13 @@
 <header class="top">
   <div class="wrap">
     <a class="marca" href="index.html"><span class="m"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 18h3v3h-3zM18 14h3v3h-3z"/></svg></span>CheapQR</a>
+    <div class="pest" role="navigation" aria-label="Secciones">
+      <a href="./" aria-current="page">Negocios</a>
+      <a href="festivos.html">Festivos</a>
+      <a href="fiestas.html">Fiestas</a>
+      <a href="qr-con-audio.html">Con audio</a>
+    </div>
     <nav>
-      <a class="l opc" href="index.html#como">Cómo funciona</a>
       <a class="l opc" href="index.html#precio">Planes</a>
       <a class="l opc" href="tutoriales.html">Tutoriales</a>
       <a class="l" href="entrar.html" data-zona="entrar">Entrar</a>
@@ -44,7 +49,7 @@
 <section class="mues"><div class="wrap">
   <h1>Recibe pagos y propinas con un QR</h1>
   <p class="lead">Tu cliente escanea, paga y deja propina desde su celular, sin instalar nada. El dinero va directo a tu cuenta.</p>
-  <div id="muestrario" data-ver="cobro"></div>
+  <div id="muestrario" data-grupo="negocio" data-ver="cobro"></div>
 </div></section>
 <section class="luego"><div class="wrap"><h2>Cómo te llega el dinero</h2><div class="fechas">
   <div><b>Conectas tu cuenta</b><span>Stripe te pide tus datos y tu banco una sola vez</span></div>
@@ -74,6 +79,7 @@
     <a href="./">Negocios</a>
     <a href="festivos.html">Festivos</a>
     <a href="fiestas.html">Fiestas</a>
+    <a href="qr-con-audio.html">Con audio</a>
     <a href="cobrar.html">Cobrar</a>
     <a href="link.html">Reseñas de Google</a>
     <a href="terminos.html">Términos</a>
@@ -88,6 +94,6 @@
 <script defer src="js/config.js?v=20270130"></script>
 <script defer src="js/comun.js?v=20270130"></script>
 <script defer src="js/invitado.js?v=20270130"></script>
-<script defer src="js/muestrario.js?v=20270130"></script>
+<script defer src="js/muestrario.js?v=20270202"></script>
 </body>
 </html>

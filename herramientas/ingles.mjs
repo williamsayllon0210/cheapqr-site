@@ -1,13 +1,13 @@
 /* CheapQR — crea las páginas en inglés a partir de las españolas, y el sitemap.
  *   node herramientas/ingles.mjs            las escribe
  *   node herramientas/ingles.mjs --revisar  solo avisa si alguna quedó vieja (sale con error)
- * Después de cambiar index, cobrar, link, fiestas, festivos o tutoriales hay que volver a ejecutarlo.
+ * Después de cambiar index, cobrar, link, fiestas, festivos, qr-con-audio o tutoriales hay que volver a ejecutarlo.
  * Los textos salen de la lista EN de js/i18n.js y de TEXTOS, aquí abajo. Si falta alguno, no escribe nada y dice cuál. */
 import fs from "node:fs";
 const RAIZ = new URL("../", import.meta.url), leer = (f) => fs.readFileSync(new URL(f, RAIZ), "utf8").replace(/\r\n/g, "\n");
 const WEB = "https://cheapqr.online/";
 export const GEMELAS = { "index.html": "en.html", "cobrar.html": "payment-qr-code.html", "link.html": "google-review-qr-code.html",
-  "fiestas.html": "invitation-qr-codes.html", "festivos.html": "holiday-qr-codes.html", "tutoriales.html": "qr-code-tutorials.html" };
+  "fiestas.html": "invitation-qr-codes.html", "festivos.html": "holiday-qr-codes.html", "qr-con-audio.html": "audio-qr-code.html", "tutoriales.html": "qr-code-tutorials.html" };
 /* Estas siguen en una sola dirección y cambian de idioma solas. */
 const SUELTAS = ["planes.html", "terminos.html", "privacidad.html"];
 
@@ -15,7 +15,29 @@ const COSTO = "It costs $9 a month, $20 every 3 months or $60 a year, with a fre
 const PAGO = "To turn it on, it costs $9 a month, $20 every 3 months or $60 a year. You pay that same day, with no free trial. You can cancel anytime.";
 const TEXTOS = {
   /* Inicio */
-  "Código QR para tu negocio: página, fotos y contacto — CheapQR": "QR Code for Your Business: page, photos and contact — CheapQR",
+  "Código QR para tu negocio: contacto, pagos y reseñas — CheapQR": "QR Codes for Small Business: contact, payments and reviews — CheapQR",
+  "Códigos QR para tu negocio": "QR codes for your business",
+  "Que te llamen, te paguen y te dejen reseñas. Elige uno de los 3 y mira en el celular lo que ve tu cliente al escanearlo.": "Get calls, payments and reviews. Pick one of the 3 and see on the phone what your customer sees when they scan it.",
+  "¿Cuál necesitas?": "Which one do you need?", "QR de tu negocio": "Your business QR code",
+  "Tus fotos, teléfono, redes, horario y mapa en una página que cambias cuando quieras": "Your photos, phone, social media, hours and map on a page you can change anytime",
+  "QR para cobrar y recibir propinas": "QR code for payments and tips", "Tu cliente paga con tarjeta desde su celular": "Your customer pays by card from their phone",
+  "QR para reseñas de Google": "QR code for Google reviews", "Abre directo la página donde te dejan sus estrellas": "Opens the page where they leave you stars",
+  /* Con audio */
+  "Con audio": "Audio",
+  "Código QR con audio: tu mensaje leído en voz alta — CheapQR": "Audio QR Code: your message read aloud — CheapQR",
+  "Crea un código QR con audio: escribes tu mensaje, eliges una de 8 voces y suena al escanearlo. Para regalos, tarjetas, cartas e invitaciones.": "Create an audio QR code: write your message, pick one of 8 voices and it plays when scanned. For gifts, cards, letters and invitations.",
+  "Un QR con audio que lee tu mensaje": "An audio QR code that reads your message",
+  "Tú lo escribes, eliges la voz y la música, y suena cuando lo escanean. Elige una ocasión y mira cómo se abre.": "You write it, pick the voice and the music, and it plays when they scan it. Pick an occasion and see how it opens.",
+  "Escucha las 8 voces": "Listen to the 8 voices", "Son voces creadas con inteligencia artificial. Toca una para oír una muestra.": "These are AI-generated voices. Tap one to hear a sample.",
+  "1. Escribes tu mensaje": "1. Write your message", "Una carta, una felicitación o una invitación": "A letter, a greeting or an invitation",
+  "2. Eliges la voz": "2. Pick the voice", "Y la canción que suena por debajo": "And the song that plays underneath",
+  "3. Lo escuchas antes": "3. Listen first", "La voz se prepara al crear tu cuenta gratis": "The voice is prepared when you create your free account",
+  "4. Imprimes el QR": "4. Print the QR code", "Para la caja, la tarjeta o el marco de fotos": "For the box, the card or the photo frame",
+  "Ideas para usarlo": "Ways to use it", "Regalos y fechas especiales": "Gifts and special days", "Navidad, San Valentín, Día de la Madre y del Padre": "Christmas, Valentine's Day, Mother's Day and Father's Day",
+  "Invitaciones": "Invitations", "Boda, bautizo o cumpleaños, con tu mensaje en voz alta": "Wedding, baptism or birthday, with your message read aloud",
+  "Llega en trineo y les lee la carta a tus hijos": "Santa arrives on his sleigh and reads the letter to your kids",
+  "¿Puedo grabar mi propia voz?": "Can I record my own voice?", "Por ahora no. Escribes el mensaje y lo lee una de las 8 voces.": "Not yet. You write the message and one of the 8 voices reads it.",
+  "¿Puedo cambiar el mensaje después?": "Can I change the message later?", "Sí. Lo cambias en tu cuenta, la voz lo vuelve a leer y el QR impreso sigue siendo el mismo.": "Yes. Change it in your account, the voice reads it again and the printed QR code stays the same.",
   "Crea un código QR que abre la página de tu negocio: fotos, botón para llamar, WhatsApp, redes, horario y ubicación. Lo editas cuando quieras. Prueba gratis de 3 días.": "Create a QR code that opens your business page: photos, one-tap calling, WhatsApp, social media, hours and location. Edit it anytime. Free 3-day trial.",
   "Fotos, redes sociales, contacto y ubicación en un solo QR que puedes editar siempre. Prueba gratis 3 días.": "Photos, social media, contact and location in a single QR code you can always edit. Free 3-day trial.",
   /* Cobrar */

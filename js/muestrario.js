@@ -1,5 +1,5 @@
 /* CheapQR — muestrario: todos los tipos de QR, con un celular que enseña lo que se abre al escanear cada uno.
- * Va en el inicio y en Festivos, Fiestas, Cobrar y Reseñas (<div id="muestrario" data-ver="…">).
+ * Cada página enseña solo los de su sección (<div id="muestrario" data-grupo="negocio|festivo|fiesta|audio" data-ver="…">).
  * El celular muestra la página pública de verdad (q/) con datos de ejemplo; no guarda ni cuenta nada. */
 (function () {
   "use strict";
@@ -17,8 +17,13 @@
   var SUELTO = t("Solo este QR: $9 al mes, $20 cada 3 meses o $60 al año, con 3 días de prueba gratis.", "This QR code alone: $9 a month, $20 every 3 months or $60 a year, with a free 3-day trial.");
   // Festivos y Fiestas: sin prueba gratis, se cobran el día que se encienden.
   var HOY = t("Solo este QR: $9 al mes, $20 cada 3 meses o $60 al año. Se paga el día que lo enciendes, sin prueba gratis.", "This QR code alone: $9 a month, $20 every 3 months or $60 a year. You pay the day you turn it on, with no free trial.");
-  // Los 3 que van juntos en el Business Plan. También se pueden usar por separado.
-  var JUNTOS = ["negocio", "cobro", "resenas"];
+  // Qué tipos enseña cada sección y en qué página vive [español, inglés].
+  var GRUPOS = {
+    negocio: { ver: ["negocio", "cobro", "resenas"], en: ["./", "en.html"] },
+    festivo: { ver: ["regalo", "noel", "nuevo", "amor", "madre", "padre"], en: ["festivos.html", "holiday-qr-codes.html"] },
+    fiesta: { ver: ["boda", "cumple", "bautizo"], en: ["fiestas.html", "invitation-qr-codes.html"] },
+    audio: { ver: ["amor", "madre", "padre", "noel", "cumple", "boda"], en: ["qr-con-audio.html", "audio-qr-code.html"] }
+  };
   var ICO = {
     negocio: "M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6", cobro: "M3 6h18v12H3zM3 10h18M7 15h4",
     resenas: "M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.200 9.400l6.100-.8z",
@@ -79,13 +84,17 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     var raiz = $("#muestrario"); if (!raiz) return;
-    var pedido = new URLSearchParams(location.search).get("ver") || raiz.dataset.ver, i = 0;
+    var grupo = GRUPOS[raiz.dataset.grupo] || GRUPOS.negocio, otro = new URLSearchParams(location.search).get("ver"), pedido = otro || raiz.dataset.ver, i = 0;
     if (pedido === "festivo") pedido = proxima();
-    TIPOS.forEach(function (x, j) { if (x.k === pedido) i = j; });
+    // Un enlace viejo (?ver=boda en el inicio) va a la sección donde está ahora ese tipo.
+    if (otro && grupo.ver.indexOf(pedido) < 0) for (var g in GRUPOS) if (GRUPOS[g].ver.indexOf(pedido) >= 0) { location.replace(GRUPOS[g].en[en ? 1 : 0] + location.search + location.hash); return; }
+    var LISTA = grupo.ver.map(function (k) { return TIPOS.filter(function (x) { return x.k === k; })[0]; });
+    LISTA.forEach(function (x, j) { if (x.k === pedido) i = j; });
     raiz.setAttribute("data-no-tr", "");
     function flecha(c, d, tx) { return '<button type="button" class="mu-f ' + c + '" aria-label="' + tx + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg></button>'; }
-    raiz.innerHTML = '<div class="mu-tipos" role="group" aria-label="' + t("Tipos de QR", "Types of QR codes") + '"><div class="mu-plan" role="group" aria-labelledby="mu-neg"><p><b id="mu-neg">' + t("QR para negocios", "QR codes for businesses") + '</b></p><div>' + TIPOS.map(function (x, j) {
-      return (j === JUNTOS.length ? '</div></div><div class="mu-mas">' : "") + '<button type="button" data-i="' + j + '" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICO[x.k] + '"/></svg>' + x.n + "</button>"; }).join("") + "</div></div>" +
+    raiz.innerHTML = '<div class="mu-tipos" role="group" aria-label="' + t("Tipos de QR", "Types of QR codes") + '"><div class="mu-mas' + (LISTA.length < 4 ? " pocos" : "") + '">' + LISTA.map(function (x, j) {
+      return '<button type="button" data-i="' + j + '" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICO[x.k] + '"/></svg>' + x.n + "</button>"; }).join("") + "</div>" +
+      (grupo === GRUPOS.negocio ? '<p class="mu-tres">' + t("Usa uno solo desde $9 al mes, o los 3 juntos en el Business Plan por $19 al mes.", "Use just one from $9 a month, or all 3 together in the Business Plan for $19 a month.") + "</p>" : "") + "</div>" +
       '<div class="mu-esc">' + flecha("ant", "M15 5l-7 7 7 7", t("Anterior", "Previous")) +
       '<div class="mu-tx" aria-live="polite"><h2></h2><p class="mu-d"></p><button type="button" class="btn btn-p btn-lg" id="mu-crear">' + t("Crear QR", "Create QR code") + '</button><p class="mu-p"></p></div>' +
       '<div class="mu-cel"><div class="marco"><div id="mu-pan"></div></div><button type="button" class="btn btn-g btn-sm" id="mu-otra">' + t("Ver desde el principio", "Watch from the start") + "</button></div>" +
@@ -93,13 +102,13 @@
     var pan = $("#mu-pan"), tira = $(".mu-tipos"), mas = $(".mu-mas"), boton = $("#mu-crear");
 
     function pantalla() {
-      var x = TIPOS[i]; pan.textContent = "";
+      var x = LISTA[i]; pan.textContent = "";
       if (x.maqueta) { var d = document.createElement("div"); d.className = "mu-hoja"; d.innerHTML = x.maqueta(); d.tabIndex = 0; d.setAttribute("role", "img"); d.setAttribute("aria-label", t("Ejemplo: ", "Example: ") + x.n); pan.appendChild(d); return; }
       var f = document.createElement("iframe"); f.title = t("Ejemplo: ", "Example: ") + x.n; f.allow = "autoplay";
       f.src = "q/?id=muestra&preview&muestra=" + x.k; pan.appendChild(f);
     }
     function elegir(n, mover) {
-      i = (n + TIPOS.length) % TIPOS.length; var x = TIPOS[i];
+      i = (n + LISTA.length) % LISTA.length; var x = LISTA[i];
       tira.querySelectorAll("button").forEach(function (b, j) {
         b.setAttribute("aria-pressed", j === i ? "true" : "false");
         if (j === i && b.parentNode === mas && mas.scrollWidth > mas.clientWidth) mas.scrollTo({ left: b.offsetLeft - (mas.clientWidth - b.offsetWidth) / 2, behavior: mover ? "smooth" : "auto" });
@@ -116,7 +125,7 @@
 
     /* Un solo botón: abre el editor completo, con el tipo ya elegido. */
     function crear() {
-      var p = TIPOS[i].crear && Object.assign({ idioma: L }, TIPOS[i].crear); boton.disabled = true;
+      var p = LISTA[i].crear && Object.assign({ idioma: L }, LISTA[i].crear); if (p && raiz.dataset.voz) p.lector = raiz.dataset.voz; boton.disabled = true;
       V.api("yo").then(function (yo) {
         if (!yo.sesion) { if (p) return V.Invitado.llevar(p); location.href = "editor.html?nuevo=1"; return; }
         if (p && p.tipo === "cobro") Object.assign(p, { moneda: "USD", modo: "libre", propina: true, color: "#1f4e9e" });
