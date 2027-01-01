@@ -258,3 +258,5 @@ body[data-tipo=cobro]{--ac:#1f4e9e;--ac-bg:#e8effa;--ac-tx:#183f82;--bg:#f6f8fb}
 .mu-uno .mu-tipos,.mu-uno .mu-f{display:none}
 .mu-uno .mu-esc{grid-template-columns:minmax(0,1fr) 340px;max-width:900px}.mu-uno .mu-tx{align-self:center;padding-top:0}
 @media (max-width:900px){.mu-uno .mu-esc{grid-template-columns:minmax(0,1fr)}.mu-uno .mu-cel,.mu-uno .mu-tx{grid-column:1}}
+@media (max-width:430px){.top:has(.pest) .wrap{column-gap:4px}.top:has(.pest) .marca{font-size:17px;gap:7px}.top:has(.pest) .marca .m{width:28px;height:28px}.top:has(.pest) nav{gap:0}.top:has(.pest) nav a.l{padding:8px 5px;font-size:13px}.top:has(.pest) .lang-sw button{padding:7px 6px}.top:has(.pest) .btn-sm{font-size:13px;padding-left:9px;padding-right:9px}}
+@media (max-width:365px){.top:has(.pest) .marca{font-size:0;gap:0}}
