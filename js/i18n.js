@@ -672,7 +672,7 @@
     "+ Añadir fotos": "+ Add photos", "Arrástralas aquí o haz clic · máx. 5 MB cada una": "Drag them here or click · 5 MB max each",
     "La carta de tu restaurante, con pedidos y pago": "Your restaurant menu, with ordering and payment",
     "Incluye 3 de estos QR": "Includes 3 of these QR codes",
-    "Ver pedidos": "View orders",
+    "Ver pedidos": "View orders", "Abrir órdenes": "Open orders",
     "3 QR, los que elijas": "3 QR codes, your pick",
     "3 QR, los que elijas: Negocio, Menú, Cobrar o Reseñas de Google": "3 QR codes, your pick: Business, Menu, Get paid or Google reviews",
     "Tu restaurante": "Your restaurant",

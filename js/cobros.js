@@ -78,7 +78,8 @@ document.addEventListener("DOMContentLoaded", function () {
       function cabeza(d0) { y = d0 || 50; D.setFontSize(10); D.setTextColor(95, 92, 112); fila(en ? ["Time", "No.", "Table / name", "Order", "Tip", "Total"] : ["Hora", "N.º", "Mesa / nombre", "Orden", "Propina", "Total"], true); D.setDrawColor(200); D.line(M, y + 6, X[5], y + 6); D.setTextColor(27, 26, 36); y += 22; }
       D.setFont("helvetica", "bold"); D.setFontSize(20); D.text(D.splitTextToSize(tx(local) || "CheapQR", 530)[0], M, 56); D.setFont("helvetica", "normal"); D.setFontSize(12);
       D.text(tx((en ? "Orders for " : "Órdenes del ") + d.toLocaleDateString(en ? "en-US" : "es", { weekday: "long", day: "numeric", month: "long", year: "numeric" })), M, 76);
-      cabeza(104);
+      D.setFillColor(241, 239, 250); D.roundedRect(M, 92, 532, 48, 8, 8, "F"); D.setFontSize(12); D.text(tx(l.length + (en ? (l.length === 1 ? " order" : " orders") : l.length === 1 ? " orden" : " órdenes")), M + 16, 120);
+      D.setFont("helvetica", "bold"); D.setFontSize(18); D.text(tx((en ? "Day total: " : "Total del día: ") + din(t.t)), X[5] - 16, 122, { align: "right" }); cabeza(170);
       l.slice().reverse().forEach(function (a) {
         D.setFontSize(10); D.setFont("helvetica", "normal"); var q = D.splitTextToSize(tx(a.detalle) + (a.nota ? "\n" + (en ? "Note: " : "Nota: ") + tx(a.nota) : "") + (a.devuelto ? "\n" + (en ? "Refunded " : "Devuelto ") + tx(din(a.devuelto, a.moneda)) : ""), 205), w = D.splitTextToSize(tx(a.concepto), 84), alto = Math.max(q.length, w.length) * 11.5 + 12;
         if (y + alto > al - 50) { D.addPage(); cabeza(); D.setFontSize(10); }

@@ -133,6 +133,16 @@ const TEXTOS = {
   "Mensaje con tu voz": "A message in your voice",
   "Lo grabas y suena al abrir la invitación": "Record it and it plays when the invitation opens",
   /* QR de Menú con pedidos */
+  "Tu panel de órdenes": "Your orders panel",
+  "Ábrelo en una tableta o en tu celular: entra en «Mis QR» y toca «Abrir órdenes».": "Open it on a tablet or your phone: go to \"My QR codes\" and tap \"Open orders\".",
+  "Panel de órdenes con lo que falta por preparar, las ventas de hoy y la lista del día": "Orders panel with what's left to prepare, today's sales and the day's list",
+  "Las órdenes, al momento": "Orders as they come in",
+  "Cada orden suena al entrar, con su mesa y su nota. Tocas «Listo» y pasa a la lista del día, con su hora.": "Each order rings when it arrives, with its table and note. Tap \"Done\" and it moves to the day's list, with its time.",
+  "PDF del día con cada orden, su hora, las propinas y el total": "Daily PDF with each order, its time, the tips and the total",
+  "Tu PDF con el total del día": "Your PDF with the day's total",
+  "Al cerrar descargas todas las órdenes con su hora, el impuesto, las propinas y lo que vendiste.": "At closing you download every order with its time, the tax, the tips and what you sold.",
+  "¿Ustedes guardan mis órdenes?": "Do you keep my orders?",
+  "No las conservamos. Al cerrar el día descargas tu PDF y se borran de CheapQR. Si se te olvida, se borran solas a los 7 días. Solo queda el importe y la fecha de cada pago.": "We don't hold on to them. When you close the day, you download your PDF and they're deleted from CheapQR. If you forget, they're deleted automatically after 7 days. Only the amount and date of each payment remain.",
   "Álbum de fotos": "Photo album",
   "Tus invitados suben las suyas; solo tú las ves, descargas o eliminas": "Guests add theirs; only you can see, download or delete them",
   "QR para menú de restaurante": "Restaurant menu QR code",
@@ -297,7 +307,7 @@ function mapa() {
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${pares.concat(SUELTAS.map((f) => fila(f, ""))).join("\n")}\n</urlset>\n`;
 }
-const salida = Object.fromEntries(Object.entries(GEMELAS).map(([es, en]) => [en, inglesa(es)]));
+const salida = Object.fromEntries(Object.entries(GEMELAS).map(([es, en]) => [en, inglesa(es).replace(/(img\/menu\/[a-z]+)-es\.webp/g, "$1-en.webp")]));
 if (faltan.length) { console.error("Faltan traducciones:\n" + [...new Set(faltan)].join("\n")); process.exit(1); }
 if (process.argv.includes("--revisar")) {
   const viejas = Object.keys(salida).filter((f) => !fs.existsSync(new URL(f, RAIZ)) || leer(f) !== salida[f]);

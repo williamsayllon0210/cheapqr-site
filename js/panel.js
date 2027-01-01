@@ -54,11 +54,12 @@
               : '<p style="margin:0;color:var(--mu);font-size:14px">' + (cuenta && cuenta.estado === "nueva" && V.sinPrueba(p) ? "Ábrelo en el editor para encenderlo." : cuenta && cuenta.estado === "nueva" ? "Ábrelo en el editor para probarlo gratis 3 días." :
                   luego ? "Podrás encenderlo después de tu primer cobro." : cabe ? "Tienes lugar en tu plan para encender este QR." : conPlan && cuenta.extras_libres > 0 ? "Tienes un lugar extra ya pagado. Pulsa «Continuar» para encender este QR: hoy pagas $0." : conPlan ? "Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro para encender este." : "Elige un plan para encenderlo.") + "</p>") +
       (borra ? '<p style="margin:0;font-size:14px"><b>Si no vuelves a pagar, sus datos se borrarán el ' + borra + "</b></p>" : "") +
-      '<div class="bt"><a class="btn btn-p btn-sm" href="editor.html?id=' + encodeURIComponent(q.id) + '">' + (vivo ? "Editar" : "Continuar") + "</a>" +
+      '<div class="bt">' +
+      (p.clase === "menu" && p.pedidos ? '<a class="btn btn-p btn-pm" href="cobros.html?id=' + encodeURIComponent(q.id) + '">Abrir órdenes</a>' : "") +
+      '<a class="btn btn-' + (p.clase === "menu" && p.pedidos ? "s" : "p") + ' btn-sm" href="editor.html?id=' + encodeURIComponent(q.id) + '">' + (vivo ? "Editar" : "Continuar") + "</a>" +
       '<a class="btn btn-s btn-sm" href="q/?id=' + encodeURIComponent(q.id) + '" target="_blank" rel="noopener">' + (vivo ? "Ver página" : "Vista previa") + "</a>" +
       (p.tipo === "fiesta" ? '<a class="btn btn-s btn-sm" href="invitados.html?id=' + encodeURIComponent(q.id) + '"><span>Invitados</span> <b data-inv="' + esc(q.id) + '"></b></a>' : "") +
       (p.tipo === "fiesta" && p.album ? '<a class="btn btn-s btn-sm" href="album.html?id=' + encodeURIComponent(q.id) + '">Ver fotos</a>' : "") +
-      (p.clase === "menu" && p.pedidos ? '<a class="btn btn-s btn-sm" href="cobros.html?id=' + encodeURIComponent(q.id) + '">Ver pedidos</a>' : "") +
       (p.tipo === "cobro" ? '<a class="btn btn-s btn-sm" href="cobros.html?id=' + encodeURIComponent(q.id) + '">Ver pagos</a>' : "") +
       (vivo ? '<button class="btn btn-s btn-sm" type="button" data-apagar="' + esc(q.id) + '">Apagar QR</button>' :
         (cabe || luego) && p.nombre ? '<button class="btn btn-s btn-sm" type="button" data-encender="' + esc(q.id) + '">Encender QR</button>' : "") +
