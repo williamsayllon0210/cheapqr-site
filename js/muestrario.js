@@ -11,6 +11,10 @@
   var REDES = { instagram: "https://instagram.com/", facebook: "https://facebook.com/", tiktok: "https://www.tiktok.com/" };
   function negocio(x) { return Object.assign({ idioma: L, enlaces: [], redes: REDES, galeria: [] }, x); }
   function festivo(escena, musica, nombre, mensaje, x) { return Object.assign({ tipo: "festivo", idioma: L, escena: escena, musica: musica, nombre: nombre, de: "Andrés", mensaje: mensaje, galeria: [] }, x); }
+  function boda8(k, n, d, quien, mus) {
+    return { k: k, n: n, d: d, p: HOY, crear: { tipo: "fiesta", evento: "boda", estilo: k, musica: mus, confirmar: true, album: true },
+      pagina: function () { return fiesta("boda", mus, { estilo: k, album: true, nombre: quien, dia: dentro(170), hora: "17:00", lugar: t("Jardín Los Olivos", "The Olive Grove"), vestimenta: t("Formal", "Formal attire"), contacto: { direccion: "Bakersfield, CA" }, mensaje: t("Nos encantaría que nos acompañes en este día.", "We would love to have you with us on this day."), programa: [{ hora: "17:00", texto: t("Ceremonia", "Ceremony") }, { hora: "19:00", texto: t("Cena", "Dinner") }, { hora: "21:00", texto: t("Baile", "Dancing") }] }); } };
+  }
   function fiesta(evento, musica, x) { return Object.assign({ tipo: "fiesta", idioma: L, evento: evento, musica: musica, contacto: {}, confirmar: true, programa: [], galeria: [] }, x); }
   var CASA = "https://cheapqr.online/";
 
@@ -21,6 +25,7 @@
   var GRUPOS = {
     negocio: { ver: ["negocio", "menu", "cobro", "resenas"], en: ["./", "en.html"] },
     festivo: { ver: ["regalo", "noel", "nuevo", "amor", "madre", "padre"], en: ["festivos.html", "holiday-qr-codes.html"] },
+    bodas: { ver: ["olivo", "flores", "moderno", "elegante", "boho", "playa", "encaje", "papel"], en: ["qr-para-bodas.html", "wedding-qr-code.html"] },
     fiesta: { ver: ["boda", "cumple", "bautizo"], en: ["fiestas.html", "invitation-qr-codes.html"] },
     audio: { ver: ["amor", "madre", "padre", "noel", "cumple", "boda"], en: ["qr-con-audio.html", "audio-qr-code.html"] },
     menu: { ver: ["menu"], en: ["qr-para-menu.html", "menu-qr-code.html"] },
@@ -51,8 +56,17 @@
       pagina: function () { return festivo("regalo", "jingle", t("Mi familia", "My family"), t("Gracias por estar conmigo todo el año. Tenerlos cerca es mi mejor regalo. ¡Feliz Navidad!", "Thank you for being by my side all year. Having you close is my best gift. Merry Christmas!")); } },
     { k: "nuevo", n: t("Año Nuevo", "New Year"), d: t("Cuenta atrás, fuegos artificiales y tu brindis para quien no puede estar contigo esa noche.", "A countdown, fireworks and your toast for the people who can't be with you that night."), p: HOY, crear: { tipo: "festivo", escena: "nuevo", musica: "auld" },
       pagina: function () { return festivo("nuevo", "auld", t("Mis amigos", "My friends"), t("Gracias por este año juntos. Brindo por todo lo que viene. ¡Feliz Año Nuevo!", "Thank you for this year together. Here's to everything ahead. Happy New Year!")); } },
-    { k: "boda", n: t("Boda", "Wedding"), d: t("La invitación completa: fecha, lugar, programa y cómo llegar. Tus invitados confirman ahí mismo y suben sus fotos a tu álbum privado.", "The complete invitation: date, place, schedule and directions. Guests RSVP right there and add their photos to your private album."), p: HOY, crear: { tipo: "fiesta", evento: "boda", musica: "novia", confirmar: true, album: true },
+    { k: "boda", n: t("Boda", "Wedding"), d: t("La invitación completa: fecha, lugar, programa y cómo llegar. Tus invitados confirman ahí mismo y suben sus fotos a tu álbum privado.", "The complete invitation: date, place, schedule and directions. Guests RSVP right there and add their photos to your private album."), p: HOY, crear: { tipo: "fiesta", evento: "boda", musica: "novia", confirmar: true, album: true }, mas: t(["Ver los 8 diseños de boda", "qr-para-bodas.html"], ["See all 8 wedding designs", "wedding-qr-code.html"]),
       pagina: function () { return fiesta("boda", "novia", { album: true, nombre: t("Lucía y Mateo", "Lucía & Mateo"), dia: dentro(170), hora: "17:00", lugar: t("Jardín Los Olivos", "The Olive Grove"), contacto: { direccion: "Bakersfield, CA" }, mensaje: t("Nos encantaría que nos acompañes en este día.", "We would love to have you with us on this day."), programa: [{ hora: "17:00", texto: t("Ceremonia", "Ceremony") }, { hora: "19:00", texto: t("Cena", "Dinner") }, { hora: "21:00", texto: t("Baile", "Dancing") }], galeria: [{ img: "boda", titulo: "" }] }); } },
+    /* Los 8 diseños de boda. */
+    boda8("olivo", t("Olivo", "Olive"), t("Hojas de olivo sobre crema, clásico y fresco.", "Olive leaves on cream, classic and fresh."), t("Lucía y Mateo", "Lucía & Mateo"), "novia"),
+    boda8("flores", t("Flores", "Floral"), t("Rosas y hojas en tonos suaves, con letra de pluma.", "Roses and leaves in soft tones, with a handwritten font."), t("Camila y Andrés", "Camila & Andrew"), "canon"),
+    boda8("moderno", t("Moderno", "Modern"), t("Blanco, negro y dos anillos. Nada más.", "White, black and two rings. Nothing else."), t("Ana y Julián", "Anna & Julian"), "bach"),
+    boda8("elegante", t("Noche y oro", "Midnight & gold"), t("Azul noche con dorado, para una boda de gala.", "Midnight blue with gold, for a black-tie wedding."), t("Victoria y Gabriel", "Victoria & Gabriel"), "minueto"),
+    boda8("boho", t("Boho", "Boho"), t("Arcos de barro y pampas, para campo o rancho.", "Terracotta arches and pampas grass, for a barn or ranch."), t("Valentina y Leo", "Valentina & Leo"), "verdes"),
+    boda8("playa", t("Playa", "Beach"), t("Sol y olas, para casarse frente al mar.", "Sun and waves, for a wedding by the sea."), t("Marina y Tomás", "Marina & Thomas"), "canon"),
+    boda8("encaje", t("Moños", "Bows"), t("Un moño rosa con borde de encaje.", "A pink bow with a lace edge."), t("Sofía y Daniel", "Sophie & Daniel"), "novia"),
+    boda8("papel", t("Papel picado", "Papel picado"), t("Banderitas de colores, para una boda con sabor mexicano.", "Colorful cut-paper banners, for a wedding with Mexican flavor."), t("Guadalupe y Javier", "Guadalupe & Javier"), "canon"),
     { k: "cumple", n: t("Cumpleaños", "Birthday"), d: t("Confeti, música y todos los datos de la fiesta. Quien escanea confirma si va y con cuántas personas.", "Confetti, music and all the party details. Whoever scans it tells you if they're coming and with how many people."), p: HOY, crear: { tipo: "fiesta", evento: "cumple", musica: "cumple", confirmar: true },
       pagina: function () { return fiesta("cumple", "cumple", { nombre: "Diego", edad: "30", dia: dentro(55), hora: "20:00", lugar: t("Terraza Central", "Central Terrace"), contacto: { direccion: "Bakersfield, CA" }, mensaje: t("Habrá música, tacos y muchas ganas de verte.", "There will be music, tacos and we can't wait to see you."), galeria: [{ img: "cumple", titulo: "" }] }); } },
     { k: "bautizo", n: t("Bautizo", "Baptism"), d: t("Una invitación tierna con la foto del bebé, la hora de la ceremonia y el mapa para llegar.", "A sweet invitation with the baby's photo, the time of the ceremony and a map to get there."), p: HOY, crear: { tipo: "fiesta", evento: "bautizo", musica: "cuna", confirmar: true },
@@ -111,7 +125,7 @@
     raiz.setAttribute("data-no-tr", "");
     function flecha(c, d, tx) { return '<button type="button" class="mu-f ' + c + '" aria-label="' + tx + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg></button>'; }
     raiz.innerHTML = '<div class="mu-tipos" role="group" aria-label="' + t("Tipos de QR", "Types of QR codes") + '"><div class="mu-mas' + (LISTA.length < 4 ? " pocos" : "") + '">' + LISTA.map(function (x, j) {
-      return '<button type="button" data-i="' + j + '" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICO[x.k] + '"/></svg>' + x.n + "</button>"; }).join("") + "</div>" +
+      return '<button type="button" data-i="' + j + '" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (ICO[x.k] || ICO.boda) + '"/></svg>' + x.n + "</button>"; }).join("") + "</div>" +
       (grupo === GRUPOS.negocio ? '<p class="mu-tres">' + t("Usa uno solo desde $9 al mes, o elige 3 en el Business Plan por $19 al mes.", "Use just one from $9 a month, or pick 3 in the Business Plan for $19 a month.") + "</p>" : "") + "</div>" +
       '<div class="mu-esc">' + flecha("ant", "M15 5l-7 7 7 7", t("Anterior", "Previous")) +
       '<div class="mu-tx" aria-live="polite"><h2></h2><p class="mu-d"></p><button type="button" class="btn btn-p btn-lg" id="mu-crear">' + t("Crear QR", "Create QR code") + '</button><p class="mu-p"></p></div>' +

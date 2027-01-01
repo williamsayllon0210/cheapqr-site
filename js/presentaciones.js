@@ -24,14 +24,14 @@
       amor: ["Tienes una carta de amor", "Toca para abrirla"], madre: ["Un ramo para ti", "Toca para que florezca"], padre: ["Nuestro álbum", "Toca para abrirlo"],
       para: "Para ", boda: "Nos casamos", bautizo: "Te invitamos al bautizo de", cumple: "¡Estás en la lista!", inv: "Tienes una invitación", abrirInv: "Toca para abrirla",
       anos: ["cumple 1 año", "cumple # años"], dias: "días", horas: "horas", min: "min", hoy: "¡Es hoy!", confirmar: "Confirmar asistencia", cambiar: "Cambiar mi respuesta", llegar: "Cómo llegar",
-      agenda: "Añadir al calendario", evento: { boda: "Boda", bautizo: "Bautizo", cumple: "Cumpleaños" }, subir: "Subir mis fotos", subirMas: "Subir más fotos", subirTxt: "Las verá solo quien te invitó. Elige hasta 20 a la vez.", elegir: "Elegir fotos", subiendo: "Subiendo # de @…", subidas: ["¡Gracias! Tu foto ya está en el álbum.", "¡Gracias! Tus # fotos ya están en el álbum."], noSub: "Fotos que no se subieron: #. Revisa tu conexión e inténtalo de nuevo.", lleno: "El álbum ya está lleno.", albCerrado: "El álbum está cerrado en este momento.", previaF: "Es una vista previa: las fotos no se guardan.", regalos: "Mesa de regalos", programa: "Programa", tuNombre: "Tu nombre", cuantos: "¿Cuántas personas van, contigo?", si: "Sí, voy a ir", no: "No podré ir", cerrar: "Cerrar", menos: "Una persona menos", mas: "Una persona más",
+      agenda: "Añadir al calendario", evento: { boda: "Boda", bautizo: "Bautizo", cumple: "Cumpleaños" }, subir: "Subir mis fotos", subirMas: "Subir más fotos", subirTxt: "Las verá solo quien te invitó. Elige hasta 20 a la vez.", elegir: "Elegir fotos", subiendo: "Subiendo # de @…", subidas: ["¡Gracias! Tu foto ya está en el álbum.", "¡Gracias! Tus # fotos ya están en el álbum."], noSub: "Fotos que no se subieron: #. Revisa tu conexión e inténtalo de nuevo.", lleno: "El álbum ya está lleno.", albCerrado: "El álbum está cerrado en este momento.", previaF: "Es una vista previa: las fotos no se guardan.", ropa: "Código de vestimenta", hotel: "Dónde hospedarse", regalos: "Mesa de regalos", programa: "Programa", tuNombre: "Tu nombre", cuantos: "¿Cuántas personas van, contigo?", si: "Sí, voy a ir", no: "No podré ir", cerrar: "Cerrar", menos: "Una persona menos", mas: "Una persona más",
       falta: "Escribe tu nombre.", error: "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.", listoSi: "¡Gracias, #! Tu asistencia está confirmada.", listoNo: "Gracias por avisar, #.",
       lugares: ["1 persona", "# personas"], previa: "Es una vista previa: esta respuesta no se guardó.", previa2: "Vista previa. Solo tú la ves hasta que enciendas el QR.", creada: "Creado con", saltar: "Ver el mensaje", otra: "Escuchar otra vez", oir: "Escuchar el mensaje", callar: "Detener la voz", ia: "Voz creada con IA", grande: "Ver las fotos en grande", sonido: "Silenciar la música", tuNom: "Nombre", fecha: "Fecha por confirmar" },
     en: { dia: { madre: ["Happy Mother's Day", "Tap to open"], padre: ["Happy Father's Day", "Tap to open"] }, regalo: ["You have a gift", "Tap to open it"], noel: ["You have a letter from Santa", "Tap to receive it"], nuevo: ["Midnight is almost here", "Tap to celebrate"],
       amor: ["You have a love letter", "Tap to open it"], madre: ["A bouquet for you", "Tap to make it bloom"], padre: ["Our album", "Tap to open it"],
       para: "For ", boda: "We're getting married", bautizo: "You're invited to the baptism of", cumple: "You're on the list!", inv: "You have an invitation", abrirInv: "Tap to open it",
       anos: ["turns 1", "turns #"], dias: "days", horas: "hours", min: "min", hoy: "It's today!", confirmar: "RSVP", cambiar: "Change my answer", llegar: "Get directions",
-      agenda: "Add to calendar", evento: { boda: "Wedding", bautizo: "Baptism", cumple: "Birthday" }, subir: "Add my photos", subirMas: "Add more photos", subirTxt: "Only your host will see them. Choose up to 20 at a time.", elegir: "Choose photos", subiendo: "Uploading # of @…", subidas: ["Thank you! Your photo is in the album.", "Thank you! Your # photos are in the album."], noSub: "Photos not uploaded: #. Check your connection and try again.", lleno: "The album is full.", albCerrado: "The album is closed right now.", previaF: "This is a preview: photos are not saved.", regalos: "Gift registry", programa: "Schedule", tuNombre: "Your name", cuantos: "How many people are coming, including you?", si: "Yes, I'll be there", no: "I can't make it", cerrar: "Close", menos: "One person less", mas: "One person more",
+      agenda: "Add to calendar", evento: { boda: "Wedding", bautizo: "Baptism", cumple: "Birthday" }, subir: "Add my photos", subirMas: "Add more photos", subirTxt: "Only your host will see them. Choose up to 20 at a time.", elegir: "Choose photos", subiendo: "Uploading # of @…", subidas: ["Thank you! Your photo is in the album.", "Thank you! Your # photos are in the album."], noSub: "Photos not uploaded: #. Check your connection and try again.", lleno: "The album is full.", albCerrado: "The album is closed right now.", previaF: "This is a preview: photos are not saved.", ropa: "Dress code", hotel: "Where to stay", regalos: "Gift registry", programa: "Schedule", tuNombre: "Your name", cuantos: "How many people are coming, including you?", si: "Yes, I'll be there", no: "I can't make it", cerrar: "Close", menos: "One person less", mas: "One person more",
       falta: "Please enter your name.", error: "Couldn't send it. Check your connection and try again.", listoSi: "Thank you, #! You're on the list.", listoNo: "Thanks for letting us know, #.",
       lugares: ["1 person", "# people"], previa: "This is a preview: this answer was not saved.", previa2: "Preview. Only you can see it until you turn the QR code on.", creada: "Created with", saltar: "See the message", otra: "Listen again", oir: "Listen to the message", callar: "Stop the voice", ia: "AI-generated voice", grande: "See the photos full screen", sonido: "Mute the music", tuNom: "Name", fecha: "Date to be announced" }
   };
@@ -332,15 +332,42 @@
   /** Dibujo de una plantilla para el selector. */
   function mini(e, k) { var t = plantilla(e, k), h; if (es3(e, k)) return mini3(e, k); if (e === "regalo") return caja(k); if (t.fig || t.mini) return figura({ fig: t.fig || t.mini }); h = SVG[e]; return h.slice(h.lastIndexOf("<svg")); }
   var DECO = {
-    boda: '<svg class="deco" viewBox="0 0 320 128" aria-hidden="true">' + hojas() + hojas(true) + "</svg>",
     bautizo: '<svg class="deco" viewBox="0 0 320 170" fill="none" stroke="#2f6d99" stroke-width="2.4" aria-hidden="true"><path d="M160 42v62M138 62h44" stroke-width="5" stroke-linecap="round"/><ellipse cx="160" cy="134" rx="20" ry="6"/><ellipse cx="160" cy="134" rx="44" ry="13" opacity=".55"/><ellipse cx="160" cy="134" rx="70" ry="20" opacity=".25"/></svg>',
     cumple: '<svg class="deco" viewBox="0 0 320 206" aria-hidden="true"><g fill="none" stroke="#2a1a4a" stroke-width="1.8"><path d="M108 122q10 40 46 78M160 108v92M212 122q-10 40-46 78"/></g><ellipse cx="108" cy="90" rx="30" ry="36" fill="#e8415f"/><ellipse cx="212" cy="90" rx="30" ry="36" fill="#2bb3a3"/><ellipse cx="160" cy="70" rx="32" ry="38" fill="#6a3fd0"/>' +
       [[26, 74, "#e8415f", 20], [50, 142, "#6a3fd0", 50], [282, 64, "#6a3fd0", -30], [270, 146, "#e8415f", 15], [34, 184, "#2bb3a3", 70], [294, 108, "#2bb3a3", 40], [64, 52, "#fff", 10], [250, 44, "#fff", 60]].map(function (c) {
         return '<rect x="' + c[0] + '" y="' + c[1] + '" width="14" height="7" fill="' + c[2] + '" transform="rotate(' + c[3] + " " + c[0] + " " + c[1] + ')"/>'; }).join("") + "</svg>"
   };
-  var SOBRE = { boda: ["#4d5f42", "#e6e4d3", "#d9d6c0", "#cfcbb2"], bautizo: ["#2f6d99", "#fff", "#e6f1f8", "#d5e7f2"], cumple: ["#e8415f", "#6a3fd0", "#7d55dd", "#5a32bd"] };
-  function sobre(ev) {
-    var c = SOBRE[ev];
+  var SOBRE = { bautizo: ["#2f6d99", "#fff", "#e6f1f8", "#d5e7f2"], cumple: ["#e8415f", "#6a3fd0", "#7d55dd", "#5a32bd"] };
+  /* Diseños de boda: n = nombre, f = fondo, t = tinta, s = colores del sobre, d = adorno de arriba (320 de ancho), a = su alto. Los colores y letras de la página van en el CSS (.b-…). */
+  function pampa(x, y, g, c) { var h = ""; for (var i = 0; i < 9; i++) h += '<ellipse cx="' + (i % 2 ? 6 : -6) + '" cy="' + (-58 + i * 6) + '" rx="' + (4 + i * .7) + '" ry="10" fill="' + c + '" transform="rotate(' + (i % 2 ? -32 : 32) + " " + (i % 2 ? 6 : -6) + " " + (-58 + i * 6) + ')" opacity=".9"/>'; return G_("translate(" + x + " " + y + ") rotate(" + g + ")", L_("M0 0V-60", "#a97a52", 1.8) + h); }
+  function bandera(x, y, c, k) {
+    var f = k ? T_("M17 17c-5-7-15-3-12 5 2 6 12 11 12 11s10-5 12-11c3-8-7-12-12-5z", "#fff8e6") : flor(17, 22, .42, "#fff8e6", "#fff8e6");
+    return G_("translate(" + x + " " + y + ")", T_("M0 0h34v46l-4.250 5-4.250-5-4.250 5-4.250-5-4.250 5-4.250-5-4.250 5L0 46z", c) + f + [5, 17, 29].map(function (a) { return C_(a, 41, 2, "#fff8e6"); }).join("") + [6, 28].map(function (a) { return T_("M" + a + " 4l3 3.500-3 3.500-3-3.500z", "#fff8e6"); }).join(""));
+  }
+  var BODAS = {
+    olivo: { n: "Olivo", f: "#f4f1e8", t: "#35402f", s: ["#4d5f42", "#e6e4d3", "#d9d6c0", "#cfcbb2"], a: 128, d: function () { return hojas() + hojas(true); } },
+    flores: { n: "Flores", f: "#fdf3f1", t: "#5a2f3a", s: ["#a8475f", "#fbe3e0", "#f6d2cf", "#efc0be"], a: 132, d: function () {
+      return [[20, 40, 20], [52, 62, 40], [88, 44, -30], [120, 58, 20], [200, 58, -20], [232, 44, 30], [268, 62, -40], [300, 40, -20], [40, 16, -30], [280, 16, 30], [8, 78, 70], [312, 78, -70], [142, 30, -20], [178, 30, 20]].map(function (h, i) { return hoja(h[0], h[1], h[2], i % 2 ? "#a9bd94" : "#8aa47a"); }).join("") +
+        flor(28, 34, 1.15, "#d9738a", "#eda5b2") + flor(70, 24, .8, "#f0b7a4", "#f8d3c5") + flor(104, 32, 1, "#c25a74", "#e08fa2") + flor(216, 32, 1, "#c25a74", "#e08fa2") + flor(250, 24, .8, "#f0b7a4", "#f8d3c5") + flor(292, 34, 1.15, "#d9738a", "#eda5b2") + flor(160, 24, 1.05, "#f0b7a4", "#f8d3c5") + flor(12, 74, .6, "#f0b7a4", "#f8d3c5") + flor(308, 74, .6, "#f0b7a4", "#f8d3c5") + flor(136, 50, .5, "#d9738a", "#eda5b2") + flor(184, 50, .5, "#d9738a", "#eda5b2"); } },
+    moderno: { n: "Moderno", f: "#ffffff", t: "#1b1a1a", s: ["#1b1a1a", "#f1efec", "#e6e3de", "#d9d5ce"], a: 132, d: function () { return '<g fill="none" stroke="#1b1a1a" stroke-width="1.6"><circle cx="147" cy="84" r="25"/><circle cx="173" cy="84" r="25"/></g>' + L_("M24 84h86M210 84h86", "#1b1a1a", 1); } },
+    elegante: { n: "Noche y oro", f: "#12182b", t: "#f3e7c9", s: ["#b98f3a", "#f3e7c9", "#e4d3a8", "#d3bd85"], a: 140, d: function () {
+      var h = "", i, a; for (i = 0; i <= 12; i++) { a = Math.PI * i / 12; h += L_("M" + (160 + Math.cos(a) * 26).toFixed(1) + " " + (118 - Math.sin(a) * 26).toFixed(1) + "L" + (160 + Math.cos(a) * (i % 2 ? 74 : 92)).toFixed(1) + " " + (118 - Math.sin(a) * (i % 2 ? 74 : 92)).toFixed(1), "#d8b25c", i % 2 ? 1.2 : 2.2); }
+      return h + '<path d="M134 118a26 26 0 0 1 52 0M60 118a100 100 0 0 1 200 0" fill="none" stroke="#d8b25c" stroke-width="2"/>' + T_("M160 100l9 11-9 11-9-11z", "#d8b25c") + L_("M14 118h38M268 118h38M26 126h26M268 126h26", "#d8b25c", 1.6); } },
+    boho: { n: "Boho", f: "#f6e7d8", t: "#5c3524", s: ["#b05a38", "#f1d8c0", "#e7c5a6", "#dbb18d"], a: 142, d: function () {
+      return '<g fill="none" stroke-width="9">' + [[62, "#c9744c"], [48, "#dd9a6c"], [34, "#ecc09a"]].map(function (x) { return '<path d="M' + (160 - x[0]) + " 132v-34a" + x[0] + " " + x[0] + " 0 0 1 " + x[0] * 2 + ' 0v34" stroke="' + x[1] + '"/>'; }).join("") + "</g>" + C_(160, 98, 15, "#b05a38") + pampa(70, 134, -16, "#e2bf98") + pampa(48, 136, -34, "#d3a679") + pampa(250, 134, 16, "#e2bf98") + pampa(272, 136, 34, "#d3a679") + hoja(84, 126, -40, "#a3a078") + hoja(236, 126, 40, "#a3a078"); } },
+    playa: { n: "Playa", f: "#e6f4f6", t: "#17475a", s: ["#1f7a8c", "#fdf3dc", "#f6e4bd", "#edd5a0"], a: 138, d: function () {
+      function ola(y, c, d) { var p = "M-20 " + y; for (var i = 0; i < 9; i++) p += "q10-12 20 0t20 0"; return G_("translate(" + d + " 0)", T_(p + "V140H-20z", c)); }
+      return C_(160, 74, 32, "#f6b95c") + [0, 1, 2, 3, 4, 5, 6].map(function (i) { var a = Math.PI * i / 6; return L_("M" + (160 + Math.cos(a) * 42).toFixed(1) + " " + (74 - Math.sin(a) * 42).toFixed(1) + "L" + (160 + Math.cos(a) * 54).toFixed(1) + " " + (74 - Math.sin(a) * 54).toFixed(1), "#f6b95c", 3); }).join("") + L_("M52 40q9-10 18 0 9-10 18 0M238 28q8-9 16 0 8-9 16 0", "#17475a", 2.2) + ola(92, "#a5d8de", 0) + ola(104, "#5fb3c0", -12) + ola(118, "#1f7a8c", 4); } },
+    encaje: { n: "Moños", f: "#fdf0f4", t: "#6b2744", s: ["#b0446c", "#fbdde7", "#f5cad9", "#ecb5c9"], a: 136, d: function () {
+      var h = ""; for (var i = 0; i < 11; i++) h += '<path d="M' + (i * 32 - 16) + ' 0a16 16 0 0 0 32 0z" fill="#f7cfdc"/>' + C_(i * 32, 20, 2.6, "#b0446c") + C_(i * 32, 7, 3, "#fdf0f4");
+      return h + T_("M160 78C132 44 92 44 92 72s40 26 68 10zM160 78c28-34 68-34 68-6s-40 26-68 10z", "#d9779a") + T_("M152 84c-10 16-20 30-34 44l16-3 6 11c12-18 18-34 20-50zM168 84c10 16 20 30 34 44l-16-3-6 11c-12-18-18-34-20-50z", "#c55f86") + T_("M108 66q24-6 44 12-24 10-44 0zM212 66q-24-6-44 12 24 10 44 0z", "#b0446c", ' opacity=".35"') + '<rect x="149" y="68" width="22" height="22" rx="8" fill="#b0446c"/>'; } },
+    papel: { n: "Papel picado", f: "#fff8e6", t: "#3b2350", s: ["#c9265c", "#ffe2a8", "#ffd07a", "#f8ba4c"], a: 112, d: function () {
+      return '<path d="M-4 8Q160 44 324 8" fill="none" stroke="#3b2350" stroke-width="1.6"/>' + [[2, 11, "#d8326b"], [42, 18, "#1f8f8a"], [82, 23, "#f08a1d"], [122, 26, "#7a3fb0"], [162, 26, "#d8326b"], [202, 23, "#2f8f3f"], [242, 18, "#f08a1d"], [282, 11, "#1f8f8a"]].map(function (b, i) { return bandera(b[0], b[1], b[2], i % 2); }).join("") + cora(160, 98, .3, "#d8326b"); } }
+  };
+  function estiloBoda(k) { return Object.prototype.hasOwnProperty.call(BODAS, k || "") ? k : "olivo"; }
+  function decoBoda(k) { var b = BODAS[k]; return '<svg class="deco" viewBox="0 0 320 ' + b.a + '" aria-hidden="true">' + b.d() + "</svg>"; }
+  function miniBoda(k) { var b = BODAS[k]; return '<svg viewBox="0 0 320 196" aria-hidden="true">' + b.d() + '<text x="160" y="182" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="42" fill="' + b.t + '">L &amp; M</text></svg>'; }
+  function sobre(c) {
     return '<svg viewBox="0 0 220 150" aria-hidden="true"><path d="M8 12h204v130H8z" fill="' + c[1] + '"/><path d="M8 142l84-62q18-12 36 0l84 62z" fill="' + c[2] + '"/><path d="M8 12h204L122 84q-12 9-24 0z" fill="' + c[3] + '"/><circle cx="110" cy="78" r="17" fill="' + c[0] + '"/></svg>';
   }
 
@@ -395,10 +422,10 @@
     o = o || {}; parar();
     if (cont._pz) cont._pz();
     var lg = o.idioma === "en" ? "en" : "es", T = TX[lg], fest = p.tipo !== "fiesta", relojes = [], fin = [];
-    var esc = ESCENAS.indexOf(p.escena) >= 0 ? p.escena : "regalo", ev = EVENTOS.indexOf(p.evento) >= 0 ? p.evento : "boda";
+    var esc = ESCENAS.indexOf(p.escena) >= 0 ? p.escena : "regalo", ev = EVENTOS.indexOf(p.evento) >= 0 ? p.evento : "boda", bd = estiloBoda(p.estilo);
     var ple = plantilla(esc, p.caja), tx = ple && ple.fig && T.dia[esc] || T[esc];
     var nombre = String(p.nombre || "").trim(), msj = String(p.mensaje || "").trim();
-    var s = el("div", "pz " + (fest ? "fes e-" + esc : "inv v-" + ev) + (o.abierto ? " ya" : ""));
+    var s = el("div", "pz " + (fest ? "fes e-" + esc : "inv v-" + ev + (ev === "boda" ? " b-" + bd : "")) + (o.abierto ? " ya" : ""));
     s.lang = lg; s.setAttribute("data-no-tr", "");
     cont.textContent = ""; cont.appendChild(s);
     var cv = el("canvas"); s.appendChild(cv);
@@ -530,9 +557,9 @@
 
     /* ---- Invitaciones ---- */
     function invitacion() {
-      var tapa = el("div", "tapa-in"), ti = el("div", "in"); ti.innerHTML = sobre(ev); ti.appendChild(el("h2", "", T.inv)); tapa.appendChild(ti); s.appendChild(tapa);
+      var tapa = el("div", "tapa-in"), ti = el("div", "in"); ti.innerHTML = sobre(ev === "boda" ? BODAS[bd].s : SOBRE[ev]); ti.appendChild(el("h2", "", T.inv)); tapa.appendChild(ti); s.appendChild(tapa);
       var hoja = el("div", "hoja"), col = el("div", "col"), n = 0; hoja.appendChild(col); s.appendChild(hoja);
-      col.insertAdjacentHTML("beforeend", DECO[ev]);
+      col.insertAdjacentHTML("beforeend", ev === "boda" ? decoBoda(bd) : DECO[ev]);
       function ap(e, sin) { e.classList.add("ap"); e.style.animationDelay = Math.min(4.6, .5 + n++ * .45) + "s"; col.appendChild(e); return e; }
       ap(el("p", "pre", T[ev])); ap(el("h2", "nom", nombre || T.tuNom));
       var ed = parseInt(p.edad, 10); if (ev === "cumple" && ed > 0) ap(el("p", "edad", ed === 1 ? T.anos[0] : con(T.anos[1], ed)));
@@ -540,6 +567,7 @@
       var a = el("p", "dt"); a.appendChild(el("b", "", f ? f.toLocaleDateString(lg === "en" ? "en-US" : "es", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : T.fecha)); if (f && p.hora) a.appendChild(document.createTextNode(hora(p.hora, lg))); ap(a);
       var c = p.contacto || {}, dir = String(c.direccion || "").trim(), lug = String(p.lugar || "").trim();
       if (lug || dir) { var l = el("p", "dt"); if (lug) l.appendChild(el("b", "", lug)); if (dir) l.appendChild(document.createTextNode(dir)); ap(l); }
+      if (p.vestimenta) { var vt = el("p", "dt"); vt.appendChild(el("b", "", T.ropa)); vt.appendChild(document.createTextNode(p.vestimenta)); ap(vt); }
       if (f) {
         var cu = el("div", "cta"), pinta = function () {
           var ahora = new Date(), m = Math.floor((f - ahora) / 6e4); cu.textContent = "";
@@ -564,6 +592,7 @@
       if (p.album) bts.appendChild(album());
       if (mapa) enlace(T.llegar, mapa);
       if (f && f > new Date()) enlace(T.agenda, cita());
+      if (web(p.hospedaje)) enlace(T.hotel, web(p.hospedaje));
       if (web(p.regalos)) enlace(T.regalos, web(p.regalos));
       if (bts.children.length) ap(bts);
       var pr = (p.programa || []).filter(function (x) { return x && x.texto; });
@@ -653,5 +682,5 @@
     return Array.from(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
   }
 
-  window.Presenta = { LECTORES: LECTORES, huella: huella, fondo: fondo, sube: function () { volumen(.8); }, montar: montar, sonar: sonar, parar: parar, sonando: function () { return audio && !audio.paused ? pista : ""; }, ESCENAS: ESCENAS, EVENTOS: EVENTOS, MUSICAS: MUSICAS, MUS_DE: MUS_DE, PLANTILLAS: PLANTILLAS, mini: mini };
+  window.Presenta = { LECTORES: LECTORES, huella: huella, fondo: fondo, sube: function () { volumen(.8); }, montar: montar, sonar: sonar, parar: parar, sonando: function () { return audio && !audio.paused ? pista : ""; }, ESCENAS: ESCENAS, EVENTOS: EVENTOS, MUSICAS: MUSICAS, MUS_DE: MUS_DE, PLANTILLAS: PLANTILLAS, mini: mini, BODAS: BODAS, estiloBoda: estiloBoda, miniBoda: miniBoda };
 })();

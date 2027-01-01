@@ -262,3 +262,4 @@ body[data-tipo=cobro]{--ac:#1f4e9e;--ac-bg:#e8effa;--ac-tx:#183f82;--bg:#f6f8fb}
 @media (max-width:365px){.top:has(.pest) .marca{font-size:0;gap:0}}
 .pan{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}.pan figure{margin:0}.pan figure>div{border:1px solid var(--ln);border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 14px 40px rgba(30,20,90,.1)}.pan img{display:block;width:100%;height:auto}.pan figcaption{padding:16px 4px 0}.pan figcaption b{display:block;font-size:19px}.pan figcaption span{color:var(--mu)}
 @media (max-width:760px){.pan{grid-template-columns:1fr}}
+@media (max-width:345px){.pest a{font-size:12.5px;padding:10px 1px 11px}}

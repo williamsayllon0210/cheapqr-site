@@ -7,7 +7,7 @@ import fs from "node:fs";
 const RAIZ = new URL("../", import.meta.url), leer = (f) => fs.readFileSync(new URL(f, RAIZ), "utf8").replace(/\r\n/g, "\n");
 const WEB = "https://cheapqr.online/";
 export const GEMELAS = { "index.html": "en.html", "cobrar.html": "payment-qr-code.html", "link.html": "google-review-qr-code.html",
-  "fiestas.html": "invitation-qr-codes.html", "festivos.html": "holiday-qr-codes.html", "qr-con-audio.html": "audio-qr-code.html",
+  "qr-para-bodas.html": "wedding-qr-code.html", "fiestas.html": "invitation-qr-codes.html", "festivos.html": "holiday-qr-codes.html", "qr-con-audio.html": "audio-qr-code.html",
   "qr-tarjeta-de-presentacion.html": "business-card-qr-code.html", "qr-para-menu.html": "menu-qr-code.html", "qr-para-troca.html": "truck-qr-code.html", "tutoriales.html": "qr-code-tutorials.html" };
 /* Estas siguen en una sola dirección y cambian de idioma solas. */
 const SUELTAS = ["planes.html", "terminos.html", "privacidad.html"];
@@ -132,6 +132,47 @@ const TEXTOS = {
   "La fecha queda en su Google Calendar": "The date goes into their Google Calendar",
   "Mensaje con tu voz": "A message in your voice",
   "Lo grabas y suena al abrir la invitación": "Record it and it plays when the invitation opens",
+  /* Bodas */
+  "Código QR para bodas: invitación, confirmación y fotos — CheapQR": "Wedding QR Code: Invitation, RSVP and Guest Photos — CheapQR",
+  "Crea el código QR de tu boda con 8 diseños: invitación con música, confirmación de asistencia, mapa, programa y un álbum donde tus invitados suben sus fotos.": "Create your wedding QR code with 8 designs: an invitation with music, RSVP, map, schedule and a private album where guests add their photos.",
+  "Un código QR para tu boda": "A QR code for your wedding",
+  "Tus invitados escanean, confirman si van y suben sus fotos a un álbum que solo ves tú. Elige entre 8 diseños y mira cómo se abre.": "Guests scan, RSVP and add their photos to an album only you can see. Choose from 8 designs and see how it opens.",
+  "Las fotos de tus invitados": "Your guests' photos",
+  "Ábrelas desde «Mis QR», con el botón «Ver fotos».": "Open them from \"My QR codes\", with the \"View photos\" button.",
+  "La invitación con el botón para que un invitado suba sus fotos": "The invitation with the button for a guest to add photos",
+  "Las suben desde la invitación": "They add them from the invitation",
+  "Sin instalar nada ni crear una cuenta. Eligen hasta 20 fotos a la vez.": "Nothing to install and no account to create. They choose up to 20 photos at a time.",
+  "El álbum de los novios con las fotos de los invitados": "The couple's album with the guests' photos",
+  "Solo tú ves el álbum": "Only you see the album",
+  "Ábrelas en grande, elimina las que no quieras y descarga las demás. Caben 300.": "Open them full size, delete the ones you don't want and download the rest. Up to 300.",
+  "Todo lo que puede llevar": "Everything it can include",
+  "Confirmación de asistencia": "RSVP",
+  "Ves quién va y cuántas personas son": "See who's coming and how many people",
+  "Cuenta regresiva y calendario": "Countdown and calendar",
+  "Mapa y hotel": "Map and hotel",
+  "Cómo llegar y dónde hospedarse": "How to get there and where to stay",
+  "Ceremonia, cena, baile y sus horas": "Ceremony, dinner, dancing and their times",
+  "Código de vestimenta": "Dress code",
+  "Para que nadie tenga que preguntarte": "So no one has to ask you",
+  "Música": "Music",
+  "Marcha nupcial, Canon y otras piezas clásicas": "Bridal Chorus, Canon and other classical pieces",
+  "Dónde poner el QR de tu boda": "Where to put your wedding QR code",
+  "En la invitación": "On the invitation",
+  "Impresa o por WhatsApp": "Printed or by text",
+  "En la entrada": "At the entrance",
+  "Para consultar el programa al llegar": "To check the schedule on arrival",
+  "En cada mesa": "On each table",
+  "Para que suban las fotos ahí mismo": "So they add their photos right there",
+  "En el recuerdo": "On the favors",
+  "Para quien se acuerde de las fotos al llegar a casa": "For anyone who remembers the photos once they get home",
+  "¿Cuánto cuesta el QR de mi boda?": "How much does my wedding QR code cost?",
+  "¿Quién puede ver las fotos?": "Who can see the photos?",
+  "Solo tú, desde tu cuenta. Los invitados no ven las fotos de los demás.": "Only you, from your account. Guests don't see each other's photos.",
+  "¿Cuánto tiempo se guardan las fotos?": "How long are the photos kept?",
+  "Mientras conserves tu QR. Descárgalas antes de cancelar: los QR de fiestas que dejan de pagarse se borran con sus fotos a los 3 meses del último pago.": "As long as you keep your QR code. Download them before you cancel: party QR codes that are no longer paid for are deleted with their photos 3 months after the last payment.",
+  "¿Puedo cambiar el diseño después?": "Can I change the design later?",
+  "Sí. Cambias el diseño, la hora o el lugar en tu cuenta y el QR impreso sigue siendo el mismo.": "Yes. Change the design, time or place in your account and the printed QR code stays the same.",
+  "Bodas": "Weddings",
   /* QR de Menú con pedidos */
   "Tu panel de órdenes": "Your orders panel",
   "Ábrelo en una tableta o en tu celular: entra en «Mis QR» y toca «Abrir órdenes».": "Open it on a tablet or your phone: go to \"My QR codes\" and tap \"Open orders\".",
@@ -307,7 +348,7 @@ function mapa() {
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${pares.concat(SUELTAS.map((f) => fila(f, ""))).join("\n")}\n</urlset>\n`;
 }
-const salida = Object.fromEntries(Object.entries(GEMELAS).map(([es, en]) => [en, inglesa(es).replace(/(img\/menu\/[a-z]+)-es\.webp/g, "$1-en.webp")]));
+const salida = Object.fromEntries(Object.entries(GEMELAS).map(([es, en]) => [en, inglesa(es).replace(/(img\/(?:menu|bodas)\/[a-z]+)-es\.webp/g, "$1-en.webp")]));
 if (faltan.length) { console.error("Faltan traducciones:\n" + [...new Set(faltan)].join("\n")); process.exit(1); }
 if (process.argv.includes("--revisar")) {
   const viejas = Object.keys(salida).filter((f) => !fs.existsSync(new URL(f, RAIZ)) || leer(f) !== salida[f]);

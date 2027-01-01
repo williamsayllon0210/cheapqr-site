@@ -178,8 +178,13 @@
       leerCarta();
     } else {
       if (P.EVENTOS.indexOf(p.evento) < 0) p.evento = "boda";
-      var gd;
-      opciones(grupo("Tipo de fiesta"), P.EVENTOS, p.evento, function (v) { p.evento = v; ocasion(v); if (o.ocasion) o.ocasion(v); datos(); cambio(); });
+      var gd, gb, db = el("div", "cajas"), disenos = function () {
+        gb.classList.toggle("hidden", p.evento !== "boda"); if (p.evento !== "boda") { p.estilo = ""; return; } p.estilo = P.estiloBoda(p.estilo); db.textContent = "";
+        Object.keys(P.BODAS).forEach(function (k) { var b = el("button"); b.type = "button"; b.dataset.v = k; b.setAttribute("aria-pressed", k === p.estilo); b.innerHTML = P.miniBoda(k); b.firstChild.style.background = P.BODAS[k].f; b.appendChild(el("span", "", P.BODAS[k].n)); db.appendChild(b); });
+      };
+      db.addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (!b) return; db.querySelectorAll("[data-v]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); p.estilo = b.dataset.v; cambio(); });
+      opciones(grupo("Tipo de fiesta"), P.EVENTOS, p.evento, function (v) { p.evento = v; disenos(); ocasion(v); if (o.ocasion) o.ocasion(v); datos(); cambio(); });
+      gb = grupo("Diseño de tu boda"); gb.appendChild(db); disenos();
       gm = grupo("Música"); musica(p.evento);
       gd = grupo("Datos de la fiesta");
       var datos = function () {
@@ -191,6 +196,8 @@
         campo(gd, "contacto.direccion", "Dirección", { max: 200, ph: "123 Main St, Ciudad, CA", ayuda: "El botón «Cómo llegar» abre esta dirección en Google Maps." });
         if (o.editor) {
           campo(gd, "contacto.mapa", "Enlace de Google Maps", { nota: "(opcional)", ph: "https://maps.app.goo.gl/…" });
+          campo(gd, "vestimenta", "Código de vestimenta", { nota: "(opcional)", max: 100, ph: "Ej.: Formal, sin blanco" });
+          campo(gd, "hospedaje", "Enlace del hotel", { nota: "(opcional)", ph: "https://…" });
           campo(gd, "mensaje", "Mensaje para tus invitados", { nota: "(opcional)", area: true, max: 1500, ph: "Ej.: Nos encantará celebrar este día contigo." });
         }
       };

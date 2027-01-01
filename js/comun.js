@@ -125,7 +125,7 @@
     var e = parseInt(p.edad, 10);
     out.evento = clave(p.evento) || "boda"; out.edad = e > 0 && e <= 120 ? String(e) : "";
     out.dia = /^\d{4}-\d\d-\d\d$/.test(p.dia || "") ? p.dia : ""; out.hora = hora(p.hora);
-    out.lugar = texto(p.lugar, 100); out.regalos = urlSegura(p.regalos); out.confirmar = p.confirmar === true; out.album = p.album === true;
+    out.lugar = texto(p.lugar, 100); out.regalos = urlSegura(p.regalos); out.confirmar = p.confirmar === true; out.album = p.album === true; out.estilo = out.evento === "boda" ? clave(p.estilo) : ""; out.vestimenta = texto(p.vestimenta, 100); out.hospedaje = urlSegura(p.hospedaje);
     out.programa = (Array.isArray(p.programa) ? p.programa : []).slice(0, 12).map(function (x) { return { hora: hora(x && x.hora), texto: texto(x && x.texto, 120) }; })
       .filter(function (x) { return x.texto; });
   }
