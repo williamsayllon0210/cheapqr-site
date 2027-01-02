@@ -55,7 +55,7 @@
     } else if (c.estado === "vencida") {
       h += '<div class="fila"><h2><span>Tu plan:</span> <strong>' + V.NOMBRE_PLAN[c.plan] + '</strong></h2><span class="tag tag-warn">Vencido</span></div><div class="dato">Tu plan venció el ' + V.fecha(c.vigente_hasta) + ". Renueva para que tus QR vuelvan a funcionar.</div>";
     } else {
-      h += '<div class="fila"><h2>Aún no tienes plan</h2></div><div class="dato">' + (soloFestivos ? "Los QR de Festivos y Fiestas no tienen prueba gratis: se pagan el día que los enciendes." : "Empieza con la prueba gratis de 3 días: abre tu QR y pulsa «Probar gratis 3 días».") + "</div>";
+      h += '<div class="fila"><h2>Aún no tienes plan</h2></div><div class="dato">' + (soloFestivos ? "Estos QR no tienen prueba gratis: se pagan el día que los enciendes." : "Empieza con la prueba gratis de 3 días: abre tu QR y pulsa «Probar gratis 3 días».") + "</div>";
     }
     if (c.capacidad > 0) {
       h += '<div><div class="fila dato" style="margin-bottom:6px"><span>QR encendidos</span><span><b>' + c.usados + "</b> <span>de</span> <b>" + c.capacidad + "</b></span></div>" +

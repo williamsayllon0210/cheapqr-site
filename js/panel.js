@@ -37,21 +37,21 @@
   }
 
   function tarjeta(q) {
-    var p = q.pagina, encendido = q.estado === "activo", vivo = encendido && V.pagado(q, cuenta), borra = p.tipo && !V.pagado(q, cuenta) ? V.fechaBorrado(q) : "";
+    var p = q.pagina, encendido = q.estado === "activo", vivo = encendido && V.pagado(q, cuenta), propio = V.propio(p), borra = (p.tipo || propio) && !V.pagado(q, cuenta) ? V.fechaBorrado(q) : "";
     var plus = cuenta && cuenta.estado === "activa" && cuenta.plan === "plus";
     var nombre = p.nombre || "QR sin nombre";
     // Con plan: apagar uno deja su lugar libre para encender otro, sin tocar el pago.
-    var conPlan = !!cuenta && cuenta.estado === "activa" && V.pagado(q, cuenta), cabe = conPlan && !vivo && cuenta.usados < cuenta.capacidad,
+    var conPlan = !propio && !!cuenta && cuenta.estado === "activa" && V.pagado(q, cuenta), cabe = propio ? !vivo && V.pagado(q, cuenta) : conPlan && !vivo && cuenta.usados < cuenta.capacidad,
       // En los 3 días gratis solo funcionan los que activó; Festivos y Fiestas, desde el primer cobro.
       luego = conPlan && !vivo && V.enPrueba(cuenta) && (!cabe || V.sinPrueba(p));
     return '<article class="item card" data-id="' + esc(q.id) + '">' +
       '<div class="arr"><div class="qr' + (vivo ? "" : " borr") + '" data-qr="' + esc(q.id) + '"></div><div style="min-width:0">' +
-      (p.tipo ? '<p class="clase">' + (p.tipo === "cobro" ? "Cobrar" : p.tipo === "fiesta" ? "Fiesta" : "Festivo") + "</p>" : p.clase === "link" ? '<p class="clase">Reseñas</p>' : p.clase === "menu" ? '<p class="clase">Menú</p>' : "") + '<h3 data-no-tr>' + esc(nombre) + "</h3>" +
+      (p.tipo ? '<p class="clase">' + (p.tipo === "cobro" ? "Cobrar" : propio === "boda" ? "Boda" : p.tipo === "fiesta" ? "Fiesta" : "Festivo") + "</p>" : p.clase === "link" ? '<p class="clase">Reseñas</p>' : p.clase === "menu" ? '<p class="clase">Menú</p>' : "") + '<h3 data-no-tr>' + esc(nombre) + "</h3>" +
       (vivo ? '<span class="tag tag-ok">● Activo</span>' : encendido || borra ? '<span class="tag tag-warn">Pausado</span>' : '<span class="tag tag-warn">Apagado</span>') +
       '<div class="url">' + esc(q.url.replace(/^https?:\/\//, "")) + "</div></div></div>" +
       (vivo || q.escaneos.total ? '<div class="stats"><div><b>' + q.escaneos.total + '</b><span>escaneos</span></div><div><b>' + q.escaneos.ultimos7 + '</b><span>últimos 7 días</span></div><div><b>' + q.escaneos.hoy + "</b><span>hoy</span></div></div>" +
         (plus ? grafico(q.escaneos.serie) : "")
-              : '<p style="margin:0;color:var(--mu);font-size:14px">' + (cuenta && cuenta.estado === "nueva" && V.sinPrueba(p) ? "Ábrelo en el editor para encenderlo." : cuenta && cuenta.estado === "nueva" ? "Ábrelo en el editor para probarlo gratis 3 días." :
+              : '<p style="margin:0;color:var(--mu);font-size:14px">' + (propio ? (cabe ? "Este QR está pagado. Enciéndelo cuando quieras." : propio === "boda" ? "Un solo pago de $39. Ábrelo en el editor para encenderlo." : "$19 al mes. Ábrelo en el editor para encenderlo.") : cuenta && cuenta.estado === "nueva" && V.sinPrueba(p) ? "Ábrelo en el editor para encenderlo." : cuenta && cuenta.estado === "nueva" ? "Ábrelo en el editor para probarlo gratis 3 días." :
                   luego ? "Podrás encenderlo después de tu primer cobro." : cabe ? "Tienes lugar en tu plan para encender este QR." : conPlan && cuenta.extras_libres > 0 ? "Tienes un lugar extra ya pagado. Pulsa «Continuar» para encender este QR: hoy pagas $0." : conPlan ? "Ya usas todos los QR de tu plan. Añade un QR extra o apaga otro para encender este." : "Elige un plan para encenderlo.") + "</p>") +
       (borra ? '<p style="margin:0;font-size:14px"><b>Si no vuelves a pagar, sus datos se borrarán el ' + borra + "</b></p>" : "") +
       '<div class="bt">' +
@@ -63,7 +63,7 @@
       (p.tipo === "cobro" ? '<a class="btn btn-s btn-sm" href="cobros.html?id=' + encodeURIComponent(q.id) + '">Ver pagos</a>' : "") +
       (vivo ? '<button class="btn btn-s btn-sm" type="button" data-apagar="' + esc(q.id) + '">Apagar QR</button>' :
         (cabe || luego) && p.nombre ? '<button class="btn btn-s btn-sm" type="button" data-encender="' + esc(q.id) + '">Encender QR</button>' : "") +
-      '<button class="btn btn-g btn-sm" type="button" data-borrar="' + esc(q.id) + '" data-nombre="' + esc(nombre) + '" data-activo="' + (vivo ? 1 : 0) + '" data-cobra="' + (q.pago && q.pago.sub ? 1 : 0) + '">Eliminar</button></div>' +
+      '<button class="btn btn-g btn-sm" type="button" data-borrar="' + esc(q.id) + '" data-nombre="' + esc(nombre) + '" data-activo="' + (vivo ? 1 : 0) + '" data-propio="' + propio + '" data-cobra="' + (q.pago && q.pago.sub ? 1 : 0) + '">Eliminar</button></div>' +
       "</article>";
   }
 
@@ -105,7 +105,8 @@
     btn.disabled = true;
     var t = btn.dataset.nuevo, id = (window.CheapQR && window.CheapQR.lang) || "en";
     (t === "festivo" ? V.crearEspecial({ tipo: t, idioma: id, escena: "regalo", musica: "jingle" }) :
-      t === "fiesta" ? V.crearEspecial({ tipo: t, idioma: id, evento: "boda", musica: "novia", confirmar: true, album: true }) :
+      t === "boda" ? V.crearEspecial({ tipo: "fiesta", idioma: id, evento: "boda", musica: "novia", confirmar: true, album: true }) :
+      t === "fiesta" ? V.crearEspecial({ tipo: t, idioma: id, evento: "cumple", musica: "cumple", confirmar: true }) :
       t === "cobro" ? V.crearEspecial({ tipo: t, idioma: id, moneda: "USD", modo: "libre", propina: true, color: "#1f4e9e" }) :
       t === "menu" ? V.crearEspecial({ clase: t, idioma: id, color: "#b4232f" }) :
       t === "link" ? V.crearEspecial({ clase: t, idioma: id }) :
@@ -115,8 +116,8 @@
 
   /** Qué pasa con su cobro si elimina este QR. La misma regla está en supabase/functions/pagos (quitar_qr). */
   function alEliminar(id) {
-    var c = cuenta, q = lista.filter(function (x) { return x.id === id; })[0], quedan = lista.length - 1;
-    if (!q || !c || c.estado !== "activa" || !c.tarjeta || (q.pago && q.pago.sub)) return { efecto: "", html: "" };
+    var c = cuenta, q = lista.filter(function (x) { return x.id === id; })[0], quedan = lista.filter(function (x) { return !V.propio(x.pagina); }).length - 1;
+    if (!q || V.propio(q.pagina) || !c || c.estado !== "activa" || !c.tarjeta || (q.pago && q.pago.sub)) return { efecto: "", html: "" };
     var efecto = c.extras > 0 && (q.estado === "activo" || quedan < c.capacidad) ? "extra" : "nada";
     if (c.se_cancela) return { efecto: efecto, html: "<span>Tu plan ya está cancelado: no se te cobrará nada más.</span>" };
     var dia = "<b>" + V.fecha(c.vigente_hasta) + "</b>", total = c.total_periodo, queda = total - V.PLANES[c.plan].extra[c.periodo];
@@ -155,7 +156,7 @@
       if (a) {
         V.cerrar("m-ultimo");
         var on = !!a.dataset.encender, este = lista.filter(function (x) { return x.id === (a.dataset.encender || a.dataset.apagar); })[0];
-        if (V.enPrueba(cuenta) && (!on || cuenta.usados >= cuenta.capacidad || V.sinPrueba(este.pagina))) return V.avisoPrueba(cuenta);
+        if (!V.propio(este.pagina) && V.enPrueba(cuenta) && (!on || cuenta.usados >= cuenta.capacidad || V.sinPrueba(este.pagina))) return V.avisoPrueba(cuenta);
         a.disabled = true;
         return V.api(on ? "activar" : "desactivar", { id: a.dataset.encender || a.dataset.apagar }).then(function (c) {
           cuenta = c;
@@ -166,13 +167,13 @@
       var b = e.target.closest("[data-borrar]");
       if (!b) return;
       // El último QR encendido de un plan no se elimina: se apaga para usar otro, o se cancela el plan.
-      if (b.dataset.activo === "1" && b.dataset.cobra !== "1" && cuenta.estado === "activa" && cuenta.tarjeta && !cuenta.se_cancela && cuenta.usados <= 1) {
+      if (!b.dataset.propio && b.dataset.activo === "1" && b.dataset.cobra !== "1" && cuenta.estado === "activa" && cuenta.tarjeta && !cuenta.se_cancela && cuenta.usados <= 1) {
         document.getElementById("mu-nombre").textContent = b.dataset.nombre;
         document.getElementById("mu-apagar").dataset.apagar = b.dataset.borrar;
         return V.abrir("m-ultimo");
       }
       // Borrar uno encendido para usar otro es lo mismo que cambiarlo: también espera al primer cobro.
-      if (b.dataset.activo === "1" && V.enPrueba(cuenta) && !cuenta.se_cancela) return V.avisoPrueba(cuenta);
+      if (!b.dataset.propio && b.dataset.activo === "1" && V.enPrueba(cuenta) && !cuenta.se_cancela) return V.avisoPrueba(cuenta);
       aBorrar = b.dataset.borrar;
       document.getElementById("mb-txt").textContent = b.dataset.cobra === "1"
         ? "Se cancelará el pago mensual de «" + b.dataset.nombre + "» y se borrará todo. El QR impreso dejará de funcionar y no se puede deshacer."

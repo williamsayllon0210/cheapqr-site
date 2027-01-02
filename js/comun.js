@@ -158,6 +158,7 @@
       [/invalid.*email|Unable to validate email/i, "Escribe un correo válido."],
       [/maximo/, "Has llegado al máximo de 50 QR por cuenta."],
       [/ya_activo/, "Este QR ya está activo. No hace falta pagar otra vez."],
+      [/pago_propio/, "Este QR se paga aparte: los planes no lo incluyen."],
       [/falta_pago/, "Primero paga este QR para encenderlo."],
       [/tipo_fijo/, "Este QR no se puede cambiar de tipo. Crea uno nuevo."],
       [/pago_vivo/, "No pudimos cancelar el pago de este QR. Inténtalo de nuevo en un momento."],
@@ -218,17 +219,22 @@
   V.FOTOS_ESPECIAL = 5;   // Igual que en supabase/10-fotos-especial.sql
   /** Con un plan al día, Cobrar, Festivos y Fiestas usan un lugar del plan como cualquier otro QR. */
   /** Festivos y Fiestas no tienen prueba gratis: se pagan el mismo día que se encienden. */
-  V.sinPrueba = function (p) { return p.tipo === "festivo" || p.tipo === "fiesta"; };
-  V.enPlan = function (q, cuenta) { return !!q.pagina.tipo && !!cuenta && !!cuenta.cobro_incluido && !(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date()); };
+  V.sinPrueba = function (p) { return p.tipo === "festivo" || p.tipo === "fiesta" || !!V.propio(p); };
+  /** Menú y Bodas se pagan aparte y ningún plan los enciende. La misma regla está en supabase/27-precio-propio.sql y en _shared/comun.ts. */
+  V.propio = function (p) { return !p.tipo && p.clase === "menu" ? "menu" : p.tipo === "fiesta" && (p.evento || "boda") === "boda" ? "boda" : ""; };
+  V.PRECIO_PROPIO = { menu: 19, boda: 39 };
+  V.maxFotos = function (p, cuenta) { return V.propio(p) === "menu" ? 30 : p.tipo ? V.FOTOS_ESPECIAL : (cuenta && cuenta.fotos) || 12; };
+  V.enPlan = function (q, cuenta) { return !!q.pagina.tipo && !V.propio(q.pagina) && !!cuenta && !!cuenta.cobro_incluido && !(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date()); };
   V.pagado = function (q, cuenta) {
     if (V.enPlan(q, cuenta)) return true;
-    if (q.pagina.tipo) return !!(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date());
+    if (q.pagina.tipo || V.propio(q.pagina)) return !!(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date());
     return !!cuenta && cuenta.capacidad > 0;
   };
   /** Los datos de un QR de Festivos o Fiestas se borran a los 3 meses del último pago. */
   V.fechaBorrado = function (q) {
     if (!q.pago || !q.pago.ultimo) return "";
-    var u = new Date(q.pago.ultimo), dia = u.getDate(), d = new Date(u);
+    // Una boda se paga una vez y dura un año: sus 3 meses cuentan desde que termina.
+    var u = new Date(V.propio(q.pagina) === "boda" && q.pago.hasta ? q.pago.hasta : q.pago.ultimo), dia = u.getDate(), d = new Date(u);
     d.setMonth(d.getMonth() + 3); if (d.getDate() !== dia) d.setDate(0);
     return V.fecha(d.toISOString());
   };
@@ -353,7 +359,7 @@
       if (d.archivo.size > 5 * 1024 * 1024) falla("Payload too large");
       return usuario().then(function (x) { u = x; return Promise.all([cargarQR(d.id), sb.rpc("mi_cuenta").then(ok)]); }).then(function (x) {
         q = x[0];
-        if (d.tipo === "galeria" && q.pagina.galeria.length >= (q.pagina.tipo ? V.FOTOS_ESPECIAL : x[1].fotos)) falla("galeria_max");
+        if (d.tipo === "galeria" && q.pagina.galeria.length >= V.maxFotos(q.pagina, x[1])) falla("galeria_max");
         ruta = u.id + "/" + d.id + "/" + nombreArchivo(ext);
         return sb.storage.from("fotos").upload(ruta, d.archivo, { contentType: d.archivo.type, cacheControl: "31536000", upsert: false }).then(ok);
       }).then(function () {
@@ -394,6 +400,7 @@
     desactivar: function (d) { return usuario().then(function () { return sb.rpc("desactivar_qr", { p_id: d.id }).then(ok); }); },
     /* Cobros con Stripe: los hace el servidor de cobros, nunca la página. */
     probar: function (d) { return cobro("probar", { qr: d.id || "", plan: d.plan, periodo: d.periodo }); },
+    pagar_propio: function (d) { return cobro("pagar_propio", { qr: d.id }); },
     pagar: function (d) { return cobro("pagar", { qr: d.id || "", plan: d.plan, periodo: d.periodo }); },
     cambiar: function (d) { return cobro("cambiar", d); },
     extra_mas: function () { return cobro("extra", { cambio: 1 }); },
@@ -492,7 +499,8 @@
     var x = String(c || "").split(":");
     if (x[0] === "plan") return (en || x[1] === "plus" ? "" : "Plan ") + V.NOMBRE_PLAN[x[1]] + (en && x[1] !== "plus" ? " plan" : "") + " · " + per[x[2]] +
       (+x[3] ? " · +" + x[3] + (en ? " extra QR" : " QR extra") : "") + (+x[4] ? (en ? " · credit " : " · descuento ") + V.usd(+x[4]) : "");
-    if (x[0] === "especial") return (x[1] === "cobro" ? (en ? "Payment QR code" : "QR para cobrar") : x[1] === "fiesta" ? (en ? "Party QR code" : "QR de Fiesta") : (en ? "Holiday QR code" : "QR de Festivo")) + " · " + per.mes;
+    if (x[1] === "boda" && x[0] === "especial") return en ? "Wedding QR code · One-time payment" : "QR de Boda · Pago único";
+    if (x[0] === "especial") return (x[1] === "menu" ? (en ? "Menu QR code" : "QR de Menú") : x[1] === "cobro" ? (en ? "Payment QR code" : "QR para cobrar") : x[1] === "fiesta" ? (en ? "Party QR code" : "QR de Fiesta") : (en ? "Holiday QR code" : "QR de Festivo")) + " · " + per.mes;
     if (x[0] === "extra") return en ? "Extra QR (rest of the period)" : "QR extra (lo que queda del periodo)";
     if (x[0] === "cambio") return en ? "Plan change or extra QR (prorated)" : "Cambio de plan o QR extra (proporcional)";
     return c || "QR";

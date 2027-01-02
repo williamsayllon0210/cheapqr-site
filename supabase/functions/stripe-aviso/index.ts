@@ -1,7 +1,7 @@
 // CheapQR — recibe los avisos de Stripe (pago hecho, renovación, cambio, cancelación)
 // y actualiza la cuenta del cliente. Solo acepta avisos firmados por Stripe.
 import type Stripe from "npm:stripe@17.7.0";
-import { admin, cripto, leerClave, sincronizar, stripe } from "../_shared/comun.ts";
+import { admin, aplicarBoda, cripto, leerClave, sincronizar, stripe } from "../_shared/comun.ts";
 
 const SECRETO = Deno.env.get("STRIPE_WEBHOOK_SECRET") ?? "";
 
@@ -32,6 +32,7 @@ Deno.serve(async (req) => {
     switch (ev.type) {
       case "checkout.session.completed": {
         const s = ev.data.object as Stripe.Checkout.Session;
+        if (await aplicarBoda(s)) break; // boda: un solo pago
         if (s.mode !== "subscription" || !s.subscription) break;
         const dueno = s.client_reference_id ?? await duenoDeCliente(s.customer as string);
         const sub = await traerSub(typeof s.subscription === "string" ? s.subscription : s.subscription.id);

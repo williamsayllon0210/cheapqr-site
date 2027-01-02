@@ -1,7 +1,7 @@
 // CheapQR — servidor de cobros: lo llama la página cuando el cliente elige plan,
 // cambia de plan, añade o quita un QR extra, o quiere ver sus facturas / cancelar.
 import type Stripe from "npm:stripe@17.7.0";
-import { admin, CORS, json, precio, sincronizar, SITIO, stripe, type Periodo, type Plan } from "../_shared/comun.ts";
+import { admin, aplicarBoda, CORS, json, precio, precioPropio, propio, sincronizar, SITIO, stripe, type Periodo, type Plan } from "../_shared/comun.ts";
 
 const PLANES = ["normal", "plus"], PERIODOS = ["mes", "trimestre", "anual"], DIAS_PRUEBA = 3;
 
@@ -82,6 +82,7 @@ Deno.serve(async (req) => {
       if (!d.qr) return { id: "", festivo: r.data.length > 0 && r.data.every(esFestivo) };
       const q = r.data.find((x) => x.id === d.qr);
       if (!q) return no("no_encontrado");
+      if (propio(q.pagina)) return no("pago_propio");
       if (!String(q.pagina?.nombre ?? "").trim()) return no("sin_nombre");
       if (q.pagina?.tipo === "cobro") {
         // Nadie paga ni empieza su prueba antes de poder cobrar con su QR.
@@ -98,15 +99,57 @@ Deno.serve(async (req) => {
       // Ya no se paga ningún QR aparte: comprar un QR es tener un plan. Queda por si alguien tiene abierta una página antigua.
       case "pagar_especial": return json({ error: "sin_plan" }, 409);
 
+      // Menú ($19 al mes) y Bodas ($39 una vez): cada QR con su propio pago, aparte de los planes.
+      case "pagar_propio": {
+        const r = await admin.from("qrs").select("id,pagina,esp_sub,esp_hasta").eq("id", String(d.qr ?? "")).eq("dueno", user.id).maybeSingle();
+        if (r.error) throw new Error(r.error.message);
+        const q = r.data, k = propio(q?.pagina);
+        if (!q || !k) return json({ error: "no_encontrado" }, 404);
+        if (!String(q.pagina?.nombre ?? "").trim()) return json({ error: "sin_nombre" }, 409);
+        if (q.esp_hasta && new Date(q.esp_hasta) > new Date()) return json({ error: "ya_activo" }, 409);
+        const cu = await cliente();
+        if (q.esp_sub) {
+          // La renovación no pasó: se paga esa misma factura, sin abrir otra suscripción.
+          const v = await stripe.subscriptions.retrieve(q.esp_sub, { expand: ["latest_invoice"] }).catch(() => null);
+          const f = v?.latest_invoice as Stripe.Invoice | null;
+          if (v?.status === "past_due" && f?.status === "open" && f.hosted_invoice_url) return json({ url: f.hosted_invoice_url });
+        }
+        // Lo que dejó abierto en otra ventana se cierra, y lo que ya pagó no se cobra dos veces.
+        const a = await stripe.checkout.sessions.list({ customer: cu, limit: 100 });
+        for (const x of a.data) {
+          if (x.metadata?.qr !== q.id) continue;
+          if (x.status === "open") await stripe.checkout.sessions.expire(x.id).catch(() => {});
+          else if (await aplicarBoda(x)) {
+            const h = await admin.from("qrs").select("esp_hasta").eq("id", q.id).single();
+            if (h.data?.esp_hasta && new Date(h.data.esp_hasta) > new Date()) return json({ error: "ya_activo" }, 409);
+          }
+        }
+        const subs = await stripe.subscriptions.list({ customer: cu, status: "active", limit: 100 });
+        const suya = subs.data.find((x) => x.metadata?.qr === q.id);
+        if (suya) { await sincronizar(suya, user.id); return json({ error: "ya_activo" }, 409); }
+        const metadata = { dueno: user.id, qr: q.id, tipo: k };
+        const s = await stripe.checkout.sessions.create({
+          customer: cu, client_reference_id: user.id, metadata, payment_method_types: ["card"],
+          line_items: [{ price: await precioPropio(k), quantity: 1 }],
+          ...(k === "menu" ? { mode: "subscription" as const, subscription_data: { metadata } }
+            : { mode: "payment" as const, payment_intent_data: { metadata, receipt_email: user.email } }),
+          expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
+          locale: d.idioma === "es" ? "es" : "en",
+          success_url: alEditor(q.id, "&pago=ok"), cancel_url: alEditor(q.id, "&pago=cancelado"),
+        });
+        return json({ url: s.url });
+      }
+
       // Antes de borrar un QR del plan: si tenía un QR extra, se deja de cobrar. Nunca cancela el plan: para eso está «cancelar_plan».
       // La misma regla está en js/panel.js, que se la explica al cliente antes de confirmar.
       case "quitar_qr": {
-        const r = await admin.from("qrs").select("id,estado").eq("dueno", user.id);
+        const r = await admin.from("qrs").select("id,estado,pagina").eq("dueno", user.id);
         if (r.error) throw new Error(r.error.message);
         const q = r.data.find((x) => x.id === d.qr);
         if (!q) return json({ error: "no_encontrado" }, 404);
+        if (propio(q.pagina)) return json({ ok: true, efecto: "nada" }); // Menú y Bodas no ocupan lugar del plan
         const s = await suscripcion();
-        const quedan = r.data.length - 1, activo = q.estado === "activo";
+        const quedan = r.data.filter((x) => !propio(x.pagina)).length - 1, activo = q.estado === "activo";
         const base = s?.items.data.find((it) => /^cheapqr_(normal|plus)_/.test(it.price.lookup_key ?? ""));
         const ex = s?.items.data.find((it) => /^cheapqr_extra_/.test(it.price.lookup_key ?? ""));
         const extras = ex?.quantity ?? 0, lugares = (/^cheapqr_plus_/.test(base?.price.lookup_key ?? "") ? 3 : 1) + extras;
@@ -306,6 +349,8 @@ Deno.serve(async (req) => {
         const viva = subs.data.find((s) => !s.metadata?.qr && ["active", "trialing", "past_due"].includes(s.status));
         if (viva) await sincronizar(viva, user.id);
         for (const s of subs.data) if (s.metadata?.qr) await sincronizar(s, user.id);
+        const hechas = await stripe.checkout.sessions.list({ customer: cu, status: "complete", limit: 100 });
+        for (const s of hechas.data) await aplicarBoda(s);
         return json({ ok: true });
       }
     }

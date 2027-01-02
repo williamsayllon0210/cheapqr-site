@@ -64,6 +64,36 @@ export async function precio(tipo: "base" | "extra", plan: Plan, periodo: Period
   return p.id;
 }
 
+/** Menú y Bodas se pagan aparte: ningún plan los enciende. La misma regla está en supabase/27-precio-propio.sql. */
+// deno-lint-ignore no-explicit-any
+export function propio(p: any): "menu" | "boda" | "" {
+  if (!p?.tipo && p?.clase === "menu") return "menu";
+  return p?.tipo === "fiesta" && (p.evento || "boda") === "boda" ? "boda" : "";
+}
+/** $19 al mes el Menú; $39 una sola vez la Boda. El precio de Stripe se crea la primera vez. */
+export async function precioPropio(k: "menu" | "boda"): Promise<string> {
+  const menu = k === "menu", llave = menu ? "cheapqr_menu_mes" : "cheapqr_boda_unico", nombre = menu ? "CheapQR Menu" : "CheapQR Wedding";
+  const hay = await stripe.prices.list({ lookup_keys: [llave], active: true, limit: 1 });
+  if (hay.data[0]) return hay.data[0].id;
+  const p = await stripe.prices.create({
+    currency: "usd", unit_amount: menu ? 1900 : 3900, lookup_key: llave, nickname: nombre, product_data: { name: nombre }, tax_behavior: "exclusive",
+    ...(menu ? { recurring: { interval: "month" as const, interval_count: 1 } } : {}),
+  });
+  return p.id;
+}
+/** Enciende la boda de un pago ya hecho. Se puede llamar más de una vez con el mismo pago. */
+export async function aplicarBoda(s: Stripe.Checkout.Session): Promise<boolean> {
+  const m = s.metadata ?? {};
+  if (s.mode !== "payment" || s.payment_status !== "paid" || m.tipo !== "boda" || !m.qr || !m.dueno) return false;
+  const r = await admin.rpc("aplicar_boda", {
+    p_qr: m.qr, p_dueno: m.dueno, p_ref: s.id, p_monto: (s.amount_total ?? 0) / 100, p_moneda: (s.currency ?? "usd").toUpperCase(),
+    p_modo: s.livemode ? "real" : "prueba", p_pago: new Date(s.created * 1000).toISOString(),
+  });
+  if (r.error) throw new Error(r.error.message);
+  if (r.data === "sin_qr") console.error("boda pagada sin QR", s.id);
+  return true;
+}
+
 export const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",

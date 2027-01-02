@@ -164,7 +164,7 @@
     $("menu").appendChild(d); return d;
   }
 
-  function maxFotos() { return qr.pagina.tipo ? V.FOTOS_ESPECIAL : (cuenta && cuenta.fotos) || 12; }
+  function maxFotos() { return V.maxFotos(qr.pagina, cuenta); }
   /** ¿Funciona este QR al escanearlo ahora mismo? */
   function vivo() { return qr.estado === "activo" && V.pagado(qr, cuenta); }
   function fechaHora(iso) {
@@ -245,6 +245,18 @@
     var renueva = '<p class="ayuda" style="margin-top:-6px"><b>' + (g.cancela ? "Cancelado: funciona hasta el " : "Se renueva el ") + V.fecha(g.hasta) + "</b></p>";
     var gestion = '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-facturas">Facturas y tarjeta</button>' +
       (g.cancela ? "" : '<button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-cancelar">Cancelar pago</button>') + "</div>";
+    var k = V.propio(qr.pagina);
+    if (k) {
+      var boda = k === "boda", hasta = '<p class="ayuda" style="margin-top:-6px"><b>' + (boda ? "Pagado. Funciona hasta el " + V.fecha(g.hasta) : "") + "</b></p>";
+      if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + (boda ? hasta : renueva) + numeros() + '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>' + (boda ? "" : gestion);
+      if (pagado) return cab("Apagado") + "<p>Este QR está pagado. Enciéndelo cuando quieras.</p>" + (boda ? hasta : renueva) + '<button class="btn btn-p btn-lg btn-block" type="button" id="encender">Encender este QR</button>' + (boda ? "" : gestion);
+      var borrado = borra ? '<p class="ayuda"><b>Si no vuelves a pagar, sus datos se borrarán el ' + borra + "</b></p>" : "";
+      if (g.sub) return cab("Pausado") + "<p>No pudimos cobrar la renovación. Actualiza tu tarjeta y el mismo QR volverá a funcionar.</p>" + borrado + '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-facturas">Actualizar mi tarjeta</button>';
+      return cab(borra ? "Pausado" : "Borrador") + "<p>Ahora solo tú puedes ver tu página. Al pagar, tu QR se enciende y puedes descargarlo y enviarlo.</p>" + borrado +
+        '<div class="mp-cobro" style="margin-bottom:12px"><div><span>' + (boda ? "QR de Boda" : "QR de Menú") + "</span><b>" + V.usd(V.PRECIO_PROPIO[k]) + (boda ? "" : "<small>/mes</small>") + "</b></div></div>" +
+        '<button class="btn btn-p btn-lg btn-block" type="button" id="pagar-propio">Pagar y encender</button>' +
+        '<p class="ayuda" style="text-align:center;margin-top:8px">' + (boda ? "Un solo pago. Funciona durante 1 año." : "Se cobra hoy y cada mes. Cancelas cuando quieras.") + "</p>";
+    }
     var sinConectar = !INV && qr.pagina.tipo === "cobro" && !(conexion && conexion.lista);
     // Tiene plan: ocupa uno de sus lugares.
     if (V.enPlan(qr, cuenta)) {
@@ -307,7 +319,7 @@
   function pintarEstado() {
     pintarEnvio();
     var e = $("estado"), c = cuenta || {}, libres = (c.capacidad || 0) - (c.usados || 0), h;
-    if (qr.pagina.tipo) { e.innerHTML = estadoEspecial(); return; }
+    if (qr.pagina.tipo || V.propio(qr.pagina)) { e.innerHTML = estadoEspecial(); return; }
     if (vivo()) {
       h = '<div class="fila-e"><strong>Estado</strong><span class="tag tag-ok">● Activo</span></div>' +
         '<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>' +
@@ -435,7 +447,7 @@
     F = window.Formulario($("especial"), qr.pagina, { editor: true, lectura: function (caja) {
       if (INV) return vozInvitado(caja);
       return window.Voz.lectura(caja, { id: ID, pagina: qr.pagina, guardar: guardar, listo: function () { marca("✓ Guardado", true); refrescarVista(); } });
-    }, ocasion: function () { pintarCentros(); pintarDiseno(); }, cambio: function () { titulo(); programar(); } });
+    }, ocasion: function () { pintarCentros(); pintarDiseno(); pintarEstado(); }, cambio: function () { titulo(); programar(); } });
   }
 
   /** Sin cuenta no se puede crear el audio: se oyen las muestras y se prepara al entrar. */
@@ -649,7 +661,7 @@
       V.api("revisar").catch(function () {}).then(function () { return Promise.all([V.api("qr_get", { id: ID }), V.api("cuenta")]); }).then(function (x) {
         cuenta = x[1];
         // Suscripción lista pero el QR sigue apagado: se enciende desde aquí.
-        if ((estado !== "prueba" && estado !== "ok") || x[0].qr.estado === "activo" || cuenta.capacidad <= cuenta.usados) return x[0];
+        if ((estado !== "prueba" && estado !== "ok") || x[0].qr.estado === "activo" || V.propio(qr.pagina) || cuenta.capacidad <= cuenta.usados) return x[0];
         return V.api("activar", { id: ID }).then(function (c) { cuenta = c; return V.api("qr_get", { id: ID }); });
       }).then(function (r) {
         qr.estado = r.qr.estado; qr.pago = r.qr.pago; qr.escaneos = r.qr.escaneos;
@@ -734,12 +746,13 @@
     $("recargar").addEventListener("click", function () { guardar().then(refrescarVista); });
     $("estado").addEventListener("click", function (e) {
       if (e.target.id === "probar") abrirPrueba();
+      if (e.target.id === "pagar-propio") { if (INV) pedirCuenta(); else if (nombreListo()) irAStripe("pagar_propio", {}, e.target); }
       if (e.target.closest("#extra")) abrirExtra();
       if (e.target.id === "luego") V.avisoPrueba(cuenta);
       if (e.target.id === "esp-facturas") irAStripe("portal", {}, e.target);
       if (e.target.id === "esp-cancelar") irAStripe("portal", { cancelar: true }, e.target);
       if (e.target.id === "encender" && nombreListo()) accionPlan("activar", e.target);
-      if (e.target.id === "apagar" && V.enPrueba(cuenta)) V.avisoPrueba(cuenta);
+      if (e.target.id === "apagar" && V.enPrueba(cuenta) && !V.propio(qr.pagina)) V.avisoPrueba(cuenta);
       else if (e.target.id === "apagar") accionPlan("desactivar", e.target);
       if (e.target.id === "copiar") {
         copiarEnlace(qr.url, "Enlace copiado.");
@@ -808,7 +821,7 @@
       if (sinIdioma) programar();
       if (QS.has("listo")) { // acaba de crear su cuenta para descargarlo: se le ofrece encenderlo
         history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(ID));
-        if (qr.pagina.tipo) { V.aviso(qr.pagina.tipo === "cobro" ? "Tu QR ya está en tu cuenta. Ahora conecta tu cuenta para cobrar." : V.pagado(qr, cuenta) ? "Tu QR ya está en tu cuenta. Enciéndelo para descargarlo." : "Tu QR ya está en tu cuenta. Paga para encenderlo.", "ok"); $(qr.pagina.tipo === "cobro" ? "conexion" : "estado").scrollIntoView({ block: "center" }); }
+        if (qr.pagina.tipo || V.propio(qr.pagina)) { V.aviso(qr.pagina.tipo === "cobro" ? "Tu QR ya está en tu cuenta. Ahora conecta tu cuenta para cobrar." : V.pagado(qr, cuenta) ? "Tu QR ya está en tu cuenta. Enciéndelo para descargarlo." : "Tu QR ya está en tu cuenta. Paga para encenderlo.", "ok"); $(qr.pagina.tipo === "cobro" ? "conexion" : "estado").scrollIntoView({ block: "center" }); }
         else if (cuenta.estado === "nueva") { if (qr.pagina.nombre) abrirPrueba(); }
         else { V.aviso("Tu QR ya está en tu cuenta. Enciéndelo para descargarlo.", "ok"); $("estado").scrollIntoView({ block: "center" }); }
       }
