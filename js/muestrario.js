@@ -21,7 +21,7 @@
   var SUELTO = t("Solo este QR: $9 al mes, $20 cada 3 meses o $60 al año, con 3 días de prueba gratis.", "This QR code alone: $9 a month, $20 every 3 months or $60 a year, with a free 3-day trial.");
   // Festivos y Fiestas: sin prueba gratis, se cobran el día que se encienden.
   // Menú y Bodas se pagan aparte de los planes (V.PRECIO_PROPIO).
-  var MENU = t("$19 al mes. Se paga el día que lo enciendes y cancelas cuando quieras. CheapQR no cobra comisión por pedido; Stripe descuenta la suya.", "$19 a month. You pay the day you turn it on and cancel anytime. CheapQR takes no commission on orders; Stripe deducts its own fee.");
+  var MENU = t("3 días gratis, después $19 al mes. Cancelas cuando quieras. CheapQR no cobra comisión por pedido; Stripe descuenta la suya.", "3 days free, then $19 a month. Cancel anytime. CheapQR takes no commission on orders; Stripe deducts its own fee.");
   var BODA = t("$39, un solo pago. Lo armas gratis y pagas el día que lo enciendes. Funciona durante 1 año.", "$39, one-time payment. Build it for free and pay the day you turn it on. It works for 1 year.");
   var HOY = t("Solo este QR: $9 al mes, $20 cada 3 meses o $60 al año. Se paga el día que lo enciendes, sin prueba gratis.", "This QR code alone: $9 a month, $20 every 3 months or $60 a year. You pay the day you turn it on, with no free trial.");
   // Qué tipos enseña cada sección y en qué página vive [español, inglés].

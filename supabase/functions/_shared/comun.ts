@@ -77,9 +77,14 @@ async function menusVivos(cu: string) {
   return r.data.filter((s) => s.metadata?.tipo === "menu" && ["active", "trialing", "past_due"].includes(s.status)).sort((a, b) => a.created - b.created);
 }
 const llaveDe = (s: Stripe.Subscription) => s.items.data[0]?.price?.lookup_key;
-/** ¿Ya paga un Menú completo que se va a renovar? Entonces el siguiente cuesta $7. */
+/** ¿Ya tiene un Menú completo (pagado o en sus 3 días) que se va a renovar? Entonces el siguiente cuesta $7. */
 export async function tieneMenu(cu: string, menosQr: string) {
-  return (await menusVivos(cu)).some((s) => llaveDe(s) === MENU_BASE && s.status === "active" && !s.cancel_at_period_end && !s.cancel_at && s.metadata.qr !== menosQr);
+  return (await menusVivos(cu)).some((s) => llaveDe(s) === MENU_BASE && ["active", "trialing"].includes(s.status) && !s.cancel_at_period_end && !s.cancel_at && s.metadata.qr !== menosQr);
+}
+/** Los 3 días gratis del Menú son una sola vez por cuenta. Un Menú extra no los tiene. */
+export async function menuSinProbar(cu: string) {
+  const r = await stripe.subscriptions.list({ customer: cu, status: "all", limit: 100 });
+  return !r.data.some((s) => s.metadata?.tipo === "menu" && !["incomplete", "incomplete_expired"].includes(s.status));
 }
 /** Si termina el Menú de $19 y quedan extras, el más antiguo pasa a ser el principal desde su próximo pago. */
 async function cuidarMenuPrincipal(cu: string) {
@@ -131,9 +136,11 @@ async function sincronizarEspecial(id: string) {
   const inicio = s.current_period_start ?? it0.current_period_start;
   const fin = s.current_period_end ?? it0.current_period_end;
   const viva = ["active", "trialing", "past_due"].includes(sub.status);
-  // Si falla la renovación, quedan 3 días para arreglar la tarjeta antes de que se apague.
-  const hasta = sub.status === "past_due" ? inicio + 3 * 86400 : fin;
-  const pago = f?.status === "paid" ? (f.status_transitions?.paid_at ?? f.created) : null;
+  // Terminó la prueba del Menú y la tarjeta no pasó: se pausa ya. Si lo que falla es una renovación, quedan 3 días para arreglarla.
+  const sinPagar = sub.status === "past_due" && !!s.trial_end && inicio <= s.trial_end;
+  const hasta = sinPagar ? Math.floor(Date.now() / 1000) : sub.status === "past_due" ? inicio + 3 * 86400 : fin;
+  // La factura de $0 con la que empieza la prueba no es un pago.
+  const pago = f?.status === "paid" && f.amount_paid > 0 ? (f.status_transitions?.paid_at ?? f.created) : null;
   const r = await admin.rpc("aplicar_especial", {
     p_qr: sub.metadata.qr, p_dueno: sub.metadata.dueno, p_sub: sub.id, p_viva: viva,
     p_hasta: new Date(hasta * 1000).toISOString(), p_cancela: !!sub.cancel_at_period_end || !!sub.cancel_at,

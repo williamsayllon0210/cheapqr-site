@@ -1,7 +1,7 @@
 // CheapQR — servidor de cobros: lo llama la página cuando el cliente elige plan,
 // cambia de plan, añade o quita un QR extra, o quiere ver sus facturas / cancelar.
 import type Stripe from "npm:stripe@17.7.0";
-import { admin, aplicarBoda, CORS, json, precio, precioPropio, propio, sincronizar, tieneMenu, SITIO, stripe, type Periodo, type Plan } from "../_shared/comun.ts";
+import { admin, aplicarBoda, CORS, json, menuSinProbar, precio, precioPropio, propio, sincronizar, tieneMenu, SITIO, stripe, type Periodo, type Plan } from "../_shared/comun.ts";
 
 const PLANES = ["normal", "plus"], PERIODOS = ["mes", "trimestre", "anual"], DIAS_PRUEBA = 3;
 
@@ -99,7 +99,13 @@ Deno.serve(async (req) => {
       // Ya no se paga ningún QR aparte: comprar un QR es tener un plan. Queda por si alguien tiene abierta una página antigua.
       case "pagar_especial": return json({ error: "sin_plan" }, 409);
 
-      // Menú ($19 al mes) y Bodas ($39 una vez): cada QR con su propio pago, aparte de los planes.
+      // Lo que se le va a cobrar por este Menú: $19 o $7, y si todavía tiene sus 3 días gratis.
+      case "precio_menu": {
+        const cu = c.stripe_cliente, extra = !!cu && await tieneMenu(cu, String(d.qr ?? ""));
+        return json({ monto: extra ? 7 : 19, prueba: !extra && (!cu || await menuSinProbar(cu)) });
+      }
+
+      // Menú ($19 al mes, con 3 días gratis la primera vez) y Bodas ($39 una vez, sin prueba): cada QR con su propio pago, aparte de los planes.
       case "pagar_propio": {
         const r = await admin.from("qrs").select("id,pagina,esp_sub,esp_hasta").eq("id", String(d.qr ?? "")).eq("dueno", user.id).maybeSingle();
         if (r.error) throw new Error(r.error.message);
@@ -117,6 +123,8 @@ Deno.serve(async (req) => {
         // Lo que dejó abierto en otra ventana se cierra, y lo que ya pagó no se cobra dos veces.
         const a = await stripe.checkout.sessions.list({ customer: cu, limit: 100 });
         for (const x of a.data) {
+          // También los otros Menús que dejó a medias: así la prueba gratis no se usa dos veces.
+          if (x.status === "open" && k === "menu" && x.metadata?.tipo === "menu" && x.metadata.qr !== q.id) await stripe.checkout.sessions.expire(x.id).catch(() => {});
           if (x.metadata?.qr !== q.id) continue;
           if (x.status === "open") await stripe.checkout.sessions.expire(x.id).catch(() => {});
           else if (await aplicarBoda(x)) {
@@ -124,21 +132,25 @@ Deno.serve(async (req) => {
             if (h.data?.esp_hasta && new Date(h.data.esp_hasta) > new Date()) return json({ error: "ya_activo" }, 409);
           }
         }
-        const subs = await stripe.subscriptions.list({ customer: cu, status: "active", limit: 100 });
-        const suya = subs.data.find((x) => x.metadata?.qr === q.id);
+        const subs = await stripe.subscriptions.list({ customer: cu, status: "all", limit: 100 });
+        const suya = subs.data.find((x) => x.metadata?.qr === q.id && ["active", "trialing"].includes(x.status));
         if (suya) { await sincronizar(suya, user.id); return json({ error: "ya_activo" }, 409); }
         const extra = k === "menu" && await tieneMenu(cu, q.id), monto = k === "boda" ? 39 : extra ? 7 : 19;
+        const gratis = k === "menu" && !extra && await menuSinProbar(cu);
         // Nadie paga un precio distinto del que acaba de ver en la pantalla.
-        if (d.espera && d.espera !== monto) return json({ error: "precio_cambio" }, 409);
+        if ((d.espera && d.espera !== monto) || (typeof d.prueba === "boolean" && d.prueba !== gratis)) return json({ error: "precio_cambio" }, 409);
         const metadata = { dueno: user.id, qr: q.id, tipo: k };
         const s = await stripe.checkout.sessions.create({
           customer: cu, client_reference_id: user.id, metadata, payment_method_types: ["card"],
           line_items: [{ price: await precioPropio(extra ? "menu_extra" : k), quantity: 1 }],
-          ...(k === "menu" ? { mode: "subscription" as const, subscription_data: { metadata } }
+          ...(k === "menu" ? {
+            mode: "subscription" as const, payment_method_collection: "always" as const,
+            subscription_data: { metadata, ...(gratis ? { trial_period_days: DIAS_PRUEBA, trial_settings: { end_behavior: { missing_payment_method: "cancel" as const } } } : {}) },
+          }
             : { mode: "payment" as const, payment_intent_data: { metadata, receipt_email: user.email } }),
           expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
           locale: d.idioma === "es" ? "es" : "en",
-          success_url: alEditor(q.id, "&pago=ok"), cancel_url: alEditor(q.id, "&pago=cancelado"),
+          success_url: alEditor(q.id, gratis ? "&pago=prueba" : "&pago=ok"), cancel_url: alEditor(q.id, "&pago=cancelado"),
         });
         return json({ url: s.url });
       }

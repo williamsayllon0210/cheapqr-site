@@ -220,6 +220,8 @@
   V.FOTOS_ESPECIAL = 5;   // Igual que en supabase/10-fotos-especial.sql
   /** Con un plan al día, Cobrar, Festivos y Fiestas usan un lugar del plan como cualquier otro QR. */
   /** Festivos y Fiestas no tienen prueba gratis: se pagan el mismo día que se encienden. */
+  /** Menú en sus 3 días gratis: con tarjeta y todavía sin ningún pago. */
+  V.menuEnPrueba = function (q) { return V.propio(q.pagina) === "menu" && !!q.pago && !!q.pago.sub && !q.pago.ultimo && new Date(q.pago.hasta) > new Date(); };
   V.sinPrueba = function (p) { return p.tipo === "festivo" || p.tipo === "fiesta" || !!V.propio(p); };
   /** Menú y Bodas se pagan aparte y ningún plan los enciende. La misma regla está en supabase/27-precio-propio.sql y en _shared/comun.ts. */
   V.propio = function (p) { return !p.tipo && p.clase === "menu" ? "menu" : p.tipo === "fiesta" && (p.evento || "boda") === "boda" ? "boda" : ""; };
@@ -401,9 +403,9 @@
     desactivar: function (d) { return usuario().then(function () { return sb.rpc("desactivar_qr", { p_id: d.id }).then(ok); }); },
     /* Cobros con Stripe: los hace el servidor de cobros, nunca la página. */
     probar: function (d) { return cobro("probar", { qr: d.id || "", plan: d.plan, periodo: d.periodo }); },
-    pagar_propio: function (d) { return cobro("pagar_propio", { qr: d.id, espera: d.espera }); },
-    /* ¿Ya paga otro Menú que se renueva? Entonces este cuesta $7. El servidor lo vuelve a comprobar antes de cobrar. */
-    tiene_menu: function (d) { return usuario().then(function () { return sb.from("qrs").select("id,pagina").neq("id", d.id).not("esp_sub", "is", null).eq("esp_cancela", false).gt("esp_hasta", new Date().toISOString()).then(ok); }).then(function (l) { return l.some(function (q) { return V.propio(q.pagina) === "menu"; }); }); },
+    pagar_propio: function (d) { return cobro("pagar_propio", { qr: d.id, espera: d.espera, prueba: d.prueba }); },
+    /* $19 o $7, y si le quedan sus 3 días gratis. El servidor lo vuelve a comprobar antes de cobrar. */
+    precio_menu: function (d) { return cobro("precio_menu", { qr: d.id }); },
     pagar: function (d) { return cobro("pagar", { qr: d.id || "", plan: d.plan, periodo: d.periodo }); },
     cambiar: function (d) { return cobro("cambiar", d); },
     extra_mas: function () { return cobro("extra", { cambio: 1 }); },

@@ -1,5 +1,5 @@
 -- =============================================================================
--- CheapQR — Menú ($19 al mes) y Bodas ($39, un solo pago: 1 año) se pagan aparte. Ningún plan los enciende.
+-- CheapQR — Menú ($19 al mes, 3 días gratis la primera vez) y Bodas ($39, un solo pago: 1 año) se pagan aparte. Ningún plan los enciende.
 -- Los cobra la función "pagos" (acción pagar_propio). Necesita 24, 25 y 26. Se puede ejecutar más de una vez.
 -- =============================================================================
 
@@ -133,3 +133,23 @@ revoke all on function public.aplicar_boda(text, uuid, text, numeric, text, text
   public.especiales_por_borrar(int), public.borrar_especial(text), public.qr_vivo(qrs), public.fijar_especial() from public, anon, authenticated;
 grant execute on function public.aplicar_boda(text, uuid, text, numeric, text, text, timestamptz), public.encender_prueba(uuid, text),
   public.especiales_por_borrar(int), public.borrar_especial(text), public.qr_vivo(qrs) to service_role;
+
+-- Aviso el día antes del primer cobro del Menú, igual que el de los planes. Un Menú en prueba es el que todavía no tiene ningún pago.
+alter table public.correos drop constraint correos_tipo_check;
+alter table public.correos add constraint correos_tipo_check check (tipo in
+  ('bienvenida', 'enciende', 'prueba_fin', 'prueba_vencio', 'recupera', 'gracias', 'empezada', 'sin_empezar', 'novedad', 'cobro_pronto', 'cobro_menu',
+   'gracias_normal', 'gracias_plus', 'gracias_cobro', 'gracias_festivo', 'gracias_fiesta', 'siete_planes', 'siete_business', 'resenas'));
+do $do$
+declare f text; n text;
+begin
+  f := pg_get_functiondef('public.correos_pendientes'::regproc);
+  if f not like '%cobro\_menu%' then
+    n := replace(f, $a$  select x.id, 'cobro_pronto' from x join cuentas k$a$, $b$  select distinct x.id, 'cobro_menu' from x join qrs q on q.dueno = x.id
+    where propio(q.pagina) = 'menu' and q.esp_sub is not null and not q.esp_cancela and q.esp_ultimo_pago is null
+      and q.esp_hasta > now() and q.esp_hasta <= now() + interval '24 hours'
+  union all
+  select x.id, 'cobro_pronto' from x join cuentas k$b$);
+    if n = f then raise exception 'correos_pendientes cambio'; end if;
+    execute n;
+  end if;
+end $do$;

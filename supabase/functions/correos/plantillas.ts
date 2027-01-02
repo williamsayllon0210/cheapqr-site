@@ -1,5 +1,5 @@
 // CheapQR — textos de los correos automáticos, en español e inglés.
-export type Tipo = "bienvenida" | "enciende" | "prueba_fin" | "prueba_vencio" | "recupera" | "gracias" | "empezada" | "sin_empezar" | "novedad" | "cobro_pronto"
+export type Tipo = "bienvenida" | "enciende" | "prueba_fin" | "prueba_vencio" | "recupera" | "gracias" | "empezada" | "sin_empezar" | "novedad" | "cobro_pronto" | "cobro_menu"
   | "gracias_normal" | "gracias_plus" | "gracias_cobro" | "gracias_festivo" | "gracias_fiesta" | "siete_planes" | "siete_business" | "resenas";
 export type Idioma = "es" | "en";
 type Texto = { asunto: string; previo: string; titulo: string; parrafos: string[]; pasos?: string[]; incluye?: string[]; gratis?: string;
@@ -10,7 +10,7 @@ export const SITIO = "https://cheapqr.online/";
 export const SOPORTE = "customservice@cheapqr.online";
 /** Estos llevan enlace de baja y dirección postal, y no salen a quien se dio de baja. */
 export const PROMO: Tipo[] = ["enciende", "prueba_fin", "prueba_vencio", "recupera", "empezada", "sin_empezar", "novedad", "siete_planes", "siete_business", "resenas"];
-export const TIPOS: Tipo[] = ["bienvenida", ...PROMO, "cobro_pronto", "gracias_normal", "gracias_plus", "gracias_cobro", "gracias_festivo", "gracias_fiesta"];
+export const TIPOS: Tipo[] = ["bienvenida", ...PROMO, "cobro_pronto", "cobro_menu", "gracias_normal", "gracias_plus", "gracias_cobro", "gracias_festivo", "gracias_fiesta"];
 
 /** Lo que el cliente tiene contratado, leído de la base de datos al momento de enviar (correos_datos). */
 export type Plan = { gratis?: boolean; plan?: "normal" | "plus"; periodo: "mes" | "trimestre" | "anual"; extras: number; total: number; prueba: boolean; hasta: string };
@@ -60,6 +60,13 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       titulo: "Tu prueba de 3 días termina mañana",
       parrafos: ["En menos de 24 horas termina tu prueba y se cobrará el plan que elegiste a la tarjeta que vinculaste. Si quieres seguir, no tienes que hacer nada: tu QR sigue encendido.", "Si no quieres seguir, cancela antes y no se te cobra nada. El monto, la fecha y el botón para cancelar están en tu cuenta."],
       boton: "Ver o cancelar mi plan", ruta: "planes.html", pie: "¿Necesitas ayuda? Responde a este correo.",
+    },
+    cobro_menu: {
+      asunto: "Tu prueba del Menú termina mañana y se cobrarán $19",
+      previo: "Si quieres seguir, no tienes que hacer nada.",
+      titulo: "Tu prueba de 3 días termina mañana",
+      parrafos: ["En menos de 24 horas termina la prueba de tu QR de Menú y se cobrarán $19 a la tarjeta que vinculaste. Después se renueva cada mes. Si quieres seguir, no tienes que hacer nada: tu QR sigue encendido.", "Si no quieres seguir, abre tu Menú, pulsa «Cancelar pago» antes de esa hora y no se te cobra nada."],
+      boton: "Abrir mis QR", ruta: "panel.html", pie: "¿Necesitas ayuda? Responde a este correo.",
     },
     prueba_vencio: {
       asunto: "Tu QR está apagado",
@@ -225,6 +232,13 @@ const T: Record<Idioma, Record<Tipo, Texto>> = {
       titulo: "Your 3-day trial ends tomorrow",
       parrafos: ["Your trial ends in less than 24 hours, and the plan you chose will be charged to the card you added. If you want to continue, there's nothing to do: your QR code stays on.", "If you don't want to continue, cancel before then and you won't be charged. The amount, the date and the cancel button are in your account."],
       boton: "See or cancel my plan", ruta: "planes.html", pie: "Need help? Just reply to this email.",
+    },
+    cobro_menu: {
+      asunto: "Your Menu trial ends tomorrow and $19 will be charged",
+      previo: "If you want to continue, there's nothing to do.",
+      titulo: "Your 3-day trial ends tomorrow",
+      parrafos: ["The trial of your Menu QR code ends in less than 24 hours, and $19 will be charged to the card you added. After that, it renews every month. If you want to continue, there's nothing to do: your QR code stays on.", "If you don't want to continue, open your Menu and tap “Cancel payment” before then, and you won't be charged."],
+      boton: "Open my QR codes", ruta: "panel.html", pie: "Need help? Just reply to this email.",
     },
     prueba_vencio: {
       asunto: "Your QR is off",

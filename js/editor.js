@@ -238,13 +238,13 @@
   /** Ventana final: ya funciona, con las descargas y Compartir. */
   function exito() { $("mp-form").classList.add("hidden"); $("mp-envio").innerHTML = envio(); $("mp-hecho").classList.remove("hidden"); V.abrir("m-pago"); }
 
-  var otroMenu = false;
+  var otroMenu = false, menuGratis = true;
   function precioAhora() { var k = V.propio(qr.pagina); return k === "menu" && otroMenu ? V.MENU_EXTRA : V.PRECIO_PROPIO[k]; }
   /** Tarjeta de estado de Cobrar, Festivos y Fiestas: usan un lugar del plan como cualquier QR. */
   function estadoEspecial() {
     var g = qr.pago || {}, pagado = V.pagado(qr, cuenta), borra = V.fechaBorrado(qr);
     function cab(t, ok) { return '<div class="fila-e"><strong>Estado</strong><span class="tag tag-' + (ok ? "ok" : "warn") + '">' + t + "</span></div>"; }
-    var renueva = '<p class="ayuda" style="margin-top:-6px"><b>' + (g.cancela ? "Cancelado: funciona hasta el " : "Se renueva el ") + V.fecha(g.hasta) + "</b></p>";
+    var renueva = '<p class="ayuda" style="margin-top:-6px"><b>' + (g.cancela ? "Cancelado: funciona hasta el " : V.menuEnPrueba(qr) ? "Prueba gratis. Se cobran $19 el " : "Se renueva el ") + V.fecha(g.hasta) + "</b></p>";
     var gestion = '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-facturas">Facturas y tarjeta</button>' +
       (g.cancela ? "" : '<button class="btn btn-g btn-sm" style="flex:1" type="button" id="esp-cancelar">Cancelar pago</button>') + "</div>";
     var k = V.propio(qr.pagina);
@@ -253,7 +253,11 @@
       if (vivo()) return cab("● Activo", 1) + "<p>Tu QR funciona. Los cambios que hagas se ven al momento.</p>" + (boda ? hasta : renueva) + numeros() + '<button class="btn btn-g btn-sm btn-block" style="margin-top:6px" type="button" id="apagar">Apagar este QR</button>' + (boda ? "" : gestion);
       if (pagado) return cab("Apagado") + "<p>Este QR está pagado. Enciéndelo cuando quieras.</p>" + (boda ? hasta : renueva) + '<button class="btn btn-p btn-lg btn-block" type="button" id="encender">Encender este QR</button>' + (boda ? "" : gestion);
       var borrado = borra ? '<p class="ayuda"><b>Si no vuelves a pagar, sus datos se borrarán el ' + borra + "</b></p>" : "";
-      if (g.sub) return cab("Pausado") + "<p>No pudimos cobrar la renovación. Actualiza tu tarjeta y el mismo QR volverá a funcionar.</p>" + borrado + '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-facturas">Actualizar mi tarjeta</button>';
+      if (g.sub) return cab("Pausado") + "<p>" + (g.ultimo ? "No pudimos cobrar la renovación. Actualiza tu tarjeta y el mismo QR volverá a funcionar." : "Terminó tu prueba gratis y no pudimos cobrar tu tarjeta. Actualízala y el mismo QR volverá a funcionar.") + "</p>" + borrado + '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-facturas">Actualizar mi tarjeta</button>';
+      if (k === "menu" && !otroMenu && menuGratis) return cab("Borrador") + "<p>Ahora solo tú puedes ver tu página. Pruébala gratis 3 días: tu QR funcionará al escanearlo y podrás descargarlo.</p>" +
+        '<div class="mp-cobro" style="margin-bottom:12px"><div><span>Hoy pagas</span><b>$0</b></div><div><span>Después de 3 días</span><b>' + V.usd(precioAhora()) + "<small>/mes</small></b></div></div>" +
+        '<button class="btn btn-p btn-lg btn-block" type="button" id="pagar-propio">Probar gratis 3 días</button>' +
+        '<p class="ayuda" style="text-align:center;margin-top:8px">Añades tu tarjeta y tu QR se enciende. Si no cancelas en 3 días, se cobra solo.</p>';
       return cab(borra ? "Pausado" : "Borrador") + "<p>Ahora solo tú puedes ver tu página. Al pagar, tu QR se enciende y puedes descargarlo y enviarlo.</p>" + borrado +
         '<div class="mp-cobro" style="margin-bottom:12px"><div><span>' + (boda ? "QR de Boda" : otroMenu ? "QR extra de Menú" : "QR de Menú") + "</span><b>" + V.usd(precioAhora()) + (boda ? "" : "<small>/mes</small>") + "</b></div></div>" +
         '<button class="btn btn-p btn-lg btn-block" type="button" id="pagar-propio">Pagar y encender</button>' +
@@ -748,7 +752,7 @@
     $("recargar").addEventListener("click", function () { guardar().then(refrescarVista); });
     $("estado").addEventListener("click", function (e) {
       if (e.target.id === "probar") abrirPrueba();
-      if (e.target.id === "pagar-propio") { if (INV) pedirCuenta(); else if (nombreListo()) irAStripe("pagar_propio", { espera: precioAhora() }, e.target); }
+      if (e.target.id === "pagar-propio") { if (INV) pedirCuenta(); else if (nombreListo()) irAStripe("pagar_propio", { espera: precioAhora(), prueba: V.propio(qr.pagina) === "menu" && !otroMenu && menuGratis }, e.target); }
       if (e.target.closest("#extra")) abrirExtra();
       if (e.target.id === "luego") V.avisoPrueba(cuenta);
       if (e.target.id === "esp-facturas") irAStripe("portal", {}, e.target);
@@ -818,7 +822,7 @@
       var sinIdioma = !qr.pagina.idioma;
       if (sinIdioma) qr.pagina.idioma = (window.CheapQR && window.CheapQR.lang) || "en";
       pintarTodo(); eventos();
-      if (V.propio(qr.pagina) === "menu" && !V.pagado(qr, cuenta)) V.api("tiene_menu", { id: ID }).then(function (si) { if (si) { otroMenu = true; pintarEstado(); } }).catch(function () {});
+      if (V.propio(qr.pagina) === "menu" && !V.pagado(qr, cuenta)) V.api("precio_menu", { id: ID }).then(function (x) { otroMenu = x.monto === V.MENU_EXTRA; menuGratis = !!x.prueba; pintarEstado(); }).catch(function () {});
       volverDeStripe(new URLSearchParams(location.search).get("pago"));
       if (/[?&]cobro=/.test(location.search)) history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(ID));
       if (sinIdioma) programar();
