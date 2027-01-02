@@ -94,6 +94,15 @@
     $("mp-ok").textContent = textoBoton();
     mostrarForm();
   }
+  /** Menú y Boda se pagan desde su editor, con el QR ya armado: abre el que tenga sin pagar o crea uno nuevo. */
+  function abrirPropio(k, btn) {
+    if (!sesion) { location.href = "editor.html?nuevo=" + (k === "menu" ? "menu" : "fiesta"); return; }
+    btn.disabled = true;
+    V.api("qr_lista").then(function (r) {
+      var q = r.qrs.filter(function (x) { return V.propio(x.pagina) === k && !V.pagado(x, cuenta); })[0], id = V.lang === "en" ? "en" : "es";
+      return q ? q.id : V.crearEspecial(k === "menu" ? { clase: "menu", idioma: id, color: "#b4232f" } : { tipo: "fiesta", idioma: id, evento: "boda", musica: "novia", confirmar: true, album: true });
+    }).then(function (id) { location.href = "editor.html?id=" + encodeURIComponent(id); }).catch(function (e) { V.aviso(e.message, "bad"); btn.disabled = false; });
+  }
   function primerCobro(monto, iso) {
     return fila("<span>Se cobra el</span> <span>" + V.fecha(iso) + "</span>", usd(monto)) +
       '<p class="dato" style="margin:4px 0 0"><strong>Tienes 3 días para cancelar.</strong> <span>Si cancelas antes de esa fecha, no se te cobra nada.</span></p>';
@@ -188,6 +197,8 @@
     }
     $("periodos").addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (b) { periodo = b.dataset.p; pintarPrecios(); } });
     document.addEventListener("click", function (e) {
+      var k = e.target.closest("[data-propio]");
+      if (k) return abrirPropio(k.dataset.propio, k);
       var b = e.target.closest("[data-elegir]");
       if (b) return abrirPlan(b.dataset.elegir);
       if (e.target.id === "b-extra") return abrirExtra();

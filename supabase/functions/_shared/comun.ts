@@ -70,13 +70,32 @@ export function propio(p: any): "menu" | "boda" | "" {
   if (!p?.tipo && p?.clase === "menu") return "menu";
   return p?.tipo === "fiesta" && (p.evento || "boda") === "boda" ? "boda" : "";
 }
-/** $19 al mes el Menú; $39 una sola vez la Boda. El precio de Stripe se crea la primera vez. */
-export async function precioPropio(k: "menu" | "boda"): Promise<string> {
-  const menu = k === "menu", llave = menu ? "cheapqr_menu_mes" : "cheapqr_boda_unico", nombre = menu ? "CheapQR Menu" : "CheapQR Wedding";
+const MENU_BASE = "cheapqr_menu_mes", MENU_EXTRA = "cheapqr_menu_extra_mes";
+/** Los Menús que este cliente está pagando, del más antiguo al más nuevo. */
+async function menusVivos(cu: string) {
+  const r = await stripe.subscriptions.list({ customer: cu, status: "all", limit: 100, expand: ["data.items.data.price"] });
+  return r.data.filter((s) => s.metadata?.tipo === "menu" && ["active", "trialing", "past_due"].includes(s.status)).sort((a, b) => a.created - b.created);
+}
+const llaveDe = (s: Stripe.Subscription) => s.items.data[0]?.price?.lookup_key;
+/** ¿Ya paga un Menú completo que se va a renovar? Entonces el siguiente cuesta $7. */
+export async function tieneMenu(cu: string, menosQr: string) {
+  return (await menusVivos(cu)).some((s) => llaveDe(s) === MENU_BASE && s.status === "active" && !s.cancel_at_period_end && !s.cancel_at && s.metadata.qr !== menosQr);
+}
+/** Si termina el Menú de $19 y quedan extras, el más antiguo pasa a ser el principal desde su próximo pago. */
+async function cuidarMenuPrincipal(cu: string) {
+  const v = await menusVivos(cu);
+  if (!v.length || v.some((s) => llaveDe(s) === MENU_BASE)) return;
+  const s = v.find((x) => !x.cancel_at_period_end && !x.cancel_at);
+  if (s) await stripe.subscriptions.update(s.id, { items: [{ id: s.items.data[0].id, price: await precioPropio("menu") }], proration_behavior: "none" });
+}
+/** $19 al mes el primer Menú y $7 cada Menú extra; $39 una sola vez la Boda. El precio de Stripe se crea la primera vez. */
+export async function precioPropio(k: "menu" | "menu_extra" | "boda"): Promise<string> {
+  const menu = k !== "boda", llave = { menu: MENU_BASE, menu_extra: MENU_EXTRA, boda: "cheapqr_boda_unico" }[k];
+  const nombre = { menu: "CheapQR Menu", menu_extra: "CheapQR Menu (extra QR)", boda: "CheapQR Wedding" }[k];
   const hay = await stripe.prices.list({ lookup_keys: [llave], active: true, limit: 1 });
   if (hay.data[0]) return hay.data[0].id;
   const p = await stripe.prices.create({
-    currency: "usd", unit_amount: menu ? 1900 : 3900, lookup_key: llave, nickname: nombre, product_data: { name: nombre }, tax_behavior: "exclusive",
+    currency: "usd", unit_amount: { menu: 1900, menu_extra: 700, boda: 3900 }[k], lookup_key: llave, nickname: nombre, product_data: { name: nombre }, tax_behavior: "exclusive",
     ...(menu ? { recurring: { interval: "month" as const, interval_count: 1 } } : {}),
   });
   return p.id;
@@ -121,6 +140,7 @@ async function sincronizarEspecial(id: string) {
     p_pago: pago ? new Date(pago * 1000).toISOString() : null,
   });
   if (r.error) throw new Error(r.error.message);
+  if (!viva && sub.metadata.tipo === "menu") await cuidarMenuPrincipal(typeof sub.customer === "string" ? sub.customer : sub.customer.id);
   if (viva && r.data !== "ok") {
     // El QR ya no existe o ya se paga con otra suscripción: esta no debe seguir cobrando.
     console.error("suscripción especial sobrante", r.data, sub.id);

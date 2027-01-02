@@ -33,6 +33,7 @@ a{color:inherit}
 h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 .eslogan{color:var(--mu);margin:0 0 4px;font-size:16px}
 .acciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;padding:18px 20px 4px}
+.acciones:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}
 .acc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;background:var(--card);border-radius:16px;text-decoration:none;font-size:13px;font-weight:600;border:1px solid var(--ln);transition:transform .15s}
 .acc:active{transform:scale(.97)}
 .acc span.i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
@@ -57,6 +58,9 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 .dato .i{color:var(--c);flex:none;margin-top:1px}
 .dato a{text-decoration:none;word-break:break-word}
 .dato div{white-space:pre-line}
+.men h3{font-size:18px;margin:20px 0 4px;color:var(--c)}.men h2+h3{margin-top:0}
+.men .it{padding:11px 0;border-bottom:1px solid var(--ln)}.men .it:last-child{border-bottom:0;padding-bottom:0}
+.men .l1{display:flex;justify-content:space-between;gap:14px;font-weight:600}.men .l1 b{white-space:nowrap}.men p{margin:2px 0 0;color:var(--mu);font-size:14px}
 .guardar{display:flex;justify-content:center;align-items:center;gap:8px;margin:18px 20px 0;padding:15px;border-radius:16px;background:var(--tx);color:#fff;text-decoration:none;font-weight:700;border:0;font:inherit;font-weight:700;width:calc(100% - 40px);cursor:pointer}
 .pie{text-align:center;color:var(--mu);font-size:12px;margin-top:28px}
 .pie a{color:var(--mu)}
@@ -90,18 +94,23 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   // Vista previa de un QR armado sin cuenta: sus datos están en el editor que contiene esta página.
   var LOCAL = null;
   try { if (preview && qs.has("local") && parent !== window) LOCAL = parent.VQR.Invitado; } catch (e) {}
+  // Muestrario del inicio: una página de ejemplo, con las fotos de img/muestras/.
+  var MUESTRA = null;
+  try { if (preview && qs.has("muestra") && parent !== window) MUESTRA = parent.VQR.muestra(qs.get("muestra")); } catch (e) {}
+  var LOGOS = { "logo-rosa": '<rect width="96" height="96" fill="#b4232f"/><path d="M48 12c4 12 20 18 20 38a20 20 0 0 1-40 0c0-8 4-13 8-17 1 6 4 8 7 8-2-12 0-22 5-29z" fill="#fff"/><path d="M24 80h48" stroke="#fff" stroke-width="6" stroke-linecap="round"/>', "logo-luz": '<rect width="96" height="96" fill="#b45309"/><path d="M54 14L26 54h18l-4 28 30-42H51z" fill="#fff"/>', "logo-piscinas": '<rect width="96" height="96" fill="#0b76b7"/><path d="M18 40c10-9 20 9 30 0s20 9 30 0M18 56c10-9 20 9 30 0s20 9 30 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>' };
+  function imgMuestra(k) { return LOGOS[k] ? "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">' + LOGOS[k] + "</svg>") : /^[a-z0-9-]+$/.test(k || "") ? "../img/muestras/" + k + ".webp" : ""; }
 
   var NAV_EN = !/^es\b/i.test(navigator.language || "");
   var TX = {
-    es: { llamar: "Llamar", correo: "Correo", llegar: "Cómo llegar", sobre: "Sobre nosotros", siguenos: "Síguenos", trabajos: "Nuestros trabajos",
-      enlaces: "Enlaces", contacto: "Contacto", guardar: "Guardar contacto", creada: "Página creada con", rapido: "Contacto rápido", logo: "Logo de ",
+    es: { llamar: "Llamar", mensaje: "Mensaje", correo: "Correo", llegar: "Cómo llegar", sobre: "Sobre nosotros", siguenos: "Síguenos", trabajos: "Nuestros trabajos",
+      menus: { menu: "Menú", servicios: "Servicios", precios: "Precios" }, enlaces: "Enlaces", contacto: "Contacto", guardar: "Guardar contacto", creada: "Página creada con", rapido: "Contacto rápido", logo: "Logo de ",
       verFoto: "Ver foto ", video: "Video", trabajo: "Trabajo ", minegocio: "Mi negocio", abre: "Al escanear tu QR se abre:", faltaLink: "Pega tu enlace para verlo aquí", probar: "Probar enlace", resena: "Déjanos una reseña", enGoogle: "en Google", cerrar: "Cerrar", anterior: "Anterior", siguiente: "Siguiente", ampliada: "Foto ampliada",
       previa: "<strong>Vista previa.</strong> Solo tú ves esta página. Actívala para que funcione al escanear el QR.",
       noExiste: ["Este QR no existe", "Puede que el enlace esté mal escrito o que el negocio lo haya eliminado."],
       inactivo: ["Este QR todavía no está activo", "El negocio aún está preparando su página. Vuelve a escanearlo más tarde."],
       sinRed: ["No se pudo cargar", "Revisa tu conexión a internet y vuelve a intentarlo."], cargando: "Cargando" },
-    en: { llamar: "Call", correo: "Email", llegar: "Directions", sobre: "About us", siguenos: "Follow us", trabajos: "Our work",
-      enlaces: "Links", contacto: "Contact", guardar: "Save contact", creada: "Page created with", rapido: "Quick contact", logo: "Logo of ",
+    en: { llamar: "Call", mensaje: "Message", correo: "Email", llegar: "Directions", sobre: "About us", siguenos: "Follow us", trabajos: "Our work",
+      menus: { menu: "Menu", servicios: "Services", precios: "Prices" }, enlaces: "Links", contacto: "Contact", guardar: "Save contact", creada: "Page created with", rapido: "Quick contact", logo: "Logo of ",
       verFoto: "View photo ", video: "Video", trabajo: "Work ", minegocio: "My business", abre: "Scanning your QR code opens:", faltaLink: "Paste your link to see it here", probar: "Test link", resena: "Leave us a review", enGoogle: "on Google", cerrar: "Close", anterior: "Previous", siguiente: "Next", ampliada: "Enlarged photo",
       previa: "<strong>Preview.</strong> Only you can see this page. Activate it so it works when the QR code is scanned.",
       noExiste: ["This QR code doesn't exist", "The link may be mistyped, or the business may have deleted it."],
@@ -128,7 +137,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   /** ¿El enlace de reseñas es de Google? Si es de otro sitio (Yelp…), el botón no dice «en Google». */
   function esGoogle(v) { return /^https?:\/\/([\w-]+\.)*(google(\.[a-z]{2,3}){1,2}|g\.page|goo\.gl|g\.co|share\.google)\//i.test(v); }
   function ruta(v) { return typeof v === "string" && /^[0-9a-f-]{36}\/[a-z0-9]{4,16}\/[a-z0-9]{20}\.(jpg|png|webp|gif)$/.test(v) ? v : ""; }
-  function img(r) { r = ruta(r); if (LOCAL) return LOCAL.img(r); return r ? sb.storage.from("fotos").getPublicUrl(r).data.publicUrl : ""; }
+  function img(r) { if (MUESTRA) return imgMuestra(r); r = ruta(r); if (LOCAL) return LOCAL.img(r); return r ? sb.storage.from("fotos").getPublicUrl(r).data.publicUrl : ""; }
   function voz(r) { return typeof r === "string" && /^[0-9a-f-]{36}\/[a-z0-9]{4,16}\/[a-z0-9]{20}\.mp3$/.test(r) ? sb.storage.from("voces").getPublicUrl(r).data.publicUrl : ""; }
   function color(v) { return /^#[0-9a-fA-F]{6}$/.test(v || "") ? v : "#5b3df5"; }
 
@@ -149,6 +158,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
     telegram: '<path d="M21 4L3 11l6 2.5L11 20l3-4.5 4.5 3.5z"/><path d="M9 13.5l6.5-5"/>',
     tel: '<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
     wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c.3 2.3 2.2 4.3 4.5 4.8l1.2-1.2 1.8.8-.4 1.6c-3.7.3-7.6-3.6-7.3-7.3l1.6-.4.8 1.8z" fill="currentColor" stroke="none"/>',
+    sms: '<path d="M4 5h16v11H10l-4.5 4v-4H4z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
     pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
@@ -162,23 +172,33 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 
   /** Festivos y Fiestas: su presentación vive aparte y solo se carga cuando hace falta. */
   function especial(q) {
-    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270130";
+    var p = q.pagina, lg = p.idioma === "en" || p.idioma === "es" ? p.idioma : "es", v = "?v=20270209";
     T = TX[lg]; document.documentElement.lang = lg;
     function hoja(u) { return new Promise(function (si) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = u; l.onload = l.onerror = si; document.head.appendChild(l); }); }
-    hoja("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap");
+    hoja("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Italiana&family=Jost:wght@400;500;600&display=swap");
     Promise.all([hoja("../css/presentaciones.css" + v), new Promise(function (si, no) { var s = document.createElement("script"); s.src = "../js/presentaciones.js" + v; s.onload = si; s.onerror = no; document.head.appendChild(s); })]).then(function () {
       document.title = p.nombre || "CheapQR";
       app.className = ""; app.style.cssText = "position:fixed;inset:0";
       var activo = q.estado === "activo";
-      window.Presenta.montar(app, p, { idioma: lg, img: img, voz: voz, base: "../", id: activo ? id : "", previa: !activo && !qs.has("abierto"), abierto: preview && qs.has("abierto"), credito: !q.plus,
+      var ops = { idioma: lg, img: img, voz: voz, base: "../", id: activo ? id : "", previa: !activo && !qs.has("abierto"), abierto: preview && qs.has("abierto"), credito: !q.plus,
         confirmar: activo && !preview ? function (d) {
           return sb.rpc("confirmar_asistencia", { p_qr: id, p_clave: d.clave, p_nombre: d.nombre, p_personas: d.personas, p_asiste: d.asiste }).then(function (r) { if (r.error) throw r.error; });
-        } : null });
+        } : null,
+        foto: activo && !preview ? function (b) {
+          var f = new FormData(); f.append("qr", id); f.append("foto", new File([b], "foto.jpg", { type: "image/jpeg" }));
+          return sb.functions.invoke("album", { body: f }).then(function (r) { if (!r.error) return; var c = r.error.context; return (c && c.json ? c.json().catch(function () { return {}; }) : Promise.resolve({})).then(function (j) { throw new Error(j.error || "red"); }); });
+        } : null };
+      window.Presenta.montar(app, p, ops);
+      if (!MUESTRA) return;
+      // En el muestrario se abre sola y sin sonido, salvo que la persona la toque antes.
+      ops.id = "";
+      var solo = setTimeout(function () { ops.abierto = true; window.Presenta.montar(app, p, ops); }, 2600);
+      app.addEventListener("click", function () { clearTimeout(solo); }, true);
     }).catch(function () { mensaje("📶", T.sinRed[0], T.sinRed[1]); });
   }
   /** QR para cobrar: el cliente elige cuánto y paga en la página segura de Stripe, directo al negocio. */
   function cobro(q) {
-    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270130", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
+    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270209", en = lg === "en", activo = q.estado === "activo", limpia = location.pathname + "?id=" + id;
     T = TX[lg]; document.documentElement.lang = lg;
     var DICHO = en ? { precio: "The price has just changed. Reload the page and try again.", ritmo: "Too many attempts. Please wait a minute.", no_cobra: "This business can't take payments right now.", x: "Couldn't open the payment. Nothing was charged; try again in a moment." }
       : { precio: "El precio acaba de cambiar. Recarga la página e inténtalo de nuevo.", ritmo: "Demasiados intentos. Espera un minuto.", no_cobra: "Este negocio no puede cobrar en este momento.", x: "No pudimos abrir el pago. No se cobró nada; inténtalo en un momento." };
@@ -215,7 +235,31 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
     app.innerHTML = '<div class="c"><div style="font-size:40px">🔗</div><h1>' + (u ? T.abre : T.faltaLink) + "</h1>" +
       (u ? '<p style="word-break:break-word">' + esc(u.length > 90 ? u.slice(0, 90) + "…" : u) + '</p><a class="enl" style="justify-content:center;margin-top:18px" href="' + esc(u) + '" target="_blank" rel="noopener">' + T.probar + "</a>" : "") + "</div>";
   }
+  /** QR de Menú: la carta y, si el restaurante lo enciende, pedir y pagar en la página segura de Stripe. */
+  function carta(q) {
+    var p = q.pagina, lg = p.idioma === "en" ? "en" : "es", v = "?v=20270209", en = lg === "en", activo = q.estado === "activo", mesa = (qs.get("mesa") || "").replace(/[^\w -]/g, "").slice(0, 12), limpia = location.pathname + "?id=" + id + (mesa ? "&mesa=" + encodeURIComponent(mesa) : "");
+    T = TX[lg]; document.documentElement.lang = lg;
+    var DICHO = en ? { precio: "The menu has just changed. Reload the page and check your order.", ritmo: "Too many attempts. Please wait a minute.", no_cobra: "Ordering is paused right now. Please order with the staff.", x: "Couldn't open the payment. Nothing was charged; try again in a moment." }
+      : { precio: "El menú acaba de cambiar. Recarga la página y revisa tu pedido.", ritmo: "Demasiados intentos. Espera un minuto.", no_cobra: "Los pedidos están en pausa. Pide con el personal.", x: "No pudimos abrir el pago. No se cobró nada; inténtalo en un momento." };
+    function servidor(d) {
+      return sb.functions.invoke("cobrar", { body: Object.assign({ qr: id, idioma: lg }, d) }).then(function (r) {
+        if (!r.error) return r.data;
+        var c = r.error.context; return (c && c.json ? c.json().catch(function () { return {}; }) : Promise.resolve({})).then(function (j) { throw new Error(DICHO[j.error] || DICHO.x); });
+      });
+    }
+    var sesion = qs.get("pago"), rec = activo && sesion ? servidor({ accion: "recibo", sesion: sesion }).catch(function () { return { duda: true }; }) : Promise.resolve(null);
+    Promise.all([rec, new Promise(function (si) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "../css/menu.css" + v; l.onload = l.onerror = si; document.head.appendChild(l); }),
+      new Promise(function (si, no) { var s = document.createElement("script"); s.src = "../js/menu.js" + v; s.onload = si; s.onerror = no; document.head.appendChild(s); })]).then(function (x) {
+      var r = x[0]; document.title = p.nombre || "Menu"; document.body.style.background = "#fff";
+      if (r && !r.pagado) return mensaje("⏳", en ? "We're confirming your payment" : "Estamos confirmando tu pago", en ? "Don't pay again yet. Reload this page in a moment, or ask the staff." : "No vuelvas a pagar todavía. Recarga esta página en un momento o pregunta al personal.");
+      app.className = "";
+      window.Menu.montar(app, p, { idioma: lg, img: img, pide: p.pedidos === true && (!activo || preview || q.cobra === true), mesa: mesa, previa: !activo && !preview, muestra: !activo || preview, credito: !q.plus, clave: activo && !preview ? id : "", recibo: r, otro: r ? function () { location.replace(limpia); } : null,
+        pagar: !activo || preview ? function () { return new Promise(function (si) { setTimeout(si, 500); }); } : function (d) { return servidor(Object.assign({ accion: "pagar", mesa: mesa }, d)).then(function (s) { location.href = s.url; return "sigue"; }); } });
+    }).catch(function () { mensaje("📶", T.sinRed[0], T.sinRed[1]); });
+    window.addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });
+  }
   function pintar(q) {
+    if (q.pagina && q.pagina.clase === "menu" && !q.pagina.tipo) return carta(q);
     if (q.pagina && q.pagina.clase === "link" && !q.pagina.tipo) return enlace(q);
     if (q.pagina && q.pagina.tipo === "cobro") return cobro(q);
     if (q.pagina && (q.pagina.tipo === "festivo" || q.pagina.tipo === "fiesta")) return especial(q);
@@ -232,6 +276,8 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 
     var acc = [];
     if (tel) acc.push(["tel:" + tel, T.llamar, "tel"]);
+    // Opcional: el negocio también quiere recibir mensajes de texto en ese número.
+    if (tel && c.mensajes === true) acc.push(["sms:" + tel, T.mensaje, "sms"]);
     if (wa) acc.push(["https://wa.me/" + wa, "WhatsApp", "wa"]);
     if (email) acc.push(["mailto:" + email, T.correo, "mail"]);
     if (mapa) acc.push([mapa, T.llegar, "pin"]);
@@ -239,7 +285,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
 
     var h = "";
     if (q.estado !== "activo") h += '<div class="aviso">' + T.previa + '</div>';
-    h += '<div class="cover"' + (img(p.portada) ? ' style="background-image:url(\'' + esc(img(p.portada)) + '\')"' : "") + "></div>";
+    h += '<div class="cover"' + (img(p.portada) ? ' style="background-image:url(\'' + esc(img(p.portada)) + '\')"' : p.encabezado ? ' style="background-color:' + color(p.encabezado) + '"' : "") + "></div>";
     h += '<div class="head">' + (img(p.logo) ? '<img class="logo" src="' + esc(img(p.logo)) + '" alt="' + esc(T.logo + nombre) + '">' : '<span class="logo">' + esc(nombre.charAt(0).toUpperCase()) + "</span>") +
       "<h1>" + esc(nombre) + "</h1>" + (p.eslogan ? '<p class="eslogan">' + esc(p.eslogan) + "</p>" : "") + "</div>";
     if (acc.length) h += '<nav class="acciones" aria-label="' + T.rapido + '">' + acc.map(function (a) {
@@ -247,6 +293,10 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
     }).join("") + "</nav>";
     if (resenas) h += '<a class="resena" href="' + esc(resenas) + '" target="_blank" rel="noopener"><span class="es" aria-hidden="true">☆☆☆☆☆</span><span>' + T.resena + (esGoogle(resenas) ? " " + T.enGoogle : "") + "</span></a>";
     if (p.descripcion) h += '<section class="sec"><h2>' + T.sobre + '</h2><p class="desc">' + esc(p.descripcion) + "</p></section>";
+    var men = (Array.isArray(p.menu) ? p.menu : []).filter(function (s) { return s && Array.isArray(s.cosas) && s.cosas.length; });
+    if (men.length) h += '<section class="sec men"><h2>' + (T.menus[p.menuNombre] || T.menus.menu) + "</h2>" + men.map(function (s) {
+      return (s.titulo ? "<h3>" + esc(s.titulo) + "</h3>" : "") + s.cosas.map(function (x) { return '<div class="it"><div class="l1"><span>' + esc(x.que) + "</span>" + (x.precio ? "<b>" + esc(x.precio) + "</b>" : "") + "</div>" + (x.det ? "<p>" + esc(x.det) + "</p>" : "") + "</div>"; }).join("");
+    }).join("") + "</section>";
     var vid = q.plus ? videoEmbed(p.video) : "";
     if (vid) h += '<section class="sec"><h2>' + T.video + '</h2><div class="vid"><iframe src="' + esc(vid) + '" title="' + esc(T.video) + '" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>';
     var rs = Object.keys(NOMBRES).filter(function (k) { return url(redes[k]); });
@@ -275,6 +325,7 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
     if (!q.plus) h += '<p class="pie">' + T.creada + ' <a href="../">CheapQR</a></p>';
     app.className = "wrap";
     app.innerHTML = h;
+
 
     // Guardar contacto (.vcf)
     var bv = document.getElementById("vcard");
@@ -311,7 +362,10 @@ h1{font-size:26px;line-height:1.2;margin:14px 0 4px;letter-spacing:-.01em}
   }
 
   if (!/^[a-z0-9]{4,16}$/.test(id)) { mensaje("🔍", T.noExiste[0], T.noExiste[1]); return; }
-  (LOCAL ? Promise.resolve({ data: LOCAL.datos() }) : sb.rpc("ver_qr", { p_id: id, p_contar: !preview && !qs.has("pago") && !qs.has("volver") })).then(function (r) {
+  // Los botones del ejemplo no llaman ni abren nada.
+  if (MUESTRA) document.documentElement.style.scrollbarWidth = "none";
+  if (MUESTRA) document.addEventListener("click", function (e) { if (e.target.closest("a,#vcard")) { e.preventDefault(); e.stopPropagation(); } }, true);
+  (MUESTRA ? Promise.resolve({ data: MUESTRA }) : LOCAL ? Promise.resolve({ data: LOCAL.datos() }) : sb.rpc("ver_qr", { p_id: id, p_contar: !preview && !qs.has("pago") && !qs.has("volver") })).then(function (r) {
     if (r.error) throw r.error;
     var d = r.data || {};
     if (d.error === "no_existe") return mensaje("🔍", T.noExiste[0], T.noExiste[1]);

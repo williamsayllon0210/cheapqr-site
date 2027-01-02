@@ -238,6 +238,8 @@
   /** Ventana final: ya funciona, con las descargas y Compartir. */
   function exito() { $("mp-form").classList.add("hidden"); $("mp-envio").innerHTML = envio(); $("mp-hecho").classList.remove("hidden"); V.abrir("m-pago"); }
 
+  var otroMenu = false;
+  function precioAhora() { var k = V.propio(qr.pagina); return k === "menu" && otroMenu ? V.MENU_EXTRA : V.PRECIO_PROPIO[k]; }
   /** Tarjeta de estado de Cobrar, Festivos y Fiestas: usan un lugar del plan como cualquier QR. */
   function estadoEspecial() {
     var g = qr.pago || {}, pagado = V.pagado(qr, cuenta), borra = V.fechaBorrado(qr);
@@ -253,9 +255,9 @@
       var borrado = borra ? '<p class="ayuda"><b>Si no vuelves a pagar, sus datos se borrarán el ' + borra + "</b></p>" : "";
       if (g.sub) return cab("Pausado") + "<p>No pudimos cobrar la renovación. Actualiza tu tarjeta y el mismo QR volverá a funcionar.</p>" + borrado + '<button class="btn btn-p btn-lg btn-block" type="button" id="esp-facturas">Actualizar mi tarjeta</button>';
       return cab(borra ? "Pausado" : "Borrador") + "<p>Ahora solo tú puedes ver tu página. Al pagar, tu QR se enciende y puedes descargarlo y enviarlo.</p>" + borrado +
-        '<div class="mp-cobro" style="margin-bottom:12px"><div><span>' + (boda ? "QR de Boda" : "QR de Menú") + "</span><b>" + V.usd(V.PRECIO_PROPIO[k]) + (boda ? "" : "<small>/mes</small>") + "</b></div></div>" +
+        '<div class="mp-cobro" style="margin-bottom:12px"><div><span>' + (boda ? "QR de Boda" : otroMenu ? "QR extra de Menú" : "QR de Menú") + "</span><b>" + V.usd(precioAhora()) + (boda ? "" : "<small>/mes</small>") + "</b></div></div>" +
         '<button class="btn btn-p btn-lg btn-block" type="button" id="pagar-propio">Pagar y encender</button>' +
-        '<p class="ayuda" style="text-align:center;margin-top:8px">' + (boda ? "Un solo pago. Funciona durante 1 año." : "Se cobra hoy y cada mes. Cancelas cuando quieras.") + "</p>";
+        '<p class="ayuda" style="text-align:center;margin-top:8px">' + (boda ? "Un solo pago. Funciona durante 1 año." : otroMenu ? "Precio de QR extra, porque ya tienes un Menú. Se cobra hoy y cada mes." : "Se cobra hoy y cada mes. Cancelas cuando quieras.") + "</p>";
     }
     var sinConectar = !INV && qr.pagina.tipo === "cobro" && !(conexion && conexion.lista);
     // Tiene plan: ocupa uno de sus lugares.
@@ -746,7 +748,7 @@
     $("recargar").addEventListener("click", function () { guardar().then(refrescarVista); });
     $("estado").addEventListener("click", function (e) {
       if (e.target.id === "probar") abrirPrueba();
-      if (e.target.id === "pagar-propio") { if (INV) pedirCuenta(); else if (nombreListo()) irAStripe("pagar_propio", {}, e.target); }
+      if (e.target.id === "pagar-propio") { if (INV) pedirCuenta(); else if (nombreListo()) irAStripe("pagar_propio", { espera: precioAhora() }, e.target); }
       if (e.target.closest("#extra")) abrirExtra();
       if (e.target.id === "luego") V.avisoPrueba(cuenta);
       if (e.target.id === "esp-facturas") irAStripe("portal", {}, e.target);
@@ -816,6 +818,7 @@
       var sinIdioma = !qr.pagina.idioma;
       if (sinIdioma) qr.pagina.idioma = (window.CheapQR && window.CheapQR.lang) || "en";
       pintarTodo(); eventos();
+      if (V.propio(qr.pagina) === "menu" && !V.pagado(qr, cuenta)) V.api("tiene_menu", { id: ID }).then(function (si) { if (si) { otroMenu = true; pintarEstado(); } }).catch(function () {});
       volverDeStripe(new URLSearchParams(location.search).get("pago"));
       if (/[?&]cobro=/.test(location.search)) history.replaceState(null, "", location.pathname + "?id=" + encodeURIComponent(ID));
       if (sinIdioma) programar();

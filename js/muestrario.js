@@ -26,7 +26,7 @@
   var HOY = t("Solo este QR: $9 al mes, $20 cada 3 meses o $60 al año. Se paga el día que lo enciendes, sin prueba gratis.", "This QR code alone: $9 a month, $20 every 3 months or $60 a year. You pay the day you turn it on, with no free trial.");
   // Qué tipos enseña cada sección y en qué página vive [español, inglés].
   var GRUPOS = {
-    negocio: { ver: ["negocio", "menu", "cobro", "resenas"], en: ["./", "en.html"] },
+    negocio: { ver: ["negocio", "menu", "cobro", "resenas"], en: ["es.html", "./"] },
     festivo: { ver: ["regalo", "noel", "nuevo", "amor", "madre", "padre"], en: ["festivos.html", "holiday-qr-codes.html"] },
     bodas: { ver: ["olivo", "flores", "moderno", "elegante", "boho", "playa", "encaje", "papel"], en: ["qr-para-bodas.html", "wedding-qr-code.html"] },
     fiesta: { ver: ["boda", "cumple", "bautizo"], en: ["fiestas.html", "invitation-qr-codes.html"] },

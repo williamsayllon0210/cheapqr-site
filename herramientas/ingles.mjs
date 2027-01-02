@@ -6,7 +6,7 @@
 import fs from "node:fs";
 const RAIZ = new URL("../", import.meta.url), leer = (f) => fs.readFileSync(new URL(f, RAIZ), "utf8").replace(/\r\n/g, "\n");
 const WEB = "https://cheapqr.online/";
-export const GEMELAS = { "index.html": "en.html", "cobrar.html": "payment-qr-code.html", "link.html": "google-review-qr-code.html",
+export const GEMELAS = { "es.html": "index.html", "cobrar.html": "payment-qr-code.html", "link.html": "google-review-qr-code.html",
   "qr-para-bodas.html": "wedding-qr-code.html", "fiestas.html": "invitation-qr-codes.html", "festivos.html": "holiday-qr-codes.html", "qr-con-audio.html": "audio-qr-code.html",
   "qr-tarjeta-de-presentacion.html": "business-card-qr-code.html", "qr-para-menu.html": "menu-qr-code.html", "qr-para-troca.html": "truck-qr-code.html", "tutoriales.html": "qr-code-tutorials.html" };
 /* Estas siguen en una sola dirección y cambian de idioma solas. */
@@ -133,6 +133,35 @@ const TEXTOS = {
   "Mensaje con tu voz": "A message in your voice",
   "Lo grabas y suena al abrir la invitación": "Record it and it plays when the invitation opens",
   /* Precios propios */
+  "El QR de Menú no va en ningún plan: cuesta $19 USD al mes, se cobra el día que lo enciendes y se renueva cada mes hasta que lo canceles. Cada QR extra de Menú cuesta $7 USD al mes. Si cancelas el de $19 y conservas algún extra, el más antiguo pasa a costar $19 USD desde su próximo pago.": "The Menu QR code is not part of any plan: it costs $19 USD a month, is charged the day you turn it on and renews every month until you cancel it. Each extra Menu QR code costs $7 USD a month. If you cancel the $19 one and keep an extra, the oldest extra goes to $19 USD from its next payment.",
+  "$19 al mes. Lo armas gratis y pagas el día que lo enciendes. Cada QR extra de Menú, $7 al mes. Cancelas cuando quieras. Se paga aparte de los planes Normal y Business.": "$19 a month. Build it for free and pay the day you turn it on. Each extra Menu QR code is $7 a month. Cancel anytime. It's paid separately from the Normal and Business plans.",
+  "Para restaurantes y loncheras": "For restaurants and food trucks",
+  "Para restaurantes y loncheras.": "For restaurants and food trucks.",
+  "1 QR con el menú de tu restaurante": "1 QR code with your restaurant menu",
+  "Tus clientes piden y pagan desde la mesa": "Customers order and pay from the table",
+  "Panel de órdenes y PDF con el total del día": "Orders panel and a PDF with the day's total",
+  "QR extra de Menú: $7 al mes cada uno": "Extra Menu QR code: $7 a month each",
+  "1 QR con la invitación de tu boda": "1 QR code with your wedding invitation",
+  "8 diseños, música y confirmación de asistencia": "8 designs, music and RSVP",
+  "Álbum privado con las fotos de tus invitados": "Private album with your guests' photos",
+  "Funciona durante 1 año y no se renueva solo": "Works for 1 year and doesn't renew on its own",
+  "Cada boda se paga aparte: no lleva QR extra": "Each wedding is paid separately: no extra QR codes",
+  "Pagar QR de Menú": "Pay Menu QR",
+  "Pagar QR de Boda": "Pay Wedding QR",
+  "Un solo pago": "One-time payment",
+  "Un solo pago.": "One-time payment.",
+  "una vez": "one time",
+  "Para una sola boda.": "For one wedding.",
+  "Se paga el día que lo enciendes.": "You pay the day you turn it on.",
+  "Menú": "Menu",
+  "Normal y Business empiezan con 3 días gratis. Menú y Boda se pagan el día que los enciendes.": "Normal and Business start with 3 free days. Menu and Wedding are paid the day you turn them on.",
+  "¿Necesitas más QR? Añádelos a tu plan Normal o Business desde $3 al mes cada uno.": "Need more QR codes? Add them to your Normal or Business plan from $3 a month each.",
+  "🎁 Normal y Business: 3 días gratis, hoy pagas $0": "🎁 Normal and Business: 3 days free, pay $0 today",
+  "Forma de pago de Normal y Business": "Payment frequency for Normal and Business",
+  "Normal y Business sirven para QR de Negocio, Reseñas, un enlace, Cobrar, Festivos, cumpleaños y bautizos. Menú y Boda se pagan aparte. Si eliminas un QR extra, deja de cobrarse en tu próximo pago.": "Normal and Business work for Business, Reviews, a link, Get paid, Holiday, birthday and baptism QR codes. Menu and Wedding are paid separately. If you delete an extra QR code, you stop paying for it from your next payment.",
+  "El precio de este QR cambió. Recarga la página para ver el actual.": "The price of this QR code changed. Reload the page to see the current one.",
+  "QR extra de Menú": "Extra Menu QR code",
+  "Precio de QR extra, porque ya tienes un Menú. Se cobra hoy y cada mes.": "Extra QR code price, because you already have a Menu. Charged today and every month.",
   "Tu plan sirve para QR de Negocio, Reseñas, un enlace, Cobrar, Festivos, cumpleaños y bautizos. Menú ($19 al mes) y Bodas ($39, un solo pago) se pagan aparte. Si eliminas un QR extra, deja de cobrarse en tu próximo pago.": "Your plan works for Business, Reviews, a link, Get paid, Holiday, birthday and baptism QR codes. Menu ($19 a month) and Weddings ($39, one-time payment) are paid separately. If you delete an extra QR code, you stop paying for it from your next payment.",
   "Tu plan sirve para los QR de negocio, para cobrar, de enlace, de Festivos, de cumpleaños y de bautizo. CheapQR no cobra comisión por venta.": "Your plan works for business, payment, link, Holiday, birthday and baptism QR codes. CheapQR takes no commission on sales.",
   "Sí, menos los de Menú ($19 al mes) y Bodas ($39, un solo pago), que se pagan aparte. Si necesitas más QR, añades uno extra. La primera vez tienes 3 días gratis, menos en Festivos y Fiestas, que se pagan el día que los enciendes. Si eliminas un QR extra, deja de cobrarse en tu próximo pago; eliminar un QR no cancela tu plan: para eso está «Cancelar plan» en «Mis QR».": "Yes, except for Menu ($19 a month) and Weddings ($39, one-time payment), which are paid separately. If you need more QR codes, you can add an extra one. Your first time includes 3 free days, except for Holiday and Party QR codes, which you pay for the day you turn them on. If you delete an extra QR code, you stop paying for it from your next payment; deleting a QR code doesn't cancel your plan: for that, use “Cancel plan” in “My QR codes”.",
@@ -345,7 +374,9 @@ function traducir(t, donde) {
   if (r === null) { if (!/^[^A-Za-zÀ-ÿ]*$/.test(k)) faltan.push(donde + ": " + k); return t; }
   return t.match(/^\s*/)[0] + html(r) + t.match(/\s*$/)[0];
 }
-function enlace(h) { const [f, r] = h.split(/(?=[#?])/); const n = f === "./" ? "index.html" : f; return GEMELAS[n] ? GEMELAS[n] + (r ?? "") : h; }
+/* La portada en inglés es la raíz del sitio; la española, es.html. */
+const raiz = (f) => f === "index.html" ? "" : f;
+function enlace(h) { const [f, r] = h.split(/(?=[#?])/); return GEMELAS[f] ? (raiz(GEMELAS[f]) || "./") + (r ?? "") : h; }
 
 function inglesa(es) {
   const en = GEMELAS[es]; let salta = 0, pila = [];
@@ -358,11 +389,11 @@ function inglesa(es) {
     if (!cierra && !vacia) { const s = / data-no-tr/.test(z); pila.push([nombre, s]); if (s) salta++; }
     if (cierra) { const p = pila.pop(); if (p[0] !== nombre) throw new Error(`${es}: etiquetas mal cerradas en ${z}`); if (p[1]) salta--; }
     if (nombre === "html" && !cierra) z = '<html lang="en" data-idioma="en">';
-    if (nombre === "link" && /canonical/.test(z)) z = z.replace(/href="[^"]*"/, `href="${WEB}${en}"`);
-    if (nombre === "meta" && /og:url/.test(z)) z = z.replace(/content="[^"]*"/, `content="${WEB}${en}"`);
+    if (nombre === "link" && /canonical/.test(z)) z = z.replace(/href="[^"]*"/, `href="${WEB}${raiz(en)}"`);
+    if (nombre === "meta" && /og:url/.test(z)) z = z.replace(/content="[^"]*"/, `content="${WEB}${raiz(en)}"`);
     else if (nombre === "meta" && /(name="description"|og:title|og:description)/.test(z)) z = z.replace(/content="([^"]*)"/, (_, c) => `content="${traducir(c, es).replace(/"/g, "&quot;")}"`);
     if (!salta) z = z.replace(/ (placeholder|title|aria-label|alt)="([^"]+)"/g, (_, a, v) => ` ${a}="${traducir(v, es).replace(/"/g, "&quot;")}"`);
-    if (nombre === "a" && !cierra) z = /hreflang="en"/.test(z) ? `<a href="${es === "index.html" ? "./" : es}" hreflang="es" lang="es" data-no-tr>` : z.replace(/href="([^"]*)"/, (_, h) => `href="${enlace(h)}"`);
+    if (nombre === "a" && !cierra) z = /hreflang="en"/.test(z) ? `<a href="${es}" hreflang="es" lang="es" data-no-tr>` : z.replace(/href="([^"]*)"/, (_, h) => `href="${enlace(h)}"`);
     sale.push(z);
   }
   return sale.join("").replace(/(hreflang="es" lang="es" data-no-tr>)English/, "$1Español").replace("<head>", `<head>\n<!-- No editar aquí: se crea desde ${es} con herramientas/ingles.mjs -->`);

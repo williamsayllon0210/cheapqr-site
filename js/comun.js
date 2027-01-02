@@ -158,6 +158,7 @@
       [/invalid.*email|Unable to validate email/i, "Escribe un correo válido."],
       [/maximo/, "Has llegado al máximo de 50 QR por cuenta."],
       [/ya_activo/, "Este QR ya está activo. No hace falta pagar otra vez."],
+      [/precio_cambio/, "El precio de este QR cambió. Recarga la página para ver el actual."],
       [/pago_propio/, "Este QR se paga aparte: los planes no lo incluyen."],
       [/falta_pago/, "Primero paga este QR para encenderlo."],
       [/tipo_fijo/, "Este QR no se puede cambiar de tipo. Crea uno nuevo."],
@@ -222,7 +223,7 @@
   V.sinPrueba = function (p) { return p.tipo === "festivo" || p.tipo === "fiesta" || !!V.propio(p); };
   /** Menú y Bodas se pagan aparte y ningún plan los enciende. La misma regla está en supabase/27-precio-propio.sql y en _shared/comun.ts. */
   V.propio = function (p) { return !p.tipo && p.clase === "menu" ? "menu" : p.tipo === "fiesta" && (p.evento || "boda") === "boda" ? "boda" : ""; };
-  V.PRECIO_PROPIO = { menu: 19, boda: 39 };
+  V.PRECIO_PROPIO = { menu: 19, boda: 39 }; V.MENU_EXTRA = 7;
   V.maxFotos = function (p, cuenta) { return V.propio(p) === "menu" ? 30 : p.tipo ? V.FOTOS_ESPECIAL : (cuenta && cuenta.fotos) || 12; };
   V.enPlan = function (q, cuenta) { return !!q.pagina.tipo && !V.propio(q.pagina) && !!cuenta && !!cuenta.cobro_incluido && !(q.pago && q.pago.hasta && new Date(q.pago.hasta) > new Date()); };
   V.pagado = function (q, cuenta) {
@@ -400,7 +401,9 @@
     desactivar: function (d) { return usuario().then(function () { return sb.rpc("desactivar_qr", { p_id: d.id }).then(ok); }); },
     /* Cobros con Stripe: los hace el servidor de cobros, nunca la página. */
     probar: function (d) { return cobro("probar", { qr: d.id || "", plan: d.plan, periodo: d.periodo }); },
-    pagar_propio: function (d) { return cobro("pagar_propio", { qr: d.id }); },
+    pagar_propio: function (d) { return cobro("pagar_propio", { qr: d.id, espera: d.espera }); },
+    /* ¿Ya paga otro Menú que se renueva? Entonces este cuesta $7. El servidor lo vuelve a comprobar antes de cobrar. */
+    tiene_menu: function (d) { return usuario().then(function () { return sb.from("qrs").select("id,pagina").neq("id", d.id).not("esp_sub", "is", null).eq("esp_cancela", false).gt("esp_hasta", new Date().toISOString()).then(ok); }).then(function (l) { return l.some(function (q) { return V.propio(q.pagina) === "menu"; }); }); },
     pagar: function (d) { return cobro("pagar", { qr: d.id || "", plan: d.plan, periodo: d.periodo }); },
     cambiar: function (d) { return cobro("cambiar", d); },
     extra_mas: function () { return cobro("extra", { cambio: 1 }); },

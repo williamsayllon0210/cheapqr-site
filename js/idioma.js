@@ -21,7 +21,9 @@
   var suyo = /^es\b/i.test(navigator.language || "") ? "es" : "en", anuncio = q.has("utm_source") || q.has("fbclid") || q.has("gclid"),
     deAqui = document.referrer.indexOf(location.origin + "/") === 0;
   // El idioma del anuncio manda; luego lo que eligió; luego, solo si viene de un anuncio o de otra página de aquí (el panel, los planes), el de su navegador.
-  var ir = camp ? camp[1].toLowerCase() : AQUI === "es" ? leer() || (anuncio || deAqui ? suyo : null) : null;
+  // La portada (la raíz) está en inglés: quien ya eligió español, o llega de un anuncio con su navegador en español, pasa a es.html.
+  var portada = AQUI === "en" && /\/(index\.html)?$/.test(location.pathname);
+  var ir = camp ? camp[1].toLowerCase() : portada ? leer() || (anuncio ? suyo : null) : AQUI === "es" ? leer() || (anuncio || deAqui ? suyo : null) : null;
   if (camp) guardar(ir);
   if (ir === OTRO && V.irA(ir)) { raiz.style.visibility = "hidden"; return; }
 
