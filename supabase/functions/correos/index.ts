@@ -4,7 +4,14 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { claveServidor } from "../_shared/clave.ts";
 import { armar, type Idioma, type Plan, PROMO, SITIO, SOPORTE, type Tipo, TIPOS } from "./plantillas.ts";
-import { FOTOS } from "./fotos.ts";
+/** Las imágenes de algunos correos están en la web (img/correo) y se adjuntan al enviar. */
+async function foto(n: string): Promise<string> {
+  const r = await fetch(`${SITIO}img/correo/${n}.jpg`);
+  if (!r.ok) throw new Error(`foto ${n}: ${r.status}`);
+  let t = "";
+  for (const b of new Uint8Array(await r.arrayBuffer())) t += String.fromCharCode(b);
+  return btoa(t);
+}
 
 const URL_BASE = Deno.env.get("SUPABASE_URL")!;
 const admin = createClient(URL_BASE, claveServidor(), { auth: { persistSession: false } });
@@ -22,12 +29,13 @@ async function enviar(f: Fila, llave: string, marca = "") {
   const headers = PROMO.includes(f.tipo)
     ? { "List-Unsubscribe": `<${URL_BASE}/functions/v1/correos?t=${f.token}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" }
     : undefined;
+  const fotos = await Promise.all(c.fotos.map(async (n) => ({ filename: `${n}.jpg`, content: await foto(n), content_type: "image/jpeg", content_id: n })));
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     // Con la misma llave, Resend no envía dos veces aunque se repita el intento.
     headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json", "Idempotency-Key": llave },
     body: JSON.stringify({ from: `CheapQR <${SOPORTE}>`, to: [f.email], reply_to: SOPORTE, subject: marca + c.asunto, html: c.html, text: c.texto, headers,
-      attachments: c.fotos.length ? c.fotos.map((n) => ({ filename: `${n}.jpg`, content: FOTOS[n], content_type: "image/jpeg", content_id: n })) : undefined }),
+      attachments: fotos.length ? fotos : undefined }),
   });
   if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 300)}`);
 }
