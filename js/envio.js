@@ -9,5 +9,6 @@ window.ENVIO = {
   padre: { es: ["ver-sorpresa-papa", "Ver sorpresa", "Una sorpresa por el Día del Padre", "🏆"], en: ["see-surprise-dad", "See surprise", "A Father's Day surprise", "🏆"] },
   boda: { es: ["ver-invitacion-boda", "Ver invitación", "Tienes una invitación de boda", "💍"], en: ["see-wedding-invitation", "See invitation", "You have a wedding invitation", "💍"] },
   bautizo: { es: ["ver-invitacion-bautizo", "Ver invitación", "Tienes una invitación de bautizo", "🕊️"], en: ["see-christening-invitation", "See invitation", "You have a christening invitation", "🕊️"] },
-  cumple: { es: ["ver-invitacion-cumple", "Ver invitación", "Tienes una invitación de cumpleaños", "🎂"], en: ["see-birthday-invitation", "See invitation", "You have a birthday invitation", "🎂"] }
+  cumple: { es: ["ver-invitacion-cumple", "Ver invitación", "Tienes una invitación de cumpleaños", "🎂"], en: ["see-birthday-invitation", "See invitation", "You have a birthday invitation", "🎂"] },
+  menu: { es: ["ver-menu", "Ver menú", "Mira nuestro menú", "🍽️"], en: ["see-menu", "See menu", "Take a look at our menu", "🍽️"] }
 };

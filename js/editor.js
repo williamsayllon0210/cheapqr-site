@@ -294,9 +294,9 @@
     return cab(borra ? "Pausado" : "Apagado") + "<p>Elige un plan para que tu QR funcione al escanearlo.</p>" + aviso + botonExtra();
   }
   /** Se envía solo el enlace, sin texto: la tarjeta ya dice qué es y así no se repite. */
-  function datosEnvio() { var p = qr.pagina; return window.ENVIO[p.tipo === "fiesta" ? p.evento : p.escena][p.idioma === "en" ? "en" : "es"]; }
+  function datosEnvio() { var p = qr.pagina; return window.ENVIO[V.propio(p) === "menu" ? "menu" : p.tipo === "fiesta" ? p.evento : p.escena][p.idioma === "en" ? "en" : "es"]; }
   /** Enlace para mensajes: abre lo mismo que el QR, se entiende al leerlo y llega como la imagen de un QR con su botón. */
-  function urlEnvio() { if (!qr.pagina.tipo || qr.pagina.tipo === "cobro") return qr.url; return qr.url.replace("/q/?id=", "/" + datosEnvio()[0] + "/?"); }
+  function urlEnvio() { if (V.propio(qr.pagina) !== "menu" && (!qr.pagina.tipo || qr.pagina.tipo === "cobro")) return qr.url; return qr.url.replace("/q/?id=", "/" + datosEnvio()[0] + "/?"); }
   /** Compartir sin escanear: quien recibe el enlace lo toca y se abre lo mismo que con el QR. */
   function envio() {
     return '<button class="btn btn-p btn-block" type="button" data-enviar><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="5.500" r="2.500"/><circle cx="18" cy="18.500" r="2.500"/><path d="M8.300 10.800l7.400-4M8.300 13.200l7.400 4"/></svg> Compartir</button>';
